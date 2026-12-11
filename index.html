@@ -1,4 +1,4 @@
-```html
+html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -81,7 +81,7 @@
       gap: 8px;
     }
 
-    /* ================= HEADER (MOBILE HOCHFORMAT OPTIMIZED) ================= */
+    /* ================= HEADER ================= */
     .hud-header {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -582,7 +582,13 @@
       border: 1px dashed var(--cyan-border);
       font-size: 0.9rem;
       color: var(--text-secondary);
-      line-height: 1.38;
+      line-height: 1.42;
+      user-select: text;
+    }
+
+    .hint-box a {
+      color: var(--cyan);
+      font-weight: 700;
     }
 
     .warn-box {
@@ -778,7 +784,7 @@
       </div>
 
       <div class="live-caption" id="liveCaption">
-        System bereit. Tippen Sie auf das Mikrofon oder starten Sie eine App.
+        System bereit. Tippen Sie auf das Mikrofon oder stellen Sie eine Frage.
       </div>
     </section>
 
@@ -793,6 +799,7 @@
       <button class="chip-btn" data-command="Öffne WhatsApp">💬 WhatsApp öffnen</button>
       <button class="chip-btn" data-command="Navigation nach Zürich">🗺️ Karten: Zürich</button>
       <button class="chip-btn" data-command="Wie wird das Wetter in Zürich?">🌤️ Wetter: Zürich</button>
+      <button class="chip-btn" data-command="Was ist ein schwarzes Loch?">🧠 Wissen testen</button>
       <button class="chip-btn" data-command="Stelle einen Timer auf 30 Sekunden">⏱️ Timer: 30 Sek.</button>
     </nav>
 
@@ -824,7 +831,7 @@
           type="text"
           id="textInput"
           class="hud-input"
-          placeholder="Befehl eingeben (z. B. ‚Öffne Spotify‘ oder Frage)..."
+          placeholder="Frag mich etwas (oder z. B. ‚Öffne Spotify‘)..."
           autocomplete="off"
           aria-label="Textnachricht an J.A.R.V.I.S."
         />
@@ -842,22 +849,25 @@
       </div>
 
       <div class="field-group">
-        <label for="aiProviderSelect">KI-Intelligenz-Modus</label>
+        <label for="aiProviderSelect">KI-Intelligenz-Modus (ChatGPT-ähnlich)</label>
         <select id="aiProviderSelect" class="field-control">
-          <option value="local">Integrierter lokaler Kern (kein API-Key nötig)</option>
-          <option value="openai">OpenAI API (Echte KI-Konversation)</option>
-          <option value="gemini">Google Gemini API (Echte KI-Konversation)</option>
+          <option value="groq">Groq KI (ChatGPT-Niveau • 100 % kostenlos, ohne Kreditkarte)</option>
+          <option value="gemini">Google Gemini KI (Kostenlos über Google AI Studio)</option>
+          <option value="openai">OpenAI ChatGPT API (Kostenpflichtig)</option>
+          <option value="local">Basis-Modus + Wikipedia-Wissen (ohne API-Key)</option>
         </select>
       </div>
 
-      <div class="field-group">
-        <label for="apiKeyInput">KI API-Schlüssel (lokal im Browser gespeichert)</label>
-        <input type="password" id="apiKeyInput" class="field-control" placeholder="sk-... oder AIza..." />
+      <div class="hint-box" id="aiProviderHint"></div>
+
+      <div class="field-group" id="apiKeyGroup">
+        <label for="apiKeyInput">KI API-Schlüssel (bleibt privat auf deinem Gerät)</label>
+        <input type="password" id="apiKeyInput" class="field-control" placeholder="gsk_... / AIza... / sk-..." />
       </div>
 
-      <div class="field-group">
+      <div class="field-group" id="modelGroup">
         <label for="modelInput">KI-Modellname</label>
-        <input type="text" id="modelInput" class="field-control" placeholder="z. B. gpt-4o-mini oder gemini-2.5-flash" />
+        <input type="text" id="modelInput" class="field-control" placeholder="z. B. openai/gpt-oss-120b" />
       </div>
 
       <hr style="border:none; border-top:1px solid var(--cyan-border); width:100%;" />
@@ -872,7 +882,7 @@
       </div>
 
       <div class="warn-box" id="insecureContextWarn">
-        ⚠️ Hinweis: Sie öffnen diese Datei über <code>file://</code>. Auf dem iPhone funktionieren Mikrofon und der kostenlose KI-Stimm-Cache nur über <strong>HTTPS</strong> (z. B. GitHub Pages, Cloudflare Pages oder Netlify). Bis dahin wird automatisch die System-Stimme genutzt.
+        ⚠️ Hinweis: Sie öffnen diese Datei über <code>file://</code>. Auf dem iPhone funktionieren Mikrofon und der kostenlose KI-Stimm-Cache nur über <strong>HTTPS</strong> (z. B. GitHub Pages). Bis dahin wird automatisch die System-Stimme genutzt.
       </div>
 
       <!-- PIPER KOSTENLOSE LOKALE KI-STIMME -->
@@ -938,13 +948,13 @@
       </div>
 
       <div class="field-group" id="pitchGroup">
-        <label for="pitchRange">Tonhöhe System-Stimme (<span id="pitchValue">0.88</span> — tiefer = J.A.R.V.I.S.-ähnlicher)</label>
-        <input type="range" id="pitchRange" min="0.70" max="1.20" step="0.02" value="0.88" />
+        <label for="pitchRange">Tonhöhe System-Stimme (<span id="pitchValue">0.94</span> — tiefer = J.A.R.V.I.S.-ähnlicher)</label>
+        <input type="range" id="pitchRange" min="0.70" max="1.20" step="0.02" value="0.94" />
       </div>
 
       <label class="checkbox-row">
         <input type="checkbox" id="jarvisDspCheckbox" />
-        <span>🎛️ J.A.R.V.I.S. Studio-Filter (warme Tiefen &amp; dezente HUD-Resonanz auf KI-Stimme)</span>
+        <span>🎛️ J.A.R.V.I.S. Studio-Filter (warme Klarheit &amp; dezenter Studio-Klang)</span>
       </label>
 
       <label class="checkbox-row">
@@ -1053,29 +1063,39 @@
        * 1. CONFIG STORE
        * ========================================================= */
       const ConfigStore = {
-        SETTINGS_KEY: "jarvis_settings_v3",
+        SETTINGS_KEY: "jarvis_settings_v4",
         HISTORY_KEY: "jarvis_history_v2",
 
         loadSettings() {
           const defaults = {
-            provider: "local",
+            provider: "groq",
             apiKey: "",
-            model: "gpt-4o-mini",
+            model: "openai/gpt-oss-120b",
             ttsEnabled: true,
             ttsEngine: "piper",
             piperVoice: "de_DE-thorsten-medium",
             openaiVoice: "onyx",
             openaiTtsKey: "",
             voiceId: "",
-            speechRate: 1.0,
-            speechPitch: 0.88,
+            speechRate: 1.02,
+            speechPitch: 0.94,
             jarvisDsp: true,
             hudSfx: true,
             autoLaunchApps: true
           };
           try {
-            const raw = localStorage.getItem(this.SETTINGS_KEY) || localStorage.getItem("jarvis_settings_v2");
-            return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+            const raw =
+              localStorage.getItem(this.SETTINGS_KEY) ||
+              localStorage.getItem("jarvis_settings_v3") ||
+              localStorage.getItem("jarvis_settings_v2");
+            if (!raw) return defaults;
+            const parsed = JSON.parse(raw);
+            // Falls ein User noch von v2/v3 auf "local" ohne Key stand, auf "groq" (mit Fallback auf local) umstellen
+            if (parsed.provider === "local" && !parsed.apiKey) {
+              parsed.provider = "groq";
+              parsed.model = "openai/gpt-oss-120b";
+            }
+            return { ...defaults, ...parsed };
           } catch {
             return defaults;
           }
@@ -1318,35 +1338,36 @@
             const source = ctx.createBufferSource();
             source.buffer = decoded;
             const baseRate = Math.min(1.5, Math.max(0.7, Number(rate) || 1.0));
-            source.playbackRate.value = applyJarvisDsp ? baseRate * 0.95 : baseRate;
+            // Feiner abgestimmt: 0.99 statt 0.95, damit die Stimme nicht zu tief/langsam wirkt
+            source.playbackRate.value = applyJarvisDsp ? baseRate * 0.99 : baseRate;
 
             if (applyJarvisDsp) {
               const highPass = ctx.createBiquadFilter();
               highPass.type = "highpass";
-              highPass.frequency.value = 75;
+              highPass.frequency.value = 85;
 
               const lowWarmth = ctx.createBiquadFilter();
               lowWarmth.type = "lowshelf";
-              lowWarmth.frequency.value = 165;
-              lowWarmth.gain.value = 4.2;
+              lowWarmth.frequency.value = 170;
+              lowWarmth.gain.value = 2.0;
 
               const presence = ctx.createBiquadFilter();
               presence.type = "peaking";
-              presence.frequency.value = 2650;
+              presence.frequency.value = 2800;
               presence.Q.value = 1.1;
-              presence.gain.value = 3.2;
+              presence.gain.value = 3.8;
 
               const dryGain = ctx.createGain();
-              dryGain.gain.value = 0.90;
+              dryGain.gain.value = 0.92;
 
               const delay = ctx.createDelay(0.1);
-              delay.delayTime.value = 0.016;
+              delay.delayTime.value = 0.014;
               const wetBand = ctx.createBiquadFilter();
               wetBand.type = "bandpass";
-              wetBand.frequency.value = 1450;
+              wetBand.frequency.value = 1550;
               wetBand.Q.value = 0.9;
               const wetGain = ctx.createGain();
-              wetGain.gain.value = 0.13;
+              wetGain.gain.value = 0.10;
 
               const compressor = ctx.createDynamicsCompressor();
               compressor.threshold.value = -16;
@@ -1408,8 +1429,8 @@
             onInfo?.("Aktiv: Standard-Systemstimme (de-DE)");
           }
 
-          utterance.rate = Number(settings.speechRate) || 1.0;
-          utterance.pitch = Number(settings.speechPitch) || 0.88;
+          utterance.rate = Number(settings.speechRate) || 1.02;
+          utterance.pitch = Number(settings.speechPitch) || 0.94;
 
           utterance.onstart = () => { if (token === speechToken) onStart?.(); };
           utterance.onend = () => { if (token === speechToken) onEnd?.(); };
@@ -1473,7 +1494,7 @@
               if (myToken !== speechToken) return;
 
               if (!stored.includes(voiceId)) {
-                onInfo?.("⚠️ Kostenlose KI-Stimme noch nicht geladen (⚙️ System → Laden) — nutze vorerst System-Stimme.");
+                onInfo?.("⚠️ Kostenlose KI-Stimme noch nicht geladen (⚙️ System → Laden) — nutze System-Stimme.");
                 speakSystem(cleanText, settings, myToken, onStart, onEnd);
                 return;
               }
@@ -1507,7 +1528,7 @@
 
                 if (!started) {
                   started = true;
-                  onInfo?.(`Aktiv: Piper KI-Stimme „${voiceId}“${settings.jarvisDsp ? " + J.A.R.V.I.S.-Filter" : ""}`);
+                  onInfo?.(`Aktiv: Piper KI-Stimme „${voiceId}“${settings.jarvisDsp ? " + Studio-Filter" : ""}`);
                   onStart?.();
                 }
 
@@ -1641,38 +1662,22 @@
       })();
 
       /* =========================================================
-       * 4. MODULAR INTEGRATION REGISTRY + APP LAUNCHER
+       * 4. MODULAR INTEGRATION REGISTRY + VERBESSERTER APP-LAUNCHER
        * ========================================================= */
       const IntegrationManager = (() => {
         const APP_DIRECTORY = [
-          {
-            keys: ["spotify"],
-            name: "Spotify",
-            scheme: "spotify://",
-            web: "https://open.spotify.com",
-            searchScheme: (q) => `spotify://search/${encodeURIComponent(q)}`,
-            searchWeb: (q) => `https://open.spotify.com/search/${encodeURIComponent(q)}`
-          },
-          {
-            keys: ["youtube", "you tube"],
-            name: "YouTube",
-            scheme: "youtube://",
-            web: "https://www.youtube.com",
-            searchScheme: (q) => `youtube://results?search_query=${encodeURIComponent(q)}`,
-            searchWeb: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`
-          },
-          {
-            keys: ["whatsapp", "whats app"],
-            name: "WhatsApp",
-            scheme: "whatsapp://",
-            web: "https://web.whatsapp.com"
-          },
-          {
-            keys: ["kalender", "termine"],
-            name: "Apple Kalender",
-            scheme: "calshow://",
-            web: null
-          },
+          { keys: ["spotify"], name: "Spotify", scheme: "spotify://", web: "https://open.spotify.com" },
+          { keys: ["youtube", "you tube"], name: "YouTube", scheme: "youtube://", web: "https://www.youtube.com" },
+          { keys: ["whatsapp", "whats app"], name: "WhatsApp", scheme: "whatsapp://", web: "https://web.whatsapp.com" },
+          { keys: ["instagram", "insta"], name: "Instagram", scheme: "instagram://", web: "https://www.instagram.com" },
+          { keys: ["tiktok", "tik tok"], name: "TikTok", scheme: "snssdk1233://", web: "https://www.tiktok.com" },
+          { keys: ["snapchat", "snap"], name: "Snapchat", scheme: "snapchat://", web: "https://web.snapchat.com" },
+          { keys: ["telegram"], name: "Telegram", scheme: "tg://", web: "https://web.telegram.org" },
+          { keys: ["chatgpt", "chat gpt"], name: "ChatGPT", scheme: "chatgpt://", web: "https://chatgpt.com" },
+          { keys: ["discord"], name: "Discord", scheme: "discord://", web: "https://discord.com/app" },
+          { keys: ["netflix"], name: "Netflix", scheme: "nflx://", web: "https://www.netflix.com" },
+          { keys: ["twitch"], name: "Twitch", scheme: "twitch://", web: "https://www.twitch.tv" },
+          { keys: ["kalender", "termine"], name: "Apple Kalender", scheme: "calshow://", web: null },
           {
             keys: ["karten", "maps", "navigation", "navigiere", "route"],
             name: "Karten / Maps",
@@ -1681,36 +1686,13 @@
             searchScheme: (q) => `maps://?q=${encodeURIComponent(q)}`,
             searchWeb: (q) => `https://maps.google.com/?q=${encodeURIComponent(q)}`
           },
-          {
-            keys: ["notizen", "notiz"],
-            name: "Apple Notizen",
-            scheme: "mobilenotes://",
-            web: null
-          },
-          {
-            keys: ["erinnerungen"],
-            name: "Erinnerungen",
-            scheme: "x-apple-reminderkit://",
-            web: null
-          },
-          {
-            keys: ["fotos", "kamera"],
-            name: "Fotos",
-            scheme: "photos-redirect://",
-            web: null
-          },
-          {
-            keys: ["facetime"],
-            name: "FaceTime",
-            scheme: "facetime://",
-            web: null
-          },
-          {
-            keys: ["apple music", "musik-app"],
-            name: "Apple Music",
-            scheme: "music://",
-            web: "https://music.apple.com"
-          }
+          { keys: ["notizen", "notiz"], name: "Apple Notizen", scheme: "mobilenotes://", web: null },
+          { keys: ["erinnerungen"], name: "Erinnerungen", scheme: "x-apple-reminderkit://", web: null },
+          { keys: ["fotos", "kamera"], name: "Fotos", scheme: "photos-redirect://", web: null },
+          { keys: ["facetime"], name: "FaceTime", scheme: "facetime://", web: null },
+          { keys: ["apple music", "musik-app"], name: "Apple Music", scheme: "music://", web: "https://music.apple.com" },
+          { keys: ["mail", "e-mail", "email"], name: "Mail", scheme: "mailto://", web: null },
+          { keys: ["nachrichten", "sms"], name: "Nachrichten", scheme: "sms://", web: null }
         ];
 
         function launchScheme(url) {
@@ -1726,6 +1708,17 @@
           }
         }
 
+        function cleanSearchQuery(text, extraWordsRegex = null) {
+          let cleaned = text
+            .replace(/\b(öffne|öffnen|starte|starten|mach|mache|aufmachen|auf|open|launch)\b/gi, " ")
+            .replace(/\b(kannst|würdest|könntest|du|mir|bitte|mal|doch|einfach|und|dann|jetzt|meine|mein|meinen|die|der|das|den|eine|ein|app)\b/gi, " ")
+            .replace(/\b(suche|such|suchst|finde|nach|spiele|spiel|abspielen|hör|hören|schau|schauen)\b/gi, " ");
+          if (extraWordsRegex) {
+            cleaned = cleaned.replace(extraWordsRegex, " ");
+          }
+          return cleaned.replace(/[?.!,]/g, " ").replace(/\s+/g, " ").trim();
+        }
+
         const modules = [
           {
             id: "shortcuts",
@@ -1736,7 +1729,8 @@
             match: (text) => /\bkurzbefehl\b|\bshortcut\b/i.test(text),
             execute: (text, settings) => {
               const name = text
-                .replace(/starte|öffne|ausführen|führe|kurzbefehl|shortcut|den|die|bitte/gi, "")
+                .replace(/\b(starte|starten|öffne|öffnen|ausführen|führe|kurzbefehl|shortcut|den|die|bitte|mal)\b/gi, " ")
+                .replace(/\s+/g, " ")
                 .trim() || "Jarvis";
               const url = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
               if (settings.autoLaunchApps) launchScheme(url);
@@ -1749,18 +1743,41 @@
           {
             id: "app_launcher",
             name: "App-Starter-Modul",
-            status: "Aktiv (iOS App-Links)",
+            status: "Aktiv (20+ iOS Apps)",
             live: true,
-            description: "Öffnet installierte Apps (Spotify, YouTube, WhatsApp, Kalender, Karten, Notizen, Fotos, FaceTime) direkt über App-URL-Schemes.",
+            description: "Öffnet installierte Apps (Spotify, YouTube, WhatsApp, Instagram, TikTok, ChatGPT, Kalender, Karten u. v. m.) direkt — ohne Suchleiste.",
             match: (text) => {
-              const wantsOpen = /\b(öffne|starte|mach auf|navigation|navigiere|route)\b/i.test(text);
-              const mentionsApp = APP_DIRECTORY.some(app => app.keys.some(k => text.toLowerCase().includes(k)));
-              return wantsOpen && mentionsApp;
+              const lower = text.toLowerCase();
+              const mentionsApp = APP_DIRECTORY.some(app => app.keys.some(k => lower.includes(k)));
+              const hasOpenVerb = /\b(öffne|öffnen|starte|starten|aufmachen|open|launch)\b/i.test(text) || /\bmach\b.*\bauf\b/i.test(text);
+              const isNav = /\b(navigation|navigiere|route)\b/i.test(text);
+              const hasSearchVerb = /\b(suche|such|finde|spiele|abspielen|spiel|schau|schauen)\b/i.test(text);
+
+              if (isNav) return true;
+              if (mentionsApp && hasOpenVerb && !hasSearchVerb) return true;
+              if (mentionsApp && !hasSearchVerb && lower.split(/\s+/).length <= 3) return true;
+              // Auch generischer "Öffne meine App"-Befehl
+              if (/\b(öffne|öffnen|starte|starten)\b.*\bapp\b/i.test(text) && !hasSearchVerb) return true;
+              return false;
             },
             execute: (text, settings) => {
               const lower = text.toLowerCase();
               const app = APP_DIRECTORY.find(a => a.keys.some(k => lower.includes(k)));
-              if (!app) return null;
+
+              if (!app) {
+                // App-Name wurde vielleicht genannt, z. B. "Öffne meine App Brawl Stars"
+                const customName = cleanSearchQuery(text);
+                if (!customName) {
+                  return {
+                    text: "Welche App soll ich öffnen? Sagen Sie mir einfach den Namen, zum Beispiel ‚Öffne Spotify‘, ‚Öffne YouTube‘ oder ‚Öffne WhatsApp‘."
+                  };
+                }
+                const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent("Öffne " + customName)}`;
+                return {
+                  text: `Die App „${customName}“ hat keinen festen Web-Link. Tipp: Erstellen Sie in Apple Kurzbefehle einen Kurzbefehl namens „Öffne ${customName}“ mit der Aktion „App öffnen“.`,
+                  actions: [{ label: `⚡ Kurzbefehl „Öffne ${customName}“`, url: shortcutUrl }]
+                };
+              }
 
               const navMatch = text.match(/(?:nach|zu|in)\s+([a-zA-ZäöüÄÖÜß0-9\-\s]{2,40})/i);
               const query = (app.name.includes("Karten") && navMatch) ? navMatch[1].trim() : null;
@@ -1777,8 +1794,8 @@
 
               return {
                 text: query
-                  ? `Ich öffne ${app.name} für „${query}“. Falls Ihr Gerät nachfragt, bestätigen Sie bitte mit „Öffnen“.`
-                  : `Ich öffne ${app.name}. Falls auf diesem Gerät installiert, startet die App direkt.`,
+                  ? `Ich öffne ${app.name} für „${query}“. Falls Ihr Gerät nachfragt, tippen Sie bitte auf „Öffnen“.`
+                  : `Ich öffne ${app.name} direkt.`,
                 actions
               };
             }
@@ -1786,19 +1803,29 @@
           {
             id: "spotify_search",
             name: "Spotify-Modul",
-            status: "App-Start aktiv / API offen",
-            live: false,
-            description: "Öffnet die Spotify-App oder Suche. Direkte Hintergrund-Steuerung erfordert später Spotify OAuth.",
-            match: (text) => /\bspotify\b|musik|song|lied|playlist|abspielen|spiele\b/i.test(text),
+            status: "App-Start & Suche aktiv",
+            live: true,
+            description: "Öffnet Spotify oder sucht gezielt nach einem Song/Künstler (ohne ‚öffne‘ in die Suche zu schreiben).",
+            match: (text) => /\bspotify\b|\b(musik|song|lied|playlist)\b.*\b(spiele|abspielen|suche|such)\b|\b(spiele|abspielen)\b/i.test(text),
             execute: (text, settings) => {
-              const query = text.replace(/spiele|auf spotify|spotify|musik|bitte|abspielen/gi, "").trim() || "Fokus-Musik";
+              const query = cleanSearchQuery(text, /\b(auf\s+spotify|spotify|musik|song|lied|playlist)\b/gi);
+              if (!query) {
+                if (settings.autoLaunchApps) launchScheme("spotify://");
+                return {
+                  text: "Ich öffne Spotify direkt.",
+                  actions: [
+                    { label: "🎵 Spotify öffnen", url: "spotify://" },
+                    { label: "🌐 Im Browser öffnen", url: "https://open.spotify.com", secondary: true }
+                  ]
+                };
+              }
               const appUrl = `spotify://search/${encodeURIComponent(query)}`;
               const webUrl = `https://open.spotify.com/search/${encodeURIComponent(query)}`;
               if (settings.autoLaunchApps) launchScheme(appUrl);
               return {
-                text: `Befehl für „${query}“ erkannt. Ich starte direkt die Suche in der Spotify-App.`,
+                text: `Ich suche auf Spotify nach „${query}“.`,
                 actions: [
-                  { label: `🎵 In Spotify-App suchen`, url: appUrl },
+                  { label: `🎵 „${query}“ in Spotify suchen`, url: appUrl },
                   { label: `🌐 Im Browser suchen`, url: webUrl, secondary: true }
                 ]
               };
@@ -1807,19 +1834,29 @@
           {
             id: "youtube_search",
             name: "YouTube-Modul",
-            status: "App-Start aktiv / API offen",
-            live: false,
-            description: "Öffnet Videosuchen direkt in der YouTube-App oder im Browser.",
-            match: (text) => /\byoutube\b|video|schau|suche auf youtube/i.test(text),
+            status: "App-Start & Suche aktiv",
+            live: true,
+            description: "Öffnet YouTube oder sucht gezielt nach einem Video (ohne ‚öffne‘ in die Suche zu schreiben).",
+            match: (text) => /\byoutube\b/i.test(text) || /\b(suche|such|schau)\b.*\bvideo\b/i.test(text),
             execute: (text, settings) => {
-              const query = text.replace(/suche auf youtube|auf youtube|youtube|nach|video|videos|bitte/gi, "").trim() || "KI Nachrichten";
+              const query = cleanSearchQuery(text, /\b(auf\s+youtube|youtube|video|videos)\b/gi);
+              if (!query) {
+                if (settings.autoLaunchApps) launchScheme("youtube://");
+                return {
+                  text: "Ich öffne YouTube direkt.",
+                  actions: [
+                    { label: "▶️ YouTube öffnen", url: "youtube://" },
+                    { label: "🌐 Im Browser öffnen", url: "https://www.youtube.com", secondary: true }
+                  ]
+                };
+              }
               const appUrl = `youtube://results?search_query=${encodeURIComponent(query)}`;
               const webUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
               if (settings.autoLaunchApps) launchScheme(appUrl);
               return {
-                text: `YouTube-Suche nach „${query}“ bereit.`,
+                text: `YouTube-Suche nach „${query}“ gestartet.`,
                 actions: [
-                  { label: `▶️ In YouTube-App suchen`, url: appUrl },
+                  { label: `▶️ „${query}“ auf YouTube suchen`, url: appUrl },
                   { label: `🌐 Im Browser öffnen`, url: webUrl, secondary: true }
                 ]
               };
@@ -1828,14 +1865,14 @@
           {
             id: "calendar",
             name: "Kalender-Modul",
-            status: "App-Start aktiv / Lesen offen",
-            live: false,
+            status: "App-Start aktiv",
+            live: true,
             description: "Öffnet den Apple Kalender (calshow://).",
             match: (text) => /\bkalender\b|termin|termine|meeting/i.test(text),
             execute: (_, settings) => {
               if (settings.autoLaunchApps) launchScheme("calshow://");
               return {
-                text: "Ich habe keinen Lesezugriff auf Ihre privaten Kalendereinträge, öffne aber direkt die Apple Kalender-App für Sie.",
+                text: "Ich öffne die Apple Kalender-App für Sie.",
                 actions: [{ label: "📅 Kalender-App öffnen", url: "calshow://" }]
               };
             }
@@ -1846,7 +1883,7 @@
             status: "Via Apple Kurzbefehle möglich",
             live: false,
             description: "Safari blockiert direkten Zugriff auf WLAN/Bluetooth. Mit einem Apple-Kurzbefehl lassen sich Systemfunktionen dennoch steuern.",
-            match: (text) => /\biphone\b|einstellungen|wlan|bluetooth|batterie|akku|helligkeit/i.test(text),
+            match: (text) => /\b(wlan|bluetooth|akku|batterie|helligkeit|einstellungen)\b/i.test(text) && !/\b(wie|was|warum|erklär)\b/i.test(text),
             execute: (text) => {
               const target = /wlan/i.test(text) ? "WLAN" : /bluetooth/i.test(text) ? "Bluetooth" : /batterie|akku/i.test(text) ? "Batterie" : "Einstellungen";
               return {
@@ -1972,11 +2009,16 @@
       }
 
       /* =========================================================
-       * 6. AI ENGINE
+       * 6. AI ENGINE (Groq + Gemini + OpenAI + Smart-Wikipedia-Basis)
        * ========================================================= */
       const AIEngine = (() => {
         let onTimerDoneCallback = null;
         function setTimerCallback(cb) { onTimerDoneCallback = cb; }
+
+        const SYSTEM_PROMPT =
+          "Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter, hilfsbereiter persönlicher KI-Assistent auf Deutsch (wie aus Iron Man, aber ohne Kitsch). " +
+          "Antworte klar, natürlich, freundlich und prägnant (ideal zum Vorlesen, meist 2–5 Sätze, außer der Nutzer bittet um mehr Details). " +
+          "Verwende kein unnötiges Markdown wie Sternchen oder Rauten. Erfinde niemals Aktionen auf externen Geräten/Apps, wenn du keinen Zugriff darauf hast.";
 
         function getCalendarWeek(date) {
           const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -1984,6 +2026,46 @@
           d.setUTCDate(d.getUTCDate() + 4 - dayNum);
           const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
           return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        async function queryWikipedia(rawQuery) {
+          const topic = rawQuery
+            .replace(/\b(was ist|wer ist|wer war|was sind|was bedeutet|erklär mir|erkläre mir|erklär|erkläre|erzähl mir über|was weißt du über|wo liegt|wie funktioniert|ein|eine|einen|der|die|das|bitte|jarvis)\b/gi, " ")
+            .replace(/[?!.]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (topic.length < 2) return null;
+
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 5000);
+            const searchRes = await fetch(
+              `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`,
+              { signal: ctrl.signal }
+            );
+            const searchData = await searchRes.json();
+            const title = searchData?.[1]?.[0];
+            if (!title) { clearTimeout(timer); return null; }
+
+            const sumRes = await fetch(
+              `https://de.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
+              { signal: ctrl.signal }
+            );
+            const sumData = await sumRes.json();
+            clearTimeout(timer);
+
+            if (!sumData?.extract) return null;
+            // Auf max. 3 Sätze kürzen für angenehmes Vorlesen
+            const sentences = sumData.extract.match(/[^.!?]+[.!?]+/g) || [sumData.extract];
+            return {
+              text: sentences.slice(0, 3).join(" ").trim(),
+              actions: sumData.content_urls?.desktop?.page
+                ? [{ label: `📖 Wikipedia: ${title}`, url: sumData.content_urls.desktop.page, secondary: true }]
+                : null
+            };
+          } catch {
+            return null;
+          }
         }
 
         async function processLocal(text, settings) {
@@ -1998,9 +2080,6 @@
             }, ms);
             return { text: `Verstanden. Ich habe einen Timer über ${amount} ${unitLabel} gestartet.` };
           }
-
-          const moduleResponse = await IntegrationManager.tryHandle(text, settings);
-          if (moduleResponse) return moduleResponse;
 
           const mathResult = safeMathEvaluate(text);
           if (mathResult !== null) {
@@ -2017,66 +2096,128 @@
           if (/^(hallo|hi|guten morgen|guten tag|guten abend|hey|servus)/i.test(text.trim())) {
             return { text: "Guten Tag. Alle Systeme laufen nominal. Wie kann ich Ihnen behilflich sein?" };
           }
-          if (/wer bist du|was bist du|jarvis/i.test(text)) {
-            return { text: "Ich bin J.A.R.V.I.S. — Ihr persönlicher KI-Assistent. Ich kann Apps auf Ihrem Gerät starten, Apple-Kurzbefehle ausführen, das Wetter abrufen, Timer stellen und über OpenAI oder Gemini frei mit Ihnen sprechen." };
+          if (/\b(wie geht|alles klar|wie läuft)\b/i.test(text)) {
+            return { text: "Danke der Nachfrage — meine Systeme laufen bei 100 Prozent. Und wie kann ich Ihnen heute helfen?" };
+          }
+          if (/\b(witz|lustig)\b/i.test(text)) {
+            const jokes = [
+              "Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.",
+              "Was macht ein Pirat am Computer? Er drückt die Enter-Taste.",
+              "Wie nennt man einen Bumerang, der nicht zurückkommt? Stock."
+            ];
+            return { text: jokes[Math.floor(Math.random() * jokes.length)] };
+          }
+          if (/\b(münze|kopf oder zahl|würfel)\b/i.test(text)) {
+            if (/würfel/i.test(text)) return { text: `Ich habe gewürfelt: Eine ${Math.floor(Math.random() * 6) + 1}.` };
+            return { text: `Münzwurf-Ergebnis: ${Math.random() < 0.5 ? "Kopf" : "Zahl"}.` };
+          }
+          if (/wer bist du|was bist du/i.test(text)) {
+            return { text: "Ich bin J.A.R.V.I.S. — Ihr persönlicher KI-Assistent. Ich öffne Ihre Apps, beantworte Wissensfragen, prüfe das Wetter und kann über einen kostenlosen Groq- oder Gemini-Schlüssel frei wie ChatGPT mit Ihnen sprechen." };
+          }
+
+          // Kostenlose Wikipedia-Suche für Wissensfragen (ohne API-Key!)
+          if (/\b(was ist|wer ist|wer war|was sind|was bedeutet|erklär|erzähl|wo liegt|wie funktioniert)\b/i.test(text) || text.trim().endsWith("?")) {
+            const wiki = await queryWikipedia(text);
+            if (wiki) return wiki;
           }
 
           return {
-            text: "Anfrage verstanden. Im lokalen Basis-Modus unterstütze ich App-Starts (z. B. ‚Öffne Spotify‘), Apple-Kurzbefehle, Live-Wetter, Timer, Uhrzeit und Rechnen. Für freie KI-Gespräche hinterlegen Sie unter ⚙️ System einen OpenAI- oder Gemini-API-Key."
+            text: "Für freie ChatGPT-Gespräche zu jedem Thema tragen Sie unter ⚙️ System einen kostenlosen Groq-Key (console.groq.com) oder Gemini-Key ein. Ohne Key kann ich bereits Apps öffnen, Wetter & Wikipedia-Wissen abrufen, rechnen und Timer stellen."
           };
         }
 
-        async function callOpenAI(text, history, settings) {
+        async function callOpenAICompatible(endpoint, text, history, apiKey, model) {
           const messages = [
-            {
-              role: "system",
-              content: "Du bist J.A.R.V.I.S., ein kultivierter, hochintelligenter, präziser persönlicher KI-Assistent auf Deutsch. Antworte klar, höflich und prägnant. Erfinde niemals erfolgreiche Ausführungen externer Apps."
-            },
-            ...history.slice(-8).map(m => ({ role: m.role, content: m.text })),
+            { role: "system", content: SYSTEM_PROMPT },
+            ...history.slice(-10).map(m => ({ role: m.role, content: m.text })),
             { role: "user", content: text }
           ];
-          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          const res = await fetch(endpoint, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Authorization": `Bearer ${settings.apiKey.trim()}`
+              "Authorization": `Bearer ${apiKey.trim()}`
             },
-            body: JSON.stringify({ model: settings.model || "gpt-4o-mini", messages, temperature: 0.6 })
+            body: JSON.stringify({ model, messages, temperature: 0.65 })
           });
-          if (!res.ok) throw new Error(`OpenAI-Fehler (${res.status})`);
+          if (!res.ok) {
+            let errDetail = `${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) errDetail = errJson.error.message;
+            } catch {}
+            throw new Error(errDetail);
+          }
           const data = await res.json();
           return { text: data.choices?.[0]?.message?.content?.trim() || "Keine Antwort erhalten." };
         }
 
         async function callGemini(text, history, settings) {
-          const model = settings.model || "gemini-2.5-flash";
+          const model = settings.model || "gemini-3.5-flash-lite";
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
-          const contextLines = history.slice(-6).map(m => `${m.role === "user" ? "Nutzer" : "J.A.R.V.I.S."}: ${m.text}`).join("\n");
-          const prompt = `Systemrolle: Du bist J.A.R.V.I.S., ein eleganter, präziser KI-Assistent auf Deutsch.\n\nVerlauf:\n${contextLines}\n\nAnfrage: ${text}`;
+          const contextLines = history.slice(-8).map(m => `${m.role === "user" ? "Nutzer" : "J.A.R.V.I.S."}: ${m.text}`).join("\n");
+          const prompt = `${SYSTEM_PROMPT}\n\nBisheriges Gespräch:\n${contextLines}\n\nAktuelle Anfrage des Nutzers: ${text}`;
           const res = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] })
           });
-          if (!res.ok) throw new Error(`Gemini-Fehler (${res.status})`);
+          if (!res.ok) {
+            let errDetail = `${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) errDetail = errJson.error.message;
+            } catch {}
+            throw new Error(errDetail);
+          }
           const data = await res.json();
           const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
           return { text: reply ? reply.trim() : "Keine Antwort erhalten." };
         }
 
         async function generateReply(text, history, settings) {
+          // 1. Zuerst App-Launcher, Kurzbefehle, Wetter & Timer prüfen
           const modHit = await IntegrationManager.tryHandle(text, settings);
           if (modHit) return modHit;
           if (/timer.*?(\d+)/i.test(text)) return await processLocal(text, settings);
 
-          if (settings.provider === "openai" && settings.apiKey.trim()) {
-            try { return await callOpenAI(text, history, settings); }
-            catch (err) { return { text: `Verbindung zu OpenAI fehlgeschlagen (${err.message}).` }; }
+          // 2. Echte ChatGPT-ähnliche KI (falls Key hinterlegt)
+          const hasKey = Boolean(settings.apiKey && settings.apiKey.trim());
+
+          if (settings.provider === "groq" && hasKey) {
+            try {
+              return await callOpenAICompatible(
+                "https://api.groq.com/openai/v1/chat/completions",
+                text,
+                history,
+                settings.apiKey,
+                settings.model || "openai/gpt-oss-120b"
+              );
+            } catch (err) {
+              return { text: `Groq-Verbindung fehlgeschlagen (${err.message}). Prüfen Sie Ihren Key unter ⚙️ System.` };
+            }
           }
-          if (settings.provider === "gemini" && settings.apiKey.trim()) {
+
+          if (settings.provider === "openai" && hasKey) {
+            try {
+              return await callOpenAICompatible(
+                "https://api.openai.com/v1/chat/completions",
+                text,
+                history,
+                settings.apiKey,
+                settings.model || "gpt-4o-mini"
+              );
+            } catch (err) {
+              return { text: `OpenAI-Verbindung fehlgeschlagen (${err.message}).` };
+            }
+          }
+
+          if (settings.provider === "gemini" && hasKey) {
             try { return await callGemini(text, history, settings); }
-            catch (err) { return { text: `Verbindung zu Gemini fehlgeschlagen (${err.message}).` }; }
+            catch (err) { return { text: `Gemini-Verbindung fehlgeschlagen (${err.message}).` }; }
           }
+
+          // 3. Smarter lokaler Modus mit Wikipedia-Wissen
           return await processLocal(text, settings);
         }
 
@@ -2110,7 +2251,10 @@
           modulesModal: document.getElementById("modulesModal"),
           historyModal: document.getElementById("historyModal"),
           aiProviderSelect: document.getElementById("aiProviderSelect"),
+          aiProviderHint: document.getElementById("aiProviderHint"),
+          apiKeyGroup: document.getElementById("apiKeyGroup"),
           apiKeyInput: document.getElementById("apiKeyInput"),
+          modelGroup: document.getElementById("modelGroup"),
           modelInput: document.getElementById("modelInput"),
           ttsEngineSelect: document.getElementById("ttsEngineSelect"),
           insecureContextWarn: document.getElementById("insecureContextWarn"),
@@ -2358,7 +2502,37 @@
           }
         }
 
+        function syncAiProviderHint() {
+          const p = els.aiProviderSelect.value;
+          const needsKey = p !== "local";
+          els.apiKeyGroup.style.display = needsKey ? "flex" : "none";
+          els.modelGroup.style.display = needsKey ? "flex" : "none";
+
+          if (p === "groq") {
+            els.aiProviderHint.innerHTML =
+              `<strong>⚡ Gratis ChatGPT-Niveau (Empfohlen):</strong><br>` +
+              `1. Öffne <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys ↗</a> (100 % kostenlos, ohne Kreditkarte).<br>` +
+              `2. Erstelle einen API-Key (<code>gsk_...</code>) und füge ihn unten ein.<br>` +
+              `<em>Solange das Feld leer bleibt, nutzt Jarvis automatisch das kostenlose Wikipedia-Wissen.</em>`;
+          } else if (p === "gemini") {
+            els.aiProviderHint.innerHTML =
+              `<strong>✨ Google Gemini (Kostenlos):</strong><br>` +
+              `1. Öffne <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey ↗</a>.<br>` +
+              `2. Erstelle einen Key (<code>AIza...</code>) und füge ihn unten ein.`;
+          } else if (p === "openai") {
+            els.aiProviderHint.innerHTML =
+              `<strong>🤖 OpenAI ChatGPT API:</strong><br>` +
+              `Key von <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys ↗</a> (<code>sk-...</code>) eintragen.`;
+          } else {
+            els.aiProviderHint.innerHTML =
+              `<strong>🧠 Basis-Modus + Wikipedia:</strong><br>` +
+              `Funktioniert komplett ohne Anmeldung für App-Starts, Wetter, Timer, Rechnen und Wikipedia-Wissen. Für echte ChatGPT-Gespräche wähle oben <strong>Groq KI</strong>.`;
+          }
+        }
+
         function syncSettingsVisibility() {
+          syncAiProviderHint();
+
           const engine = els.ttsEngineSelect.value;
           const isPiper = engine === "piper";
           const isOpenAITTS = engine === "openai";
@@ -2424,7 +2598,7 @@
             ...settings,
             provider: els.aiProviderSelect.value,
             apiKey: els.apiKeyInput.value,
-            model: els.modelInput.value.trim() || "gpt-4o-mini",
+            model: els.modelInput.value.trim() || "openai/gpt-oss-120b",
             ttsEnabled: true,
             ttsEngine: els.ttsEngineSelect.value,
             piperVoice: els.piperVoiceSelect.value,
@@ -2618,12 +2792,11 @@
           els.pitchRange.addEventListener("input", () => { els.pitchValue.textContent = els.pitchRange.value; });
 
           els.aiProviderSelect.addEventListener("change", () => {
+            const p = els.aiProviderSelect.value;
+            if (p === "groq") els.modelInput.value = "openai/gpt-oss-120b";
+            else if (p === "gemini") els.modelInput.value = "gemini-3.5-flash-lite";
+            else if (p === "openai") els.modelInput.value = "gpt-4o-mini";
             syncSettingsVisibility();
-            if (els.aiProviderSelect.value === "openai" && !els.modelInput.value.includes("gpt")) {
-              els.modelInput.value = "gpt-4o-mini";
-            } else if (els.aiProviderSelect.value === "gemini" && !els.modelInput.value.includes("gemini")) {
-              els.modelInput.value = "gemini-2.5-flash";
-            }
           });
 
           document.getElementById("saveSettingsBtn").addEventListener("click", () => {
@@ -2659,11 +2832,11 @@
           updateTTSButton();
           bindEvents();
           if (!history.length) {
-            addMessage("assistant", "Willkommen zurück. J.A.R.V.I.S. ist online. Tipp: Laden Sie unter ⚙️ System einmalig die kostenlose lokale KI-Stimme (Piper Neural) für echten J.A.R.V.I.S.-Klang.");
+            addMessage("assistant", "Willkommen zurück. J.A.R.V.I.S. ist online. Sagen Sie ‚Öffne YouTube‘, stellen Sie eine Wissensfrage — oder aktivieren Sie unter ⚙️ System kostenlos Groq für volle ChatGPT-Intelligenz.");
           } else {
             renderChat();
           }
-          setStatus("ONLINE", "System bereit. Tippen Sie auf das Mikrofon oder testen Sie ‚Öffne Spotify‘.");
+          setStatus("ONLINE", "System bereit. Tippen Sie auf das Mikrofon oder stellen Sie eine Frage.");
           handleUrlParameters();
         }
 
@@ -2675,6 +2848,3 @@
   </script>
 </body>
 </html>
-```
-
-Damit hast du **⚙️ System** jetzt auch im Hochformat immer direkt sichtbar in der oberen Leiste! Sag mir Bescheid, wenn du die neue Stimme getestet hast.
