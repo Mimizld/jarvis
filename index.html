@@ -1,0 +1,2635 @@
+html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S." />
+  <meta name="theme-color" content="#020611" />
+  <title>J.A.R.V.I.S. — Persönlicher KI-Assistent</title>
+
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23020611'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%2300f0ff' stroke-width='5' stroke-dasharray='18 8'/%3E%3Ccircle cx='50' cy='50' r='22' fill='none' stroke='%230088ff' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%2300f0ff'/%3E%3C/svg%3E"
+  />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-black: #020611;
+      --bg-navy: #071329;
+      --cyan: #00f0ff;
+      --blue: #0088ff;
+      --cyan-soft: rgba(0, 240, 255, 0.16);
+      --cyan-border: rgba(0, 240, 255, 0.38);
+      --text-primary: #f0f9ff;
+      --text-secondary: #9bd6f0;
+      --amber: #ffb800;
+      --emerald: #00ffa6;
+      --danger: #ff4d6d;
+      --glass: rgba(6, 18, 38, 0.8);
+      --reactor-size: 195px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #0a1d3d 0%, var(--bg-navy) 42%, var(--bg-black) 100%);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 45%, black 30%, transparent 90%);
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding:
+        calc(10px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(12px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
+      gap: 9px;
+    }
+
+    /* ================= HEADER ================= */
+    .hud-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--glass);
+      border: 1px solid var(--cyan-border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 24px rgba(0, 136, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--cyan-border);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      width: fit-content;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    .brand-center { text-align: center; }
+
+    .brand-title {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.1rem, 3.6vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.65);
+    }
+
+    .brand-sub {
+      font-size: 0.6rem;
+      letter-spacing: 1.4px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .header-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+    .hud-icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(0, 136, 255, 0.12);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hud-icon-btn:hover,
+    .hud-icon-btn:focus-visible {
+      background: rgba(0, 240, 255, 0.24);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+      outline: none;
+    }
+
+    .hud-icon-btn.wake-on {
+      border-color: var(--emerald);
+      background: rgba(0, 255, 166, 0.18);
+      color: #d6fff0;
+    }
+
+    .btn-label-desktop { display: none; }
+
+    /* ================= REACTOR CORE ================= */
+    .reactor-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .reactor-wrapper {
+      position: relative;
+      width: var(--reactor-size);
+      height: var(--reactor-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #waveCanvas {
+      position: absolute;
+      inset: -38px;
+      width: calc(var(--reactor-size) + 76px);
+      height: calc(var(--reactor-size) + 76px);
+      pointer-events: none;
+    }
+
+    .reactor-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.45));
+      transition: filter 0.35s ease;
+    }
+
+    .ring-cw { transform-origin: 100px 100px; animation: spinCW 20s linear infinite; }
+    .ring-ccw { transform-origin: 100px 100px; animation: spinCCW 13s linear infinite; }
+    .ring-fast { transform-origin: 100px 100px; animation: spinCW 7s linear infinite; }
+    .core-orb { transform-origin: 100px 100px; animation: breathe 2.6s ease-in-out infinite; }
+
+    .reactor-center-badge {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .reactor-state-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+      text-shadow: 0 0 10px var(--cyan);
+    }
+
+    .live-caption {
+      margin-top: 5px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      min-height: 22px;
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body[data-status="LISTENING"] .status-dot { background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
+    body[data-status="LISTENING"] .reactor-svg { filter: drop-shadow(0 0 26px rgba(0, 255, 166, 0.75)); }
+    body[data-status="LISTENING"] .ring-cw { animation-duration: 6s; }
+    body[data-status="LISTENING"] .ring-ccw { animation-duration: 4s; }
+
+    body[data-status="THINKING"] .status-dot { background: var(--amber); box-shadow: 0 0 14px var(--amber); }
+    body[data-status="THINKING"] .reactor-svg { filter: drop-shadow(0 0 24px rgba(255, 184, 0, 0.72)); }
+    body[data-status="THINKING"] .ring-cw { animation-duration: 2.8s; }
+    body[data-status="THINKING"] .ring-ccw { animation-duration: 2s; }
+
+    body[data-status="SPEAKING"] .reactor-svg { filter: drop-shadow(0 0 28px rgba(0, 240, 255, 0.85)); }
+    body[data-status="SPEAKING"] .core-orb { animation: speakPulse 0.45s ease-in-out infinite alternate; }
+
+    /* ================= CONVERSATION FEED ================= */
+    .chat-panel {
+      flex: 1;
+      min-height: 100px;
+      background: var(--glass);
+      border: 1px solid var(--cyan-border);
+      border-radius: 18px;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+      scroll-behavior: smooth;
+      user-select: text;
+    }
+
+    .chat-panel::-webkit-scrollbar { width: 6px; }
+    .chat-panel::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.35); border-radius: 4px; }
+
+    .msg {
+      max-width: 89%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 1.04rem;
+      line-height: 1.38;
+      animation: fadeSlide 0.22s ease-out;
+      word-wrap: break-word;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: rgba(0, 136, 255, 0.16);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      border-bottom-right-radius: 4px;
+      color: #ffffff;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .msg-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    .msg-action-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .msg-action-link.secondary {
+      border-color: var(--cyan-border);
+      background: rgba(0, 136, 255, 0.14);
+    }
+
+    .speak-mini-btn {
+      background: transparent;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    /* ================= QUICK COMMANDS ================= */
+    .quick-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      flex: 0 0 auto;
+      min-height: 45px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(4, 22, 48, 0.9);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn:hover,
+    .chip-btn:focus-visible {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+      outline: none;
+    }
+
+    /* ================= BOTTOM CONTROLS ================= */
+    .controls-deck { display: flex; flex-direction: column; gap: 9px; flex-shrink: 0; }
+    .mic-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+
+    .mic-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.28) 0%, rgba(0, 82, 179, 0.45) 100%);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mic-btn:active { transform: scale(0.94); }
+
+    .mic-btn.active {
+      border-color: var(--emerald);
+      background: radial-gradient(circle, rgba(0, 255, 166, 0.36) 0%, rgba(0, 120, 90, 0.52) 100%);
+      box-shadow: 0 0 36px rgba(0, 255, 166, 0.8);
+      animation: micPulse 1.2s infinite ease-in-out;
+    }
+
+    .mic-sub-btn {
+      min-width: 62px;
+      min-height: 54px;
+      padding: 0 12px;
+      border-radius: 16px;
+      border: 1px solid var(--cyan-border);
+      background: var(--glass);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .mic-sub-btn.muted { border-color: rgba(255, 77, 109, 0.6); color: #ff9eb0; }
+
+    .input-row { display: flex; gap: 8px; align-items: center; }
+
+    .hud-input {
+      flex: 1;
+      min-height: 52px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(3, 14, 32, 0.92);
+      color: #ffffff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .hud-input::placeholder { color: rgba(155, 214, 240, 0.68); }
+    .hud-input:focus { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0, 240, 255, 0.28); }
+
+    .send-btn {
+      min-width: 92px;
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 136, 255, 0.55), rgba(0, 240, 255, 0.45));
+      color: #ffffff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 5, 14, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #061328;
+      border: 1px solid var(--cyan);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.26);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--cyan-border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title { margin: 0; font-family: 'Orbitron', sans-serif; font-size: 1.02rem; color: var(--cyan); }
+
+    .close-btn {
+      min-width: 46px;
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(0, 240, 255, 0.12);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label { font-size: 0.95rem; font-weight: 700; color: var(--text-secondary); }
+
+    .field-control {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan-border);
+      background: #030b19;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(0, 136, 255, 0.08);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 20px; height: 20px; accent-color: var(--cyan); }
+
+    .hint-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px dashed var(--cyan-border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.38;
+    }
+
+    .warn-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 184, 0, 0.12);
+      border: 1px solid var(--amber);
+      font-size: 0.92rem;
+      color: #ffe299;
+      line-height: 1.35;
+      display: none;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.12);
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width 0.2s ease;
+    }
+
+    .module-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(0, 136, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .module-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .badge-ready {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .badge-live {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .primary-btn {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.22);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--cyan-border);
+      background: rgba(0, 136, 255, 0.18);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-row-split {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-row-split > * { flex: 1 1 180px; }
+
+    @keyframes spinCW { to { transform: rotate(360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+    @keyframes breathe { 0%, 100% { transform: scale(0.94); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes speakPulse { from { transform: scale(0.92); } to { transform: scale(1.13); } }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+    @keyframes micPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (min-width: 700px) {
+      :root { --reactor-size: 225px; }
+      .btn-label-desktop { display: inline; }
+    }
+
+    @media (max-height: 740px) {
+      :root { --reactor-size: 150px; }
+      .mic-btn { width: 66px; height: 66px; }
+      .app-shell { gap: 6px; }
+    }
+  </style>
+</head>
+<body data-status="ONLINE">
+  <div class="app-shell">
+    <!-- TOP HUD HEADER -->
+    <header class="hud-header">
+      <div class="status-pill" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="statusText">ONLINE</span>
+      </div>
+
+      <div class="brand-center">
+        <h1 class="brand-title">J.A.R.V.I.S.</h1>
+        <span class="brand-sub">Just A Rather Very Intelligent System</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="hud-icon-btn" id="wakeModeBtn" title="Dauer-Zuhörmodus für ‚Jarvis‘ (am besten am PC/offenen Screen)" aria-label="Jarvis Wake-Word-Modus umschalten">
+          <span>👂</span><span class="btn-label-desktop">Jarvis-Wort</span>
+        </button>
+        <button class="hud-icon-btn" id="openModulesBtn" aria-label="Module und App-Starter">
+          <span>⚡</span><span class="btn-label-desktop">Module</span>
+        </button>
+        <button class="hud-icon-btn" id="openHistoryBtn" aria-label="Gesprächsverlauf">
+          <span>🕘</span><span class="btn-label-desktop">Verlauf</span>
+        </button>
+        <button class="hud-icon-btn" id="openSettingsBtn" aria-label="Einstellungen öffnen">
+          <span>⚙️</span><span class="btn-label-desktop">System</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CENTRAL HOLOGRAPHIC REACTOR -->
+    <section class="reactor-stage" aria-label="Holografischer Assistenz-Kern">
+      <div class="reactor-wrapper" id="reactorTapTarget" title="Antippen zum Sprechen oder Stoppen">
+        <canvas id="waveCanvas"></canvas>
+
+        <svg class="reactor-svg" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+              <stop offset="40%" stop-color="#00f0ff" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#0088ff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(0,240,255,0.22)" stroke-width="1.5" />
+          <circle class="ring-cw" cx="100" cy="100" r="85" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-dasharray="28 14 8 14" />
+          <circle class="ring-ccw" cx="100" cy="100" r="70" fill="none" stroke="#0088ff" stroke-width="4" stroke-dasharray="42 22" opacity="0.85" />
+          <circle class="ring-fast" cx="100" cy="100" r="56" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="6 10" />
+          <circle cx="100" cy="100" r="44" fill="rgba(0, 24, 54, 0.75)" stroke="rgba(0,240,255,0.65)" stroke-width="2" />
+          <circle class="core-orb" cx="100" cy="100" r="34" fill="url(#coreGlow)" />
+        </svg>
+
+        <div class="reactor-center-badge">
+          <span class="reactor-state-text" id="reactorStateLabel">ONLINE</span>
+        </div>
+      </div>
+
+      <div class="live-caption" id="liveCaption">
+        System bereit. Tippen Sie auf das Mikrofon oder starten Sie eine App.
+      </div>
+    </section>
+
+    <!-- CONVERSATION HISTORY -->
+    <main class="chat-panel" id="chatPanel" aria-label="Gesprächsverlauf"></main>
+
+    <!-- QUICK EXAMPLE COMMANDS -->
+    <nav class="quick-strip" aria-label="Beispielbefehle">
+      <button class="chip-btn" data-command="Öffne Spotify">🎵 Spotify öffnen</button>
+      <button class="chip-btn" data-command="Öffne YouTube">▶️ YouTube öffnen</button>
+      <button class="chip-btn" data-command="Öffne den Kalender">📅 Kalender öffnen</button>
+      <button class="chip-btn" data-command="Öffne WhatsApp">💬 WhatsApp öffnen</button>
+      <button class="chip-btn" data-command="Navigation nach Zürich">🗺️ Karten: Zürich</button>
+      <button class="chip-btn" data-command="Wie wird das Wetter in Zürich?">🌤️ Wetter: Zürich</button>
+      <button class="chip-btn" data-command="Stelle einen Timer auf 30 Sekunden">⏱️ Timer: 30 Sek.</button>
+    </nav>
+
+    <!-- BOTTOM CONTROLS -->
+    <footer class="controls-deck">
+      <div class="mic-row">
+        <button class="mic-sub-btn" id="ttsToggleBtn" aria-label="Sprachausgabe umschalten">
+          <span id="ttsIcon">🔊</span>
+          <span id="ttsLabel">Stimme AN</span>
+        </button>
+
+        <button class="mic-btn" id="micBtn" aria-label="Spracheingabe starten oder stoppen">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          <span style="font-size: 0.7rem; font-weight: 700; margin-top: 2px;" id="micBtnLabel">SPRECHEN</span>
+        </button>
+
+        <button class="mic-sub-btn" id="stopSpeechBtn" aria-label="Sprachausgabe sofort stoppen">
+          <span>⏹️</span>
+          <span>Stopp</span>
+        </button>
+      </div>
+
+      <form class="input-row" id="textForm">
+        <input
+          type="text"
+          id="textInput"
+          class="hud-input"
+          placeholder="Befehl eingeben (z. B. ‚Öffne Spotify‘ oder Frage)..."
+          autocomplete="off"
+          aria-label="Textnachricht an J.A.R.V.I.S."
+        />
+        <button type="submit" class="send-btn" aria-label="Nachricht senden">SENDEN</button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- MODAL: EINSTELLUNGEN -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsTitle">SYSTEM, KI &amp; STIMME</h2>
+        <button class="close-btn" data-close="settingsModal" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="aiProviderSelect">KI-Intelligenz-Modus</label>
+        <select id="aiProviderSelect" class="field-control">
+          <option value="local">Integrierter lokaler Kern (kein API-Key nötig)</option>
+          <option value="openai">OpenAI API (Echte KI-Konversation)</option>
+          <option value="gemini">Google Gemini API (Echte KI-Konversation)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="apiKeyInput">KI API-Schlüssel (lokal im Browser gespeichert)</label>
+        <input type="password" id="apiKeyInput" class="field-control" placeholder="sk-... oder AIza..." />
+      </div>
+
+      <div class="field-group">
+        <label for="modelInput">KI-Modellname</label>
+        <input type="text" id="modelInput" class="field-control" placeholder="z. B. gpt-4o-mini oder gemini-2.5-flash" />
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--cyan-border); width:100%;" />
+
+      <div class="field-group">
+        <label for="ttsEngineSelect">Stimmen-Engine (Sprachausgabe)</label>
+        <select id="ttsEngineSelect" class="field-control">
+          <option value="piper">Kostenlose KI-Stimme lokal (Piper Neural + J.A.R.V.I.S.-Filter)</option>
+          <option value="system">System-Stimme (Sofort bereit / iPhone „Erweitert“)</option>
+          <option value="openai">OpenAI KI-Stimme (Kostenpflichtig — benötigt OpenAI-Key)</option>
+        </select>
+      </div>
+
+      <div class="warn-box" id="insecureContextWarn">
+        ⚠️ Hinweis: Sie öffnen diese Datei über <code>file://</code>. Auf dem iPhone funktionieren Mikrofon und der kostenlose KI-Stimm-Cache nur über <strong>HTTPS</strong> (z. B. GitHub Pages, Cloudflare Pages oder Netlify). Bis dahin wird automatisch die System-Stimme genutzt.
+      </div>
+
+      <!-- PIPER KOSTENLOSE LOKALE KI-STIMME -->
+      <div id="piperVoiceGroup" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field-group">
+          <label for="piperVoiceSelect">Kostenlose Neural-Stimme auswählen</label>
+          <select id="piperVoiceSelect" class="field-control">
+            <option value="de_DE-thorsten-medium">Deutsch — Thorsten (Männlich, klar &amp; ruhig • ~62 MB)</option>
+            <option value="en_GB-alan-medium">Englisch (UK) — Alan (Britischer J.A.R.V.I.S.-Stil • ~62 MB)</option>
+            <option value="en_GB-northern_english_male-medium">Englisch (UK) — Northern Male (Tief &amp; trocken • ~62 MB)</option>
+          </select>
+        </div>
+
+        <div class="btn-row-split">
+          <button type="button" class="primary-btn" id="downloadPiperBtn">⬇️ Kostenlose KI-Stimme laden</button>
+          <button type="button" class="secondary-btn" id="clearPiperBtn">🗑️ Cache leeren</button>
+        </div>
+
+        <div class="progress-bar-wrap" id="piperProgressWrap">
+          <div class="progress-bar-fill" id="piperProgressFill"></div>
+        </div>
+
+        <div class="hint-box" id="piperStatusBox">
+          Status wird geprüft... (Einmaliger Download, danach 100 % kostenlos &amp; offline im Browser.)
+        </div>
+      </div>
+
+      <!-- OPENAI STIMME -->
+      <div class="warn-box" id="openaiKeyMissingWarn">
+        ⚠️ Für die <strong>OpenAI KI-Stimme</strong> wird ein gültiger OpenAI-API-Key benötigt. Ohne Key nutzt der Browser automatisch wieder die System-Stimme.
+      </div>
+
+      <div class="field-group" id="openaiVoiceGroup">
+        <label for="openaiVoiceSelect">OpenAI KI-Stimme</label>
+        <select id="openaiVoiceSelect" class="field-control">
+          <option value="onyx">Onyx — Tief, souverän &amp; ruhig (Empfohlen für J.A.R.V.I.S.)</option>
+          <option value="ash">Ash — Klar, präzise &amp; professionell</option>
+          <option value="echo">Echo — Ruhig &amp; ausgewogen</option>
+          <option value="cedar">Cedar — Warm &amp; natürlich (gpt-4o-mini-tts)</option>
+          <option value="alloy">Alloy — Neutral</option>
+        </select>
+      </div>
+
+      <div class="field-group" id="openaiTtsKeyGroup">
+        <label for="openaiTtsKeyInput">Separater OpenAI-Key für Stimme (optional)</label>
+        <input type="password" id="openaiTtsKeyInput" class="field-control" placeholder="Leer lassen, falls oben bereits OpenAI-Key steht" />
+      </div>
+
+      <!-- SYSTEM STIMME -->
+      <div class="field-group" id="systemVoiceGroup">
+        <label for="voiceSelect">System-Stimme auswählen (auch als Sofort-Fallback)</label>
+        <select id="voiceSelect" class="field-control"></select>
+        <div class="hint-box">
+          <strong>Tipp für iPhone &amp; Laptop:</strong><br />
+          • Auf dem <strong>iPhone</strong> laden Sie unter <em>Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch</em> die Stimme <strong>„Markus (Erweitert)“</strong> — die App bevorzugt sie automatisch.<br />
+          • Am <strong>Laptop</strong> bietet <strong>Microsoft Edge</strong> sehr natürliche Stimmen wie <em>Conrad Natural</em> oder <em>Killian Natural</em>.
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="rateRange">Sprechgeschwindigkeit (<span id="rateValue">1.0</span>x)</label>
+        <input type="range" id="rateRange" min="0.75" max="1.35" step="0.05" value="1.0" />
+      </div>
+
+      <div class="field-group" id="pitchGroup">
+        <label for="pitchRange">Tonhöhe System-Stimme (<span id="pitchValue">0.88</span> — tiefer = J.A.R.V.I.S.-ähnlicher)</label>
+        <input type="range" id="pitchRange" min="0.70" max="1.20" step="0.02" value="0.88" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="jarvisDspCheckbox" />
+        <span>🎛️ J.A.R.V.I.S. Studio-Filter (warme Tiefen &amp; dezente HUD-Resonanz auf KI-Stimme)</span>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="hudSfxCheckbox" />
+        <span>🛸 J.A.R.V.I.S. HUD-Soundeffekte (leise Sci-Fi-Töne bei Mikrofon &amp; Antwort)</span>
+      </label>
+
+      <button type="button" class="secondary-btn" id="testVoiceBtn">🔊 Ausgewählte Stimme jetzt testen</button>
+      <div id="voiceTestStatus" style="font-size:0.9rem; color:var(--cyan); min-height:20px;"></div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="autoLaunchCheckbox" />
+        <span>Apps bei Sprach-/Textbefehl sofort automatisch öffnen</span>
+      </label>
+
+      <button class="primary-btn" id="saveSettingsBtn">EINSTELLUNGEN SPEICHERN</button>
+    </div>
+  </div>
+
+  <!-- MODAL: MODULE & KURZBEFEHLE -->
+  <div class="modal-backdrop" id="modulesModal" role="dialog" aria-modal="true" aria-labelledby="modulesTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modulesTitle">MODULE, APPS &amp; SIRI-START</h2>
+        <button class="close-btn" data-close="modulesModal" aria-label="Schließen">✕</button>
+      </div>
+
+      <div class="hint-box">
+        <strong>„Siri, Jarvis“ (Ohne Knopf auf dem iPhone):</strong><br />
+        1. Öffnen Sie auf dem iPhone die App <strong>Kurzbefehle</strong>.<br />
+        2. Erstellen Sie einen Kurzbefehl mit dem Namen <strong>„Jarvis“</strong>.<br />
+        3. Aktion 1: <em>Text diktieren</em> (optional).<br />
+        4. Aktion 2: <em>URL öffnen</em> → Ihre App-Adresse + <code>?q=[Diktierter Text]</code>.<br />
+        Sagen Sie danach einfach <strong>„Siri, Jarvis“</strong>!
+      </div>
+
+      <div id="modulesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VERLAUF -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="historyTitle">GESPRÄCHSVERLAUF</h2>
+        <button class="close-btn" data-close="historyModal" aria-label="Schließen">✕</button>
+      </div>
+      <div id="historySummary" style="max-height: 45dvh; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+      <button class="primary-btn" id="clearHistoryBtn" style="border-color: var(--danger); background: rgba(255,77,109,0.2);">
+        VERLAUF LÖSCHEN
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+       * 0. SINGLE-FILE APPLE-TOUCH-ICON GENERATOR
+       * ========================================================= */
+      (function generateAppIcon() {
+        try {
+          const size = 180;
+          const c = document.createElement("canvas");
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext("2d");
+
+          ctx.fillStyle = "#020611";
+          ctx.fillRect(0, 0, size, size);
+
+          const g = ctx.createRadialGradient(90, 90, 8, 90, 90, 82);
+          g.addColorStop(0, "rgba(0, 240, 255, 0.45)");
+          g.addColorStop(1, "rgba(2, 6, 17, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.strokeStyle = "#00f0ff";
+          ctx.lineWidth = 7;
+          ctx.setLineDash([24, 10]);
+          ctx.beginPath();
+          ctx.arc(90, 90, 62, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "#0088ff";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(90, 90, 42, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#00f0ff";
+          ctx.beginPath();
+          ctx.arc(90, 90, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          const link = document.getElementById("appleTouchIcon");
+          if (link) link.href = c.toDataURL("image/png");
+        } catch {
+          // Optional
+        }
+      })();
+
+      /* =========================================================
+       * 1. CONFIG STORE
+       * ========================================================= */
+      const ConfigStore = {
+        SETTINGS_KEY: "jarvis_settings_v3",
+        HISTORY_KEY: "jarvis_history_v2",
+
+        loadSettings() {
+          const defaults = {
+            provider: "local",
+            apiKey: "",
+            model: "gpt-4o-mini",
+            ttsEnabled: true,
+            ttsEngine: "piper",
+            piperVoice: "de_DE-thorsten-medium",
+            openaiVoice: "onyx",
+            openaiTtsKey: "",
+            voiceId: "",
+            speechRate: 1.0,
+            speechPitch: 0.88,
+            jarvisDsp: true,
+            hudSfx: true,
+            autoLaunchApps: true
+          };
+          try {
+            const raw = localStorage.getItem(this.SETTINGS_KEY) || localStorage.getItem("jarvis_settings_v2");
+            return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+          } catch {
+            return defaults;
+          }
+        },
+
+        saveSettings(settings) {
+          localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
+        },
+
+        loadHistory() {
+          try {
+            const raw = localStorage.getItem(this.HISTORY_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch {
+            return [];
+          }
+        },
+
+        saveHistory(history) {
+          localStorage.setItem(this.HISTORY_KEY, JSON.stringify(history.slice(-60)));
+        }
+      };
+
+      /* =========================================================
+       * 2. WAVE VISUALIZER
+       * ========================================================= */
+      const WaveVisualizer = (() => {
+        const canvas = document.getElementById("waveCanvas");
+        const ctx = canvas.getContext("2d");
+        let status = "ONLINE";
+        let tick = 0;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const rect = canvas.getBoundingClientRect();
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setStatus(nextStatus) { status = nextStatus; }
+
+        function render() {
+          const width = canvas.clientWidth;
+          const height = canvas.clientHeight;
+          const cx = width / 2;
+          const cy = height / 2;
+          ctx.clearRect(0, 0, width, height);
+
+          const baseRadius = Math.min(cx, cy) - 24;
+          const bars = 64;
+          let amplitude = 3, speed = 0.04, color = "rgba(0, 240, 255, 0.55)";
+
+          if (status === "LISTENING") { amplitude = 14; speed = 0.14; color = "rgba(0, 255, 166, 0.85)"; }
+          else if (status === "THINKING") { amplitude = 9; speed = 0.18; color = "rgba(255, 184, 0, 0.85)"; }
+          else if (status === "SPEAKING") { amplitude = 18; speed = 0.22; color = "rgba(0, 240, 255, 0.95)"; }
+
+          tick += speed;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+
+          for (let i = 0; i < bars; i++) {
+            const angle = (i / bars) * Math.PI * 2;
+            const wave = Math.sin(i * 0.45 + tick * 2.1) * 0.55 + Math.cos(i * 0.25 - tick * 1.4) * 0.45;
+            const len = Math.max(2, Math.abs(wave) * amplitude);
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(angle) * (baseRadius + 2), cy + Math.sin(angle) * (baseRadius + 2));
+            ctx.lineTo(cx + Math.cos(angle) * (baseRadius + 2 + len), cy + Math.sin(angle) * (baseRadius + 2 + len));
+            ctx.stroke();
+          }
+          requestAnimationFrame(render);
+        }
+
+        window.addEventListener("resize", resize);
+        resize();
+        requestAnimationFrame(render);
+        return { setStatus };
+      })();
+
+      /* =========================================================
+       * 3. SPEECH ENGINE (Piper Neural + J.A.R.V.I.S. DSP + HUD SFX)
+       * ========================================================= */
+      const SpeechEngine = (() => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+        let wakeModeActive = false;
+        let audioCtx = null;
+        let activeAudioSource = null;
+        let speechToken = 0;
+        let vitsPromise = null;
+
+        function isSTTSupported() { return Boolean(SpeechRecognition); }
+
+        function ensureAudioContext() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function unlockAudioOnGesture() {
+          if ("speechSynthesis" in window && window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          ensureAudioContext();
+        }
+
+        function playSfx(type, enabled) {
+          if (!enabled) return;
+          try {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            const tone = (freqStart, freqEnd, dur, gainVal, delay = 0, oscType = "sine") => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = oscType;
+              osc.frequency.setValueAtTime(freqStart, now + delay);
+              osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + delay + dur);
+              gain.gain.setValueAtTime(0.0001, now + delay);
+              gain.gain.linearRampToValueAtTime(gainVal, now + delay + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + delay);
+              osc.stop(now + delay + dur + 0.02);
+            };
+
+            if (type === "wake") {
+              tone(520, 880, 0.09, 0.055, 0);
+              tone(880, 1180, 0.07, 0.04, 0.07);
+            } else if (type === "think") {
+              tone(310, 440, 0.08, 0.035, 0, "triangle");
+            } else if (type === "confirm") {
+              tone(660, 660, 0.06, 0.04, 0);
+              tone(990, 990, 0.09, 0.045, 0.065);
+            }
+          } catch {
+            // Optional
+          }
+        }
+
+        function getVoiceId(v) {
+          return `${v.name}|||${v.voiceURI}|||${v.lang}`;
+        }
+
+        function scoreGermanVoice(v) {
+          const n = (v.name || "").toLowerCase();
+          let score = 0;
+          if (/natural|erweitert|enhanced|premium|neural|siri/.test(n)) score += 60;
+          if (/markus|martin|conrad|killian|florian|stefan|yannick|viktor|hans|thorsten|daniel/.test(n)) score += 45;
+          if (/anna|petra|katja|hedda|marlene|vicki/.test(n)) score -= 10;
+          if (v.lang === "de-DE") score += 12;
+          else if (v.lang && v.lang.startsWith("de")) score += 6;
+          return score;
+        }
+
+        function getAvailableVoices() {
+          if (!("speechSynthesis" in window)) return { german: [], other: [], all: [] };
+          const all = window.speechSynthesis.getVoices() || [];
+          const german = all
+            .filter(v => v.lang && v.lang.toLowerCase().startsWith("de"))
+            .sort((a, b) => scoreGermanVoice(b) - scoreGermanVoice(a));
+          const other = all.filter(v => !v.lang || !v.lang.toLowerCase().startsWith("de"));
+          return { german, other, all };
+        }
+
+        function findSelectedVoice(voiceId) {
+          const { german, all } = getAvailableVoices();
+          if (voiceId) {
+            const exact = all.find(v => getVoiceId(v) === voiceId || v.voiceURI === voiceId || v.name === voiceId);
+            if (exact) return exact;
+          }
+          return german[0] || all[0] || null;
+        }
+
+        async function loadPiperModule() {
+          if (!vitsPromise) {
+            vitsPromise = import("https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web/+esm");
+          }
+          return await vitsPromise;
+        }
+
+        async function getStoredPiperVoices() {
+          if (!window.isSecureContext) return [];
+          try {
+            const vits = await loadPiperModule();
+            return await vits.stored();
+          } catch {
+            return [];
+          }
+        }
+
+        async function downloadPiperVoice(voiceId, onProgress) {
+          if (!window.isSecureContext) {
+            throw new Error("HTTPS erforderlich (auf file:// nicht verfügbar)");
+          }
+          const vits = await loadPiperModule();
+          await vits.download(voiceId, (p) => {
+            if (!onProgress) return;
+            const pct = (p && p.total > 0) ? Math.min(100, Math.round((p.loaded * 100) / p.total)) : null;
+            onProgress(pct, p);
+          });
+        }
+
+        async function clearPiperCache() {
+          if (!window.isSecureContext) return;
+          const vits = await loadPiperModule();
+          await vits.flush();
+        }
+
+        function splitSentences(text) {
+          const cleaned = text.replace(/[*_`#]/g, "").replace(/\s+/g, " ").trim();
+          if (!cleaned) return [];
+          const parts = cleaned.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || [cleaned];
+          const merged = [];
+          for (const part of parts) {
+            const trimmed = part.trim();
+            if (!trimmed) continue;
+            if (merged.length && merged[merged.length - 1].length < 28) {
+              merged[merged.length - 1] += " " + trimmed;
+            } else {
+              merged.push(trimmed);
+            }
+          }
+          return merged;
+        }
+
+        function playAudioBuffer(decoded, { rate = 1.0, applyJarvisDsp = true, token }) {
+          return new Promise((resolve) => {
+            if (token !== speechToken) return resolve();
+            const ctx = ensureAudioContext();
+            if (!ctx) return resolve();
+
+            const source = ctx.createBufferSource();
+            source.buffer = decoded;
+            const baseRate = Math.min(1.5, Math.max(0.7, Number(rate) || 1.0));
+            source.playbackRate.value = applyJarvisDsp ? baseRate * 0.95 : baseRate;
+
+            if (applyJarvisDsp) {
+              const highPass = ctx.createBiquadFilter();
+              highPass.type = "highpass";
+              highPass.frequency.value = 75;
+
+              const lowWarmth = ctx.createBiquadFilter();
+              lowWarmth.type = "lowshelf";
+              lowWarmth.frequency.value = 165;
+              lowWarmth.gain.value = 4.2;
+
+              const presence = ctx.createBiquadFilter();
+              presence.type = "peaking";
+              presence.frequency.value = 2650;
+              presence.Q.value = 1.1;
+              presence.gain.value = 3.2;
+
+              const dryGain = ctx.createGain();
+              dryGain.gain.value = 0.90;
+
+              const delay = ctx.createDelay(0.1);
+              delay.delayTime.value = 0.016;
+              const wetBand = ctx.createBiquadFilter();
+              wetBand.type = "bandpass";
+              wetBand.frequency.value = 1450;
+              wetBand.Q.value = 0.9;
+              const wetGain = ctx.createGain();
+              wetGain.gain.value = 0.13;
+
+              const compressor = ctx.createDynamicsCompressor();
+              compressor.threshold.value = -16;
+              compressor.ratio.value = 3;
+
+              source.connect(highPass);
+              highPass.connect(lowWarmth);
+              lowWarmth.connect(presence);
+
+              presence.connect(dryGain);
+              dryGain.connect(compressor);
+
+              presence.connect(delay);
+              delay.connect(wetBand);
+              wetBand.connect(wetGain);
+              wetGain.connect(compressor);
+
+              compressor.connect(ctx.destination);
+            } else {
+              source.connect(ctx.destination);
+            }
+
+            activeAudioSource = source;
+            source.onended = () => {
+              if (activeAudioSource === source) activeAudioSource = null;
+              resolve();
+            };
+            source.start(0);
+          });
+        }
+
+        function stopSpeaking() {
+          speechToken++;
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          if (activeAudioSource) {
+            try { activeAudioSource.stop(); } catch {}
+            activeAudioSource = null;
+          }
+        }
+
+        function speakSystem(text, settings, token, onStart, onEnd, onInfo) {
+          if (!("speechSynthesis" in window)) {
+            onInfo?.("Dieser Browser unterstützt keine Sprachausgabe.");
+            onEnd?.();
+            return;
+          }
+          const cleanText = text.replace(/[*_`#]/g, "");
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          const preferred = findSelectedVoice(settings.voiceId);
+
+          if (preferred) {
+            utterance.voice = preferred;
+            utterance.lang = preferred.lang || "de-DE";
+            onInfo?.(`Aktiv: System-Stimme „${preferred.name}“ (${preferred.lang})`);
+          } else {
+            utterance.lang = "de-DE";
+            onInfo?.("Aktiv: Standard-Systemstimme (de-DE)");
+          }
+
+          utterance.rate = Number(settings.speechRate) || 1.0;
+          utterance.pitch = Number(settings.speechPitch) || 0.88;
+
+          utterance.onstart = () => { if (token === speechToken) onStart?.(); };
+          utterance.onend = () => { if (token === speechToken) onEnd?.(); };
+          utterance.onerror = () => { if (token === speechToken) onEnd?.(); };
+
+          window.speechSynthesis.speak(utterance);
+        }
+
+        async function fetchOpenAITTSBuffer(text, voice, speed, apiKey) {
+          const baseBody = {
+            model: "gpt-4o-mini-tts",
+            voice: voice || "onyx",
+            input: text.slice(0, 1800),
+            speed: Math.min(4, Math.max(0.25, Number(speed) || 1.0)),
+            instructions: "Sprich auf Deutsch in einem ruhigen, kultivierten, präzisen und souveränen KI-Assistenten-Ton wie J.A.R.V.I.S."
+          };
+
+          let res = await fetch("https://api.openai.com/v1/audio/speech", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify(baseBody)
+          });
+
+          if (!res.ok) {
+            res = await fetch("https://api.openai.com/v1/audio/speech", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${apiKey}`
+              },
+              body: JSON.stringify({
+                model: "tts-1",
+                voice: voice === "cedar" ? "onyx" : (voice || "onyx"),
+                input: text.slice(0, 1800),
+                speed: Math.min(4, Math.max(0.25, Number(speed) || 1.0))
+              })
+            });
+          }
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.arrayBuffer();
+        }
+
+        async function speak(text, settings, onStart, onEnd, onInfo) {
+          if (!settings.ttsEnabled) {
+            onEnd?.();
+            return;
+          }
+
+          stopSpeaking();
+          const myToken = speechToken;
+          const cleanText = text.replace(/[*_`#]/g, "");
+
+          if (settings.ttsEngine === "piper") {
+            const voiceId = settings.piperVoice || "de_DE-thorsten-medium";
+            try {
+              const stored = await getStoredPiperVoices();
+              if (myToken !== speechToken) return;
+
+              if (!stored.includes(voiceId)) {
+                onInfo?.("⚠️ Kostenlose KI-Stimme noch nicht geladen (⚙️ System → Laden) — nutze vorerst System-Stimme.");
+                speakSystem(cleanText, settings, myToken, onStart, onEnd);
+                return;
+              }
+
+              const vits = await loadPiperModule();
+              const ctx = ensureAudioContext();
+              if (!ctx) throw new Error("AudioContext nicht verfügbar");
+
+              const sentences = splitSentences(cleanText);
+              if (!sentences.length) { onEnd?.(); return; }
+
+              onInfo?.(`Synthetisiere J.A.R.V.I.S. (${voiceId})...`);
+
+              const synthDecode = async (sentence) => {
+                const wavBlob = await vits.predict({ text: sentence, voiceId });
+                const buf = await wavBlob.arrayBuffer();
+                return await ctx.decodeAudioData(buf);
+              };
+
+              let nextPromise = synthDecode(sentences[0]);
+              let started = false;
+
+              for (let i = 0; i < sentences.length; i++) {
+                if (myToken !== speechToken) return;
+                const decoded = await nextPromise;
+                if (myToken !== speechToken) return;
+
+                if (i + 1 < sentences.length) {
+                  nextPromise = synthDecode(sentences[i + 1]);
+                }
+
+                if (!started) {
+                  started = true;
+                  onInfo?.(`Aktiv: Piper KI-Stimme „${voiceId}“${settings.jarvisDsp ? " + J.A.R.V.I.S.-Filter" : ""}`);
+                  onStart?.();
+                }
+
+                await playAudioBuffer(decoded, {
+                  rate: settings.speechRate,
+                  applyJarvisDsp: settings.jarvisDsp,
+                  token: myToken
+                });
+              }
+
+              if (myToken === speechToken) onEnd?.();
+              return;
+            } catch (err) {
+              if (myToken !== speechToken) return;
+              onInfo?.(`⚠️ Piper-Fehler (${err.message}) — nutze System-Stimme.`);
+            }
+          }
+
+          if (settings.ttsEngine === "openai") {
+            const openaiKey = (settings.openaiTtsKey || (settings.provider === "openai" ? settings.apiKey : "")).trim();
+            if (!openaiKey) {
+              onInfo?.("⚠️ OpenAI KI-Stimme gewählt, aber kein Key eingetragen — spiele System-Stimme ab.");
+            } else {
+              try {
+                onInfo?.(`Lade OpenAI-Stimme „${settings.openaiVoice}“...`);
+                const buf = await fetchOpenAITTSBuffer(cleanText, settings.openaiVoice, settings.speechRate, openaiKey);
+                if (myToken !== speechToken) return;
+
+                const ctx = ensureAudioContext();
+                if (ctx) {
+                  const decoded = await ctx.decodeAudioData(buf.slice(0));
+                  if (myToken !== speechToken) return;
+                  onInfo?.(`Aktiv: OpenAI KI-Stimme „${settings.openaiVoice}“`);
+                  onStart?.();
+                  await playAudioBuffer(decoded, {
+                    rate: 1.0,
+                    applyJarvisDsp: settings.jarvisDsp,
+                    token: myToken
+                  });
+                  if (myToken === speechToken) onEnd?.();
+                  return;
+                }
+              } catch (err) {
+                if (myToken !== speechToken) return;
+                onInfo?.(`⚠️ OpenAI-Stimme fehlgeschlagen (${err.message}) — nutze System-Stimme.`);
+              }
+            }
+          }
+
+          speakSystem(cleanText, settings, myToken, onStart, onEnd, onInfo);
+        }
+
+        function startListening({ onStart, onInterim, onError, onEnd, continuous = false }) {
+          if (!SpeechRecognition) {
+            onError?.("Spracherkennung wird von diesem Browser nicht unterstützt. Bitte nutzen Sie Safari auf dem iPhone (über HTTPS) oder Chrome/Edge.");
+            return;
+          }
+          if (isListening) {
+            stopListening();
+            return;
+          }
+
+          stopSpeaking();
+          recognition = new SpeechRecognition();
+          recognition.lang = "de-DE";
+          recognition.interimResults = true;
+          recognition.continuous = continuous;
+          recognition.maxAlternatives = 1;
+
+          let finalTranscript = "";
+
+          recognition.onstart = () => { isListening = true; onStart?.(); };
+
+          recognition.onresult = (event) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const part = event.results[i][0].transcript;
+              if (event.results[i].isFinal) finalTranscript += part + " ";
+              else interim += part;
+            }
+            onInterim?.((finalTranscript + interim).trim(), finalTranscript.trim());
+          };
+
+          recognition.onerror = (event) => {
+            isListening = false;
+            const map = {
+              "not-allowed": "Mikrofonzugriff wurde verweigert. Bitte erlauben Sie das Mikrofon in den Einstellungen.",
+              "no-speech": "Es wurde keine Sprache erkannt.",
+              "network": "Netzwerkfehler bei der Spracherkennung.",
+              "audio-capture": "Kein Mikrofon gefunden."
+            };
+            onError?.(map[event.error] || `Sprachfehler: ${event.error}`, event.error);
+          };
+
+          recognition.onend = () => {
+            isListening = false;
+            onEnd?.(finalTranscript.trim());
+          };
+
+          try {
+            recognition.start();
+          } catch {
+            isListening = false;
+            onError?.("Mikrofon konnte nicht gestartet werden.");
+          }
+        }
+
+        function stopListening() {
+          if (recognition && isListening) {
+            try { recognition.stop(); } catch {}
+          }
+        }
+
+        return {
+          isSTTSupported,
+          getVoiceId,
+          getAvailableVoices,
+          getStoredPiperVoices,
+          downloadPiperVoice,
+          clearPiperCache,
+          unlockAudioOnGesture,
+          playSfx,
+          speak,
+          startListening,
+          stopListening,
+          stopSpeaking,
+          get listening() { return isListening; },
+          get wakeMode() { return wakeModeActive; },
+          set wakeMode(val) { wakeModeActive = val; }
+        };
+      })();
+
+      /* =========================================================
+       * 4. MODULAR INTEGRATION REGISTRY + APP LAUNCHER
+       * ========================================================= */
+      const IntegrationManager = (() => {
+        const APP_DIRECTORY = [
+          {
+            keys: ["spotify"],
+            name: "Spotify",
+            scheme: "spotify://",
+            web: "https://open.spotify.com",
+            searchScheme: (q) => `spotify://search/${encodeURIComponent(q)}`,
+            searchWeb: (q) => `https://open.spotify.com/search/${encodeURIComponent(q)}`
+          },
+          {
+            keys: ["youtube", "you tube"],
+            name: "YouTube",
+            scheme: "youtube://",
+            web: "https://www.youtube.com",
+            searchScheme: (q) => `youtube://results?search_query=${encodeURIComponent(q)}`,
+            searchWeb: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`
+          },
+          {
+            keys: ["whatsapp", "whats app"],
+            name: "WhatsApp",
+            scheme: "whatsapp://",
+            web: "https://web.whatsapp.com"
+          },
+          {
+            keys: ["kalender", "termine"],
+            name: "Apple Kalender",
+            scheme: "calshow://",
+            web: null
+          },
+          {
+            keys: ["karten", "maps", "navigation", "navigiere", "route"],
+            name: "Karten / Maps",
+            scheme: "maps://",
+            web: "https://maps.apple.com",
+            searchScheme: (q) => `maps://?q=${encodeURIComponent(q)}`,
+            searchWeb: (q) => `https://maps.google.com/?q=${encodeURIComponent(q)}`
+          },
+          {
+            keys: ["notizen", "notiz"],
+            name: "Apple Notizen",
+            scheme: "mobilenotes://",
+            web: null
+          },
+          {
+            keys: ["erinnerungen"],
+            name: "Erinnerungen",
+            scheme: "x-apple-reminderkit://",
+            web: null
+          },
+          {
+            keys: ["fotos", "kamera"],
+            name: "Fotos",
+            scheme: "photos-redirect://",
+            web: null
+          },
+          {
+            keys: ["facetime"],
+            name: "FaceTime",
+            scheme: "facetime://",
+            web: null
+          },
+          {
+            keys: ["apple music", "musik-app"],
+            name: "Apple Music",
+            scheme: "music://",
+            web: "https://music.apple.com"
+          }
+        ];
+
+        function launchScheme(url) {
+          try {
+            const a = document.createElement("a");
+            a.href = url;
+            a.style.display = "none";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } catch {
+            window.location.href = url;
+          }
+        }
+
+        const modules = [
+          {
+            id: "shortcuts",
+            name: "Apple Kurzbefehle-Modul",
+            status: "Aktiv (URL-Bridge)",
+            live: true,
+            description: "Startet eigene Apple-Kurzbefehle auf dem iPhone (z. B. ‚Starte Kurzbefehl Feierabend‘).",
+            match: (text) => /\bkurzbefehl\b|\bshortcut\b/i.test(text),
+            execute: (text, settings) => {
+              const name = text
+                .replace(/starte|öffne|ausführen|führe|kurzbefehl|shortcut|den|die|bitte/gi, "")
+                .trim() || "Jarvis";
+              const url = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+              if (settings.autoLaunchApps) launchScheme(url);
+              return {
+                text: `Ich starte den Apple-Kurzbefehl „${name}“. Falls iOS nachfragt, tippen Sie bitte auf „Öffnen“.`,
+                actions: [{ label: `⚡ Kurzbefehl „${name}“ ausführen`, url }]
+              };
+            }
+          },
+          {
+            id: "app_launcher",
+            name: "App-Starter-Modul",
+            status: "Aktiv (iOS App-Links)",
+            live: true,
+            description: "Öffnet installierte Apps (Spotify, YouTube, WhatsApp, Kalender, Karten, Notizen, Fotos, FaceTime) direkt über App-URL-Schemes.",
+            match: (text) => {
+              const wantsOpen = /\b(öffne|starte|mach auf|navigation|navigiere|route)\b/i.test(text);
+              const mentionsApp = APP_DIRECTORY.some(app => app.keys.some(k => text.toLowerCase().includes(k)));
+              return wantsOpen && mentionsApp;
+            },
+            execute: (text, settings) => {
+              const lower = text.toLowerCase();
+              const app = APP_DIRECTORY.find(a => a.keys.some(k => lower.includes(k)));
+              if (!app) return null;
+
+              const navMatch = text.match(/(?:nach|zu|in)\s+([a-zA-ZäöüÄÖÜß0-9\-\s]{2,40})/i);
+              const query = (app.name.includes("Karten") && navMatch) ? navMatch[1].trim() : null;
+
+              const schemeUrl = (query && app.searchScheme) ? app.searchScheme(query) : app.scheme;
+              const webUrl = (query && app.searchWeb) ? app.searchWeb(query) : app.web;
+
+              if (settings.autoLaunchApps) launchScheme(schemeUrl);
+
+              const actions = [{ label: `📱 ${app.name} öffnen`, url: schemeUrl }];
+              if (webUrl) {
+                actions.push({ label: `🌐 Im Browser öffnen`, url: webUrl, secondary: true });
+              }
+
+              return {
+                text: query
+                  ? `Ich öffne ${app.name} für „${query}“. Falls Ihr Gerät nachfragt, bestätigen Sie bitte mit „Öffnen“.`
+                  : `Ich öffne ${app.name}. Falls auf diesem Gerät installiert, startet die App direkt.`,
+                actions
+              };
+            }
+          },
+          {
+            id: "spotify_search",
+            name: "Spotify-Modul",
+            status: "App-Start aktiv / API offen",
+            live: false,
+            description: "Öffnet die Spotify-App oder Suche. Direkte Hintergrund-Steuerung erfordert später Spotify OAuth.",
+            match: (text) => /\bspotify\b|musik|song|lied|playlist|abspielen|spiele\b/i.test(text),
+            execute: (text, settings) => {
+              const query = text.replace(/spiele|auf spotify|spotify|musik|bitte|abspielen/gi, "").trim() || "Fokus-Musik";
+              const appUrl = `spotify://search/${encodeURIComponent(query)}`;
+              const webUrl = `https://open.spotify.com/search/${encodeURIComponent(query)}`;
+              if (settings.autoLaunchApps) launchScheme(appUrl);
+              return {
+                text: `Befehl für „${query}“ erkannt. Ich starte direkt die Suche in der Spotify-App.`,
+                actions: [
+                  { label: `🎵 In Spotify-App suchen`, url: appUrl },
+                  { label: `🌐 Im Browser suchen`, url: webUrl, secondary: true }
+                ]
+              };
+            }
+          },
+          {
+            id: "youtube_search",
+            name: "YouTube-Modul",
+            status: "App-Start aktiv / API offen",
+            live: false,
+            description: "Öffnet Videosuchen direkt in der YouTube-App oder im Browser.",
+            match: (text) => /\byoutube\b|video|schau|suche auf youtube/i.test(text),
+            execute: (text, settings) => {
+              const query = text.replace(/suche auf youtube|auf youtube|youtube|nach|video|videos|bitte/gi, "").trim() || "KI Nachrichten";
+              const appUrl = `youtube://results?search_query=${encodeURIComponent(query)}`;
+              const webUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+              if (settings.autoLaunchApps) launchScheme(appUrl);
+              return {
+                text: `YouTube-Suche nach „${query}“ bereit.`,
+                actions: [
+                  { label: `▶️ In YouTube-App suchen`, url: appUrl },
+                  { label: `🌐 Im Browser öffnen`, url: webUrl, secondary: true }
+                ]
+              };
+            }
+          },
+          {
+            id: "calendar",
+            name: "Kalender-Modul",
+            status: "App-Start aktiv / Lesen offen",
+            live: false,
+            description: "Öffnet den Apple Kalender (calshow://).",
+            match: (text) => /\bkalender\b|termin|termine|meeting/i.test(text),
+            execute: (_, settings) => {
+              if (settings.autoLaunchApps) launchScheme("calshow://");
+              return {
+                text: "Ich habe keinen Lesezugriff auf Ihre privaten Kalendereinträge, öffne aber direkt die Apple Kalender-App für Sie.",
+                actions: [{ label: "📅 Kalender-App öffnen", url: "calshow://" }]
+              };
+            }
+          },
+          {
+            id: "ios_settings",
+            name: "iPhone-System-Modul",
+            status: "Via Apple Kurzbefehle möglich",
+            live: false,
+            description: "Safari blockiert direkten Zugriff auf WLAN/Bluetooth. Mit einem Apple-Kurzbefehl lassen sich Systemfunktionen dennoch steuern.",
+            match: (text) => /\biphone\b|einstellungen|wlan|bluetooth|batterie|akku|helligkeit/i.test(text),
+            execute: (text) => {
+              const target = /wlan/i.test(text) ? "WLAN" : /bluetooth/i.test(text) ? "Bluetooth" : /batterie|akku/i.test(text) ? "Batterie" : "Einstellungen";
+              return {
+                text: `Aus Sicherheitsgründen sperrt Apple den direkten Zugriff auf „${target}“ aus Web-Apps. Tipp: Legen Sie in der Apple-App „Kurzbefehle“ einen Kurzbefehl namens „${target}“ an und sagen Sie mir „Starte Kurzbefehl ${target}“.`
+              };
+            }
+          },
+          {
+            id: "weather",
+            name: "Live-Wetter-Modul (Open-Meteo)",
+            status: "Aktiv (Echtzeitdaten)",
+            live: true,
+            description: "Ruft kostenlose Live-Wetterdaten für beliebige Städte ab (ohne API-Schlüssel).",
+            match: (text) => /\bwetter\b|temperatur|regen|wie warm|wie kalt/i.test(text),
+            execute: async (text) => {
+              const match = text.match(/(?:in|für)\s+([a-zA-ZäöüÄÖÜß\-\s]{2,30})/i);
+              const city = match ? match[1].replace(/\?|\./g, "").trim() : "Zürich";
+              try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 6000);
+                const geoRes = await fetch(
+                  `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de`,
+                  { signal: ctrl.signal }
+                );
+                const geoData = await geoRes.json();
+                if (!geoData.results || !geoData.results.length) {
+                  clearTimeout(timer);
+                  return { text: `Ich konnte den Ort „${city}“ für die Wetterabfrage nicht finden.` };
+                }
+                const place = geoData.results[0];
+                const wxRes = await fetch(
+                  `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto`,
+                  { signal: ctrl.signal }
+                );
+                const wx = await wxRes.json();
+                clearTimeout(timer);
+
+                const c = wx.current;
+                const desc = c.weather_code === 0 ? "Klarer Himmel" : c.weather_code <= 3 ? "Bewölkt" : c.weather_code <= 67 ? "Regen" : "Wechselhaft";
+                return {
+                  text: `Aktuelles Wetter in ${place.name}: ${desc}, bei ${Math.round(c.temperature_2m)} °C (gefühlt ${Math.round(c.apparent_temperature)} °C) und ${Math.round(c.wind_speed_10m)} km/h Wind.`
+                };
+              } catch {
+                return { text: "Live-Wetterdaten konnten momentan nicht abgerufen werden." };
+              }
+            }
+          }
+        ];
+
+        async function tryHandle(text, settings) {
+          for (const mod of modules) {
+            if (mod.match(text)) {
+              const res = await mod.execute(text, settings);
+              if (res) return res;
+            }
+          }
+          return null;
+        }
+
+        return { modules, tryHandle };
+      })();
+
+      /* =========================================================
+       * 5. SICHERER MATHEMATIK-PARSER
+       * ========================================================= */
+      function safeMathEvaluate(raw) {
+        const cleaned = raw
+          .replace(/,/g, ".")
+          .replace(/x|mal/gi, "*")
+          .replace(/geteilt durch|durch/gi, "/")
+          .replace(/plus/gi, "+")
+          .replace(/minus/gi, "-")
+          .replace(/[^0-9+\-*/().\s]/g, "")
+          .trim();
+
+        if (!cleaned || !/\d/.test(cleaned) || !/[+\-*/]/.test(cleaned)) return null;
+
+        try {
+          const tokens = cleaned.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+          if (!tokens) return null;
+          let pos = 0;
+
+          function parseExpr() {
+            let left = parseTerm();
+            while (tokens[pos] === "+" || tokens[pos] === "-") {
+              const op = tokens[pos++];
+              const right = parseTerm();
+              left = op === "+" ? left + right : left - right;
+            }
+            return left;
+          }
+          function parseTerm() {
+            let left = parseFactor();
+            while (tokens[pos] === "*" || tokens[pos] === "/") {
+              const op = tokens[pos++];
+              const right = parseFactor();
+              if (op === "/" && right === 0) throw new Error("Div0");
+              left = op === "*" ? left * right : left / right;
+            }
+            return left;
+          }
+          function parseFactor() {
+            if (tokens[pos] === "+") { pos++; return parseFactor(); }
+            if (tokens[pos] === "-") { pos++; return -parseFactor(); }
+            if (tokens[pos] === "(") {
+              pos++;
+              const val = parseExpr();
+              if (tokens[pos] !== ")") throw new Error("Paren");
+              pos++;
+              return val;
+            }
+            const num = Number(tokens[pos++]);
+            if (Number.isNaN(num)) throw new Error("NaN");
+            return num;
+          }
+
+          const result = parseExpr();
+          if (pos !== tokens.length || !Number.isFinite(result)) return null;
+          return Number(result.toFixed(6));
+        } catch {
+          return null;
+        }
+      }
+
+      /* =========================================================
+       * 6. AI ENGINE
+       * ========================================================= */
+      const AIEngine = (() => {
+        let onTimerDoneCallback = null;
+        function setTimerCallback(cb) { onTimerDoneCallback = cb; }
+
+        function getCalendarWeek(date) {
+          const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+          const dayNum = d.getUTCDay() || 7;
+          d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+          const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+          return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        async function processLocal(text, settings) {
+          const timerMatch = text.match(/timer.*?(\d+)\s*(sekunde|sekunden|sek\.|minute|minuten|min\.)/i);
+          if (timerMatch) {
+            const amount = parseInt(timerMatch[1], 10);
+            const isMinutes = /min/i.test(timerMatch[2]);
+            const ms = Math.min((isMinutes ? amount * 60 : amount) * 1000, 3600000);
+            const unitLabel = isMinutes ? (amount === 1 ? "Minute" : "Minuten") : (amount === 1 ? "Sekunde" : "Sekunden");
+            setTimeout(() => {
+              onTimerDoneCallback?.(`Ihr Timer über ${amount} ${unitLabel} ist abgelaufen.`);
+            }, ms);
+            return { text: `Verstanden. Ich habe einen Timer über ${amount} ${unitLabel} gestartet.` };
+          }
+
+          const moduleResponse = await IntegrationManager.tryHandle(text, settings);
+          if (moduleResponse) return moduleResponse;
+
+          const mathResult = safeMathEvaluate(text);
+          if (mathResult !== null) {
+            return { text: `Das Ergebnis lautet ${mathResult.toString().replace(".", ",")}.` };
+          }
+
+          const now = new Date();
+          if (/\b(wie spät|uhrzeit|wieviel uhr)\b/i.test(text)) {
+            return { text: `Es ist aktuell ${now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr.` };
+          }
+          if (/\b(datum|welcher tag|heute für ein tag|kalenderwoche)\b/i.test(text)) {
+            return { text: `Heute ist ${now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} (KW ${getCalendarWeek(now)}).` };
+          }
+          if (/^(hallo|hi|guten morgen|guten tag|guten abend|hey|servus)/i.test(text.trim())) {
+            return { text: "Guten Tag. Alle Systeme laufen nominal. Wie kann ich Ihnen behilflich sein?" };
+          }
+          if (/wer bist du|was bist du|jarvis/i.test(text)) {
+            return { text: "Ich bin J.A.R.V.I.S. — Ihr persönlicher KI-Assistent. Ich kann Apps auf Ihrem Gerät starten, Apple-Kurzbefehle ausführen, das Wetter abrufen, Timer stellen und über OpenAI oder Gemini frei mit Ihnen sprechen." };
+          }
+
+          return {
+            text: "Anfrage verstanden. Im lokalen Basis-Modus unterstütze ich App-Starts (z. B. ‚Öffne Spotify‘), Apple-Kurzbefehle, Live-Wetter, Timer, Uhrzeit und Rechnen. Für freie KI-Gespräche hinterlegen Sie unter ⚙️ System einen OpenAI- oder Gemini-API-Key."
+          };
+        }
+
+        async function callOpenAI(text, history, settings) {
+          const messages = [
+            {
+              role: "system",
+              content: "Du bist J.A.R.V.I.S., ein kultivierter, hochintelligenter, präziser persönlicher KI-Assistent auf Deutsch. Antworte klar, höflich und prägnant. Erfinde niemals erfolgreiche Ausführungen externer Apps."
+            },
+            ...history.slice(-8).map(m => ({ role: m.role, content: m.text })),
+            { role: "user", content: text }
+          ];
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${settings.apiKey.trim()}`
+            },
+            body: JSON.stringify({ model: settings.model || "gpt-4o-mini", messages, temperature: 0.6 })
+          });
+          if (!res.ok) throw new Error(`OpenAI-Fehler (${res.status})`);
+          const data = await res.json();
+          return { text: data.choices?.[0]?.message?.content?.trim() || "Keine Antwort erhalten." };
+        }
+
+        async function callGemini(text, history, settings) {
+          const model = settings.model || "gemini-2.5-flash";
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`;
+          const contextLines = history.slice(-6).map(m => `${m.role === "user" ? "Nutzer" : "J.A.R.V.I.S."}: ${m.text}`).join("\n");
+          const prompt = `Systemrolle: Du bist J.A.R.V.I.S., ein eleganter, präziser KI-Assistent auf Deutsch.\n\nVerlauf:\n${contextLines}\n\nAnfrage: ${text}`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          if (!res.ok) throw new Error(`Gemini-Fehler (${res.status})`);
+          const data = await res.json();
+          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          return { text: reply ? reply.trim() : "Keine Antwort erhalten." };
+        }
+
+        async function generateReply(text, history, settings) {
+          const modHit = await IntegrationManager.tryHandle(text, settings);
+          if (modHit) return modHit;
+          if (/timer.*?(\d+)/i.test(text)) return await processLocal(text, settings);
+
+          if (settings.provider === "openai" && settings.apiKey.trim()) {
+            try { return await callOpenAI(text, history, settings); }
+            catch (err) { return { text: `Verbindung zu OpenAI fehlgeschlagen (${err.message}).` }; }
+          }
+          if (settings.provider === "gemini" && settings.apiKey.trim()) {
+            try { return await callGemini(text, history, settings); }
+            catch (err) { return { text: `Verbindung zu Gemini fehlgeschlagen (${err.message}).` }; }
+          }
+          return await processLocal(text, settings);
+        }
+
+        return { generateReply, setTimerCallback };
+      })();
+
+      /* =========================================================
+       * 7. UI CONTROLLER
+       * ========================================================= */
+      const UI = (() => {
+        let settings = ConfigStore.loadSettings();
+        let history = ConfigStore.loadHistory();
+        let wakeCooldown = 0;
+
+        const els = {
+          statusText: document.getElementById("statusText"),
+          reactorStateLabel: document.getElementById("reactorStateLabel"),
+          liveCaption: document.getElementById("liveCaption"),
+          chatPanel: document.getElementById("chatPanel"),
+          micBtn: document.getElementById("micBtn"),
+          micBtnLabel: document.getElementById("micBtnLabel"),
+          wakeModeBtn: document.getElementById("wakeModeBtn"),
+          reactorTapTarget: document.getElementById("reactorTapTarget"),
+          textForm: document.getElementById("textForm"),
+          textInput: document.getElementById("textInput"),
+          ttsToggleBtn: document.getElementById("ttsToggleBtn"),
+          ttsIcon: document.getElementById("ttsIcon"),
+          ttsLabel: document.getElementById("ttsLabel"),
+          stopSpeechBtn: document.getElementById("stopSpeechBtn"),
+          settingsModal: document.getElementById("settingsModal"),
+          modulesModal: document.getElementById("modulesModal"),
+          historyModal: document.getElementById("historyModal"),
+          aiProviderSelect: document.getElementById("aiProviderSelect"),
+          apiKeyInput: document.getElementById("apiKeyInput"),
+          modelInput: document.getElementById("modelInput"),
+          ttsEngineSelect: document.getElementById("ttsEngineSelect"),
+          insecureContextWarn: document.getElementById("insecureContextWarn"),
+          piperVoiceGroup: document.getElementById("piperVoiceGroup"),
+          piperVoiceSelect: document.getElementById("piperVoiceSelect"),
+          downloadPiperBtn: document.getElementById("downloadPiperBtn"),
+          clearPiperBtn: document.getElementById("clearPiperBtn"),
+          piperProgressWrap: document.getElementById("piperProgressWrap"),
+          piperProgressFill: document.getElementById("piperProgressFill"),
+          piperStatusBox: document.getElementById("piperStatusBox"),
+          openaiKeyMissingWarn: document.getElementById("openaiKeyMissingWarn"),
+          openaiVoiceSelect: document.getElementById("openaiVoiceSelect"),
+          openaiTtsKeyInput: document.getElementById("openaiTtsKeyInput"),
+          openaiVoiceGroup: document.getElementById("openaiVoiceGroup"),
+          openaiTtsKeyGroup: document.getElementById("openaiTtsKeyGroup"),
+          systemVoiceGroup: document.getElementById("systemVoiceGroup"),
+          voiceSelect: document.getElementById("voiceSelect"),
+          rateRange: document.getElementById("rateRange"),
+          rateValue: document.getElementById("rateValue"),
+          pitchRange: document.getElementById("pitchRange"),
+          pitchValue: document.getElementById("pitchValue"),
+          jarvisDspCheckbox: document.getElementById("jarvisDspCheckbox"),
+          hudSfxCheckbox: document.getElementById("hudSfxCheckbox"),
+          testVoiceBtn: document.getElementById("testVoiceBtn"),
+          voiceTestStatus: document.getElementById("voiceTestStatus"),
+          autoLaunchCheckbox: document.getElementById("autoLaunchCheckbox"),
+          modulesList: document.getElementById("modulesList"),
+          historySummary: document.getElementById("historySummary")
+        };
+
+        function setStatus(status, caption) {
+          document.body.setAttribute("data-status", status);
+          els.statusText.textContent = status;
+          els.reactorStateLabel.textContent = status;
+          WaveVisualizer.setStatus(status);
+          if (caption !== undefined) els.liveCaption.textContent = caption;
+        }
+
+        function updateTTSButton() {
+          els.ttsIcon.textContent = settings.ttsEnabled ? "🔊" : "🔇";
+          els.ttsLabel.textContent = settings.ttsEnabled ? "Stimme AN" : "Stimme AUS";
+          els.ttsToggleBtn.classList.toggle("muted", !settings.ttsEnabled);
+        }
+
+        function renderChat() {
+          els.chatPanel.innerHTML = "";
+          history.forEach((entry) => {
+            const card = document.createElement("div");
+            card.className = `msg ${entry.role}`;
+
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            meta.innerHTML = `<span>${entry.role === "user" ? "SIE" : "J.A.R.V.I.S."} • ${entry.time}</span>`;
+
+            if (entry.role === "assistant") {
+              const replay = document.createElement("button");
+              replay.className = "speak-mini-btn";
+              replay.textContent = "🔊 Vorlesen";
+              replay.onclick = () => {
+                SpeechEngine.unlockAudioOnGesture();
+                speakResponse(entry.text);
+              };
+              meta.appendChild(replay);
+            }
+
+            const body = document.createElement("div");
+            body.textContent = entry.text;
+            card.appendChild(meta);
+            card.appendChild(body);
+
+            if (entry.actions && entry.actions.length) {
+              const row = document.createElement("div");
+              row.className = "msg-actions-row";
+              entry.actions.forEach((act) => {
+                const link = document.createElement("a");
+                link.className = `msg-action-link${act.secondary ? " secondary" : ""}`;
+                link.href = act.url;
+                if (act.url.startsWith("http")) {
+                  link.target = "_blank";
+                  link.rel = "noopener noreferrer";
+                }
+                link.textContent = `${act.label} ↗`;
+                row.appendChild(link);
+              });
+              card.appendChild(row);
+            }
+
+            els.chatPanel.appendChild(card);
+          });
+          els.chatPanel.scrollTop = els.chatPanel.scrollHeight;
+        }
+
+        function addMessage(role, text, actions = null) {
+          const time = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+          history.push({ role, text, actions, time });
+          ConfigStore.saveHistory(history);
+          renderChat();
+        }
+
+        function speakResponse(text, onDone) {
+          SpeechEngine.speak(
+            text,
+            settings,
+            () => setStatus("SPEAKING", text),
+            () => {
+              setStatus("ONLINE", "Bereit für Ihren nächsten Befehl.");
+              onDone?.();
+            },
+            (info) => {
+              if (info && info.startsWith("⚠️")) {
+                els.liveCaption.textContent = info;
+              }
+            }
+          );
+        }
+
+        async function handleUserInput(rawText) {
+          const text = rawText.trim();
+          if (!text) return;
+
+          SpeechEngine.unlockAudioOnGesture();
+          SpeechEngine.playSfx("think", settings.hudSfx);
+          addMessage("user", text);
+          setStatus("THINKING", "Analysiere Anfrage...");
+
+          const reply = await AIEngine.generateReply(text, history, settings);
+          addMessage("assistant", reply.text, reply.actions || null);
+
+          if (settings.ttsEnabled) {
+            speakResponse(reply.text, () => {
+              if (SpeechEngine.wakeMode) startWakeLoop();
+            });
+          } else {
+            SpeechEngine.playSfx("confirm", settings.hudSfx);
+            setStatus("ONLINE", reply.text);
+            if (SpeechEngine.wakeMode) startWakeLoop();
+          }
+        }
+
+        function toggleVoiceInput() {
+          SpeechEngine.unlockAudioOnGesture();
+          if (SpeechEngine.wakeMode) toggleWakeMode(false);
+
+          if (SpeechEngine.listening) {
+            SpeechEngine.stopListening();
+            return;
+          }
+
+          SpeechEngine.playSfx("wake", settings.hudSfx);
+
+          SpeechEngine.startListening({
+            onStart: () => {
+              els.micBtn.classList.add("active");
+              els.micBtnLabel.textContent = "HÖRE ZU";
+              setStatus("LISTENING", "Ich höre zu — sprechen Sie jetzt...");
+            },
+            onInterim: (interim) => {
+              els.liveCaption.textContent = interim ? `„${interim}“` : "Ich höre zu...";
+            },
+            onError: (msg) => {
+              els.micBtn.classList.remove("active");
+              els.micBtnLabel.textContent = "SPRECHEN";
+              setStatus("ONLINE", msg);
+              addMessage("assistant", msg);
+            },
+            onEnd: (finalText) => {
+              els.micBtn.classList.remove("active");
+              els.micBtnLabel.textContent = "SPRECHEN";
+              if (finalText) handleUserInput(finalText);
+              else setStatus("ONLINE", "Keine Eingabe erkannt.");
+            }
+          });
+        }
+
+        function startWakeLoop() {
+          if (!SpeechEngine.wakeMode || SpeechEngine.listening) return;
+
+          SpeechEngine.startListening({
+            continuous: true,
+            onStart: () => {
+              setStatus("LISTENING", "Dauer-Modus aktiv — sagen Sie ‚Jarvis [Befehl]‘");
+            },
+            onInterim: (full, latestFinal) => {
+              els.liveCaption.textContent = full ? `Gehört: „${full}“` : "Warte auf ‚Jarvis‘...";
+              const target = latestFinal || full;
+              const match = target.match(/\bjarvis\b[,:\s]*(.+)/i);
+              if (match && match[1].trim().length >= 3 && Date.now() > wakeCooldown) {
+                const cmd = match[1].trim();
+                wakeCooldown = Date.now() + 2500;
+                SpeechEngine.stopListening();
+                handleUserInput(cmd);
+              }
+            },
+            onError: (msg, code) => {
+              if (code === "not-allowed") {
+                toggleWakeMode(false);
+                addMessage("assistant", msg);
+              }
+            },
+            onEnd: () => {
+              if (SpeechEngine.wakeMode && document.body.getAttribute("data-status") !== "SPEAKING" && document.body.getAttribute("data-status") !== "THINKING") {
+                setTimeout(() => startWakeLoop(), 450);
+              }
+            }
+          });
+        }
+
+        function toggleWakeMode(forceVal = null) {
+          SpeechEngine.unlockAudioOnGesture();
+          const next = forceVal !== null ? forceVal : !SpeechEngine.wakeMode;
+          SpeechEngine.wakeMode = next;
+          els.wakeModeBtn.classList.toggle("wake-on", next);
+
+          if (next) {
+            if (!SpeechEngine.isSTTSupported()) {
+              SpeechEngine.wakeMode = false;
+              els.wakeModeBtn.classList.remove("wake-on");
+              addMessage("assistant", "Dauer-Modus wird von diesem Browser nicht unterstützt.");
+              return;
+            }
+            SpeechEngine.playSfx("wake", settings.hudSfx);
+            startWakeLoop();
+          } else {
+            SpeechEngine.stopListening();
+            setStatus("ONLINE", "Dauer-Modus deaktiviert.");
+          }
+        }
+
+        async function refreshPiperStatus() {
+          const voiceId = els.piperVoiceSelect.value;
+          if (!window.isSecureContext) {
+            els.piperStatusBox.textContent = "⚠️ Auf file:// nicht verfügbar (HTTPS benötigt). Nutze System-Stimme als Fallback.";
+            els.downloadPiperBtn.disabled = true;
+            return;
+          }
+          els.downloadPiperBtn.disabled = false;
+          els.piperStatusBox.textContent = "Prüfe lokalen Cache...";
+          const stored = await SpeechEngine.getStoredPiperVoices();
+          if (stored.includes(voiceId)) {
+            els.piperStatusBox.innerHTML = `✅ <strong>„${voiceId}“</strong> ist lokal gespeichert und 100 % kostenlos einsatzbereit.`;
+            els.downloadPiperBtn.textContent = "✅ Bereits geladen";
+          } else {
+            els.piperStatusBox.innerHTML = `⏳ <strong>„${voiceId}“</strong> noch nicht heruntergeladen (~62 MB einmalig, danach offline im Browser).`;
+            els.downloadPiperBtn.textContent = "⬇️ Kostenlose KI-Stimme laden";
+          }
+        }
+
+        function syncSettingsVisibility() {
+          const engine = els.ttsEngineSelect.value;
+          const isPiper = engine === "piper";
+          const isOpenAITTS = engine === "openai";
+
+          els.piperVoiceGroup.style.display = isPiper ? "flex" : "none";
+          els.openaiVoiceGroup.style.display = isOpenAITTS ? "flex" : "none";
+          els.openaiTtsKeyGroup.style.display = isOpenAITTS ? "flex" : "none";
+          els.systemVoiceGroup.style.display = isOpenAITTS ? "none" : "flex";
+          els.insecureContextWarn.style.display = !window.isSecureContext ? "block" : "none";
+
+          const hasKey = Boolean(
+            els.openaiTtsKeyInput.value.trim() ||
+            (els.aiProviderSelect.value === "openai" && els.apiKeyInput.value.trim())
+          );
+          els.openaiKeyMissingWarn.style.display = (isOpenAITTS && !hasKey) ? "block" : "none";
+
+          if (isPiper) refreshPiperStatus();
+        }
+
+        function populateVoices() {
+          const { german, other } = SpeechEngine.getAvailableVoices();
+          els.voiceSelect.innerHTML = "";
+
+          if (!german.length && !other.length) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "Standard-Systemstimme (Deutsch)";
+            els.voiceSelect.appendChild(opt);
+            return;
+          }
+
+          if (german.length) {
+            const grpDe = document.createElement("optgroup");
+            grpDe.label = `Deutsche Stimmen (${german.length} gefunden — beste zuerst)`;
+            german.forEach((v) => {
+              const opt = document.createElement("option");
+              const id = SpeechEngine.getVoiceId(v);
+              opt.value = id;
+              opt.textContent = `${v.name} (${v.lang})`;
+              if (id === settings.voiceId || v.voiceURI === settings.voiceId) opt.selected = true;
+              grpDe.appendChild(opt);
+            });
+            els.voiceSelect.appendChild(grpDe);
+          }
+
+          if (other.length) {
+            const grpOther = document.createElement("optgroup");
+            grpOther.label = "Weitere Stimmen (z. B. Englisch für Tests)";
+            other.slice(0, 25).forEach((v) => {
+              const opt = document.createElement("option");
+              const id = SpeechEngine.getVoiceId(v);
+              opt.value = id;
+              opt.textContent = `${v.name} (${v.lang})`;
+              if (id === settings.voiceId || v.voiceURI === settings.voiceId) opt.selected = true;
+              grpOther.appendChild(opt);
+            });
+            els.voiceSelect.appendChild(grpOther);
+          }
+        }
+
+        function collectDraftSettings() {
+          return {
+            ...settings,
+            provider: els.aiProviderSelect.value,
+            apiKey: els.apiKeyInput.value,
+            model: els.modelInput.value.trim() || "gpt-4o-mini",
+            ttsEnabled: true,
+            ttsEngine: els.ttsEngineSelect.value,
+            piperVoice: els.piperVoiceSelect.value,
+            openaiVoice: els.openaiVoiceSelect.value,
+            openaiTtsKey: els.openaiTtsKeyInput.value,
+            voiceId: els.voiceSelect.value,
+            speechRate: parseFloat(els.rateRange.value),
+            speechPitch: parseFloat(els.pitchRange.value),
+            jarvisDsp: els.jarvisDspCheckbox.checked,
+            hudSfx: els.hudSfxCheckbox.checked,
+            autoLaunchApps: els.autoLaunchCheckbox.checked
+          };
+        }
+
+        function renderModulesModal() {
+          els.modulesList.innerHTML = "";
+          IntegrationManager.modules.forEach((mod) => {
+            const card = document.createElement("div");
+            card.className = "module-card";
+            card.innerHTML = `
+              <div class="module-top">
+                <span>${mod.name}</span>
+                <span class="${mod.live ? "badge-live" : "badge-ready"}">${mod.status}</span>
+              </div>
+              <div style="font-size:0.92rem; color:var(--text-secondary);">${mod.description}</div>
+            `;
+            els.modulesList.appendChild(card);
+          });
+        }
+
+        function renderHistoryModal() {
+          els.historySummary.innerHTML = "";
+          if (!history.length) {
+            els.historySummary.innerHTML = `<p style="color:var(--text-secondary);">Noch keine Einträge vorhanden.</p>`;
+            return;
+          }
+          history.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "module-card";
+            row.innerHTML = `
+              <div style="font-size:0.78rem; color:var(--cyan); font-weight:700;">
+                ${item.role === "user" ? "SIE" : "J.A.R.V.I.S."} • ${item.time}
+              </div>
+              <div style="font-size:0.95rem;">${item.text}</div>
+            `;
+            els.historySummary.appendChild(row);
+          });
+        }
+
+        function handleUrlParameters() {
+          const params = new URLSearchParams(window.location.search);
+          const query = params.get("q");
+          if (query && query.trim()) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            setTimeout(() => handleUserInput(query.trim()), 250);
+          }
+        }
+
+        function bindEvents() {
+          els.micBtn.addEventListener("click", toggleVoiceInput);
+          els.reactorTapTarget.addEventListener("click", toggleVoiceInput);
+          els.wakeModeBtn.addEventListener("click", () => toggleWakeMode());
+
+          els.textForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const val = els.textInput.value;
+            els.textInput.value = "";
+            handleUserInput(val);
+          });
+
+          document.querySelectorAll(".chip-btn").forEach((btn) => {
+            btn.addEventListener("click", () => handleUserInput(btn.dataset.command));
+          });
+
+          els.ttsToggleBtn.addEventListener("click", () => {
+            settings.ttsEnabled = !settings.ttsEnabled;
+            if (!settings.ttsEnabled) {
+              SpeechEngine.stopSpeaking();
+              setStatus("ONLINE", "Sprachausgabe stummgeschaltet.");
+            }
+            ConfigStore.saveSettings(settings);
+            updateTTSButton();
+          });
+
+          els.stopSpeechBtn.addEventListener("click", () => {
+            SpeechEngine.stopSpeaking();
+            SpeechEngine.stopListening();
+            if (SpeechEngine.wakeMode) toggleWakeMode(false);
+            setStatus("ONLINE", "Wiedergabe gestoppt.");
+          });
+
+          document.getElementById("openSettingsBtn").addEventListener("click", () => {
+            els.aiProviderSelect.value = settings.provider;
+            els.apiKeyInput.value = settings.apiKey;
+            els.modelInput.value = settings.model;
+            els.ttsEngineSelect.value = settings.ttsEngine;
+            els.piperVoiceSelect.value = settings.piperVoice;
+            els.openaiVoiceSelect.value = settings.openaiVoice;
+            els.openaiTtsKeyInput.value = settings.openaiTtsKey;
+            els.rateRange.value = settings.speechRate;
+            els.rateValue.textContent = settings.speechRate;
+            els.pitchRange.value = settings.speechPitch;
+            els.pitchValue.textContent = settings.speechPitch;
+            els.jarvisDspCheckbox.checked = settings.jarvisDsp;
+            els.hudSfxCheckbox.checked = settings.hudSfx;
+            els.autoLaunchCheckbox.checked = settings.autoLaunchApps;
+            els.voiceTestStatus.textContent = "";
+            populateVoices();
+            syncSettingsVisibility();
+            els.settingsModal.classList.add("open");
+          });
+
+          els.ttsEngineSelect.addEventListener("change", syncSettingsVisibility);
+          els.piperVoiceSelect.addEventListener("change", refreshPiperStatus);
+          els.openaiTtsKeyInput.addEventListener("input", syncSettingsVisibility);
+          els.apiKeyInput.addEventListener("input", syncSettingsVisibility);
+
+          els.downloadPiperBtn.addEventListener("click", async () => {
+            const voiceId = els.piperVoiceSelect.value;
+            els.downloadPiperBtn.disabled = true;
+            els.piperProgressWrap.style.display = "block";
+            els.piperProgressFill.style.width = "5%";
+            els.piperStatusBox.textContent = `Lade kostenlose KI-Stimme „${voiceId}“... Bitte Tab offen lassen.`;
+
+            try {
+              await SpeechEngine.downloadPiperVoice(voiceId, (pct) => {
+                if (pct !== null) {
+                  els.piperProgressFill.style.width = `${Math.max(5, pct)}%`;
+                  els.piperStatusBox.textContent = `Lade „${voiceId}“: ${pct}% abgeschlossen...`;
+                } else {
+                  els.piperProgressFill.style.width = "60%";
+                }
+              });
+              els.piperProgressFill.style.width = "100%";
+              await refreshPiperStatus();
+            } catch (err) {
+              els.piperStatusBox.textContent = `⚠️ Download fehlgeschlagen: ${err.message}`;
+              els.downloadPiperBtn.disabled = false;
+            } finally {
+              setTimeout(() => { els.piperProgressWrap.style.display = "none"; }, 800);
+            }
+          });
+
+          els.clearPiperBtn.addEventListener("click", async () => {
+            try {
+              await SpeechEngine.clearPiperCache();
+              els.piperStatusBox.textContent = "🗑️ Lokaler KI-Stimmen-Cache geleert.";
+              await refreshPiperStatus();
+            } catch {
+              els.piperStatusBox.textContent = "Cache konnte nicht geleert werden.";
+            }
+          });
+
+          els.testVoiceBtn.addEventListener("click", () => {
+            SpeechEngine.unlockAudioOnGesture();
+            const draft = collectDraftSettings();
+            const isEnglish = draft.ttsEngine === "piper" && draft.piperVoice.startsWith("en_");
+            const testPhrase = isEnglish
+              ? "Good evening. All systems are online and operating within normal parameters."
+              : "Systemtest aktiv. Alle Systeme laufen nominal. Dies ist Ihre neue Stimme für Jarvis.";
+
+            els.voiceTestStatus.textContent = "Starte Stimmtest...";
+            SpeechEngine.speak(
+              testPhrase,
+              draft,
+              () => setStatus("SPEAKING", "Stimmtest läuft..."),
+              () => setStatus("ONLINE", "Stimmtest abgeschlossen."),
+              (info) => { els.voiceTestStatus.textContent = info; }
+            );
+          });
+
+          document.getElementById("openModulesBtn").addEventListener("click", () => {
+            renderModulesModal();
+            els.modulesModal.classList.add("open");
+          });
+
+          document.getElementById("openHistoryBtn").addEventListener("click", () => {
+            renderHistoryModal();
+            els.historyModal.classList.add("open");
+          });
+
+          document.querySelectorAll("[data-close]").forEach((btn) => {
+            btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+          });
+
+          document.querySelectorAll(".modal-backdrop").forEach((modal) => {
+            modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+          });
+
+          els.rateRange.addEventListener("input", () => { els.rateValue.textContent = els.rateRange.value; });
+          els.pitchRange.addEventListener("input", () => { els.pitchValue.textContent = els.pitchRange.value; });
+
+          els.aiProviderSelect.addEventListener("change", () => {
+            syncSettingsVisibility();
+            if (els.aiProviderSelect.value === "openai" && !els.modelInput.value.includes("gpt")) {
+              els.modelInput.value = "gpt-4o-mini";
+            } else if (els.aiProviderSelect.value === "gemini" && !els.modelInput.value.includes("gemini")) {
+              els.modelInput.value = "gemini-2.5-flash";
+            }
+          });
+
+          document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+            const wasEnabled = settings.ttsEnabled;
+            settings = collectDraftSettings();
+            settings.ttsEnabled = wasEnabled;
+            ConfigStore.saveSettings(settings);
+            els.settingsModal.classList.remove("open");
+            SpeechEngine.playSfx("confirm", settings.hudSfx);
+            setStatus("ONLINE", "Einstellungen gespeichert.");
+          });
+
+          document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+            history = [];
+            ConfigStore.saveHistory(history);
+            addMessage("assistant", "Gesprächsverlauf gelöscht. System bereit.");
+            renderHistoryModal();
+            els.historyModal.classList.remove("open");
+          });
+
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.onvoiceschanged = populateVoices;
+          }
+
+          AIEngine.setTimerCallback((msg) => {
+            SpeechEngine.playSfx("confirm", settings.hudSfx);
+            addMessage("assistant", msg);
+            speakResponse(msg);
+          });
+        }
+
+        function init() {
+          updateTTSButton();
+          bindEvents();
+          if (!history.length) {
+            addMessage("assistant", "Willkommen zurück. J.A.R.V.I.S. ist online. Tipp: Laden Sie unter ⚙️ System einmalig die kostenlose lokale KI-Stimme (Piper Neural) für echten J.A.R.V.I.S.-Klang.");
+          } else {
+            renderChat();
+          }
+          setStatus("ONLINE", "System bereit. Tippen Sie auf das Mikrofon oder testen Sie ‚Öffne Spotify‘.");
+          handleUrlParameters();
+        }
+
+        return { init };
+      })();
+
+      UI.init();
+    })();
+  </script>
+</body>
+</html>
