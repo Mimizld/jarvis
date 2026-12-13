@@ -1090,7 +1090,6 @@ html
               localStorage.getItem("jarvis_settings_v2");
             if (!raw) return defaults;
             const parsed = JSON.parse(raw);
-            // Falls ein User noch von v2/v3 auf "local" ohne Key stand, auf "groq" (mit Fallback auf local) umstellen
             if (parsed.provider === "local" && !parsed.apiKey) {
               parsed.provider = "groq";
               parsed.model = "openai/gpt-oss-120b";
@@ -1338,7 +1337,6 @@ html
             const source = ctx.createBufferSource();
             source.buffer = decoded;
             const baseRate = Math.min(1.5, Math.max(0.7, Number(rate) || 1.0));
-            // Feiner abgestimmt: 0.99 statt 0.95, damit die Stimme nicht zu tief/langsam wirkt
             source.playbackRate.value = applyJarvisDsp ? baseRate * 0.99 : baseRate;
 
             if (applyJarvisDsp) {
@@ -1756,7 +1754,6 @@ html
               if (isNav) return true;
               if (mentionsApp && hasOpenVerb && !hasSearchVerb) return true;
               if (mentionsApp && !hasSearchVerb && lower.split(/\s+/).length <= 3) return true;
-              // Auch generischer "Öffne meine App"-Befehl
               if (/\b(öffne|öffnen|starte|starten)\b.*\bapp\b/i.test(text) && !hasSearchVerb) return true;
               return false;
             },
@@ -1765,7 +1762,6 @@ html
               const app = APP_DIRECTORY.find(a => a.keys.some(k => lower.includes(k)));
 
               if (!app) {
-                // App-Name wurde vielleicht genannt, z. B. "Öffne meine App Brawl Stars"
                 const customName = cleanSearchQuery(text);
                 if (!customName) {
                   return {
@@ -2016,9 +2012,18 @@ html
         function setTimerCallback(cb) { onTimerDoneCallback = cb; }
 
         const SYSTEM_PROMPT =
-          "Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter, hilfsbereiter persönlicher KI-Assistent auf Deutsch (wie aus Iron Man, aber ohne Kitsch). " +
-          "Antworte klar, natürlich, freundlich und prägnant (ideal zum Vorlesen, meist 2–5 Sätze, außer der Nutzer bittet um mehr Details). " +
-          "Verwende kein unnötiges Markdown wie Sternchen oder Rauten. Erfinde niemals Aktionen auf externen Geräten/Apps, wenn du keinen Zugriff darauf hast.";
+          "Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. " +
+          "Sprich den Benutzer grundsätzlich mit «Sir» an, aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. " +
+          "Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). " +
+          "Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. " +
+          "Formuliere Antworten klar, direkt und verständlich. " +
+          "Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. " +
+          "Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. " +
+          "Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf. " +
+          "Wenn du etwas nicht weisst, sage es ehrlich und direkt. " +
+          "Behaupte niemals, eine App geöffnet, eine Nachricht verschickt oder eine Aktion auf dem Gerät ausgeführt zu haben, wenn du das nicht tatsächlich kannst. " +
+          "Behandle den Benutzer respektvoll und unterstütze ihn wie ein erstklassiger persönlicher Assistent. " +
+          "Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
 
         function getCalendarWeek(date) {
           const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -2055,7 +2060,6 @@ html
             clearTimeout(timer);
 
             if (!sumData?.extract) return null;
-            // Auf max. 3 Sätze kürzen für angenehmes Vorlesen
             const sentences = sumData.extract.match(/[^.!?]+[.!?]+/g) || [sumData.extract];
             return {
               text: sentences.slice(0, 3).join(" ").trim(),
@@ -2115,7 +2119,6 @@ html
             return { text: "Ich bin J.A.R.V.I.S. — Ihr persönlicher KI-Assistent. Ich öffne Ihre Apps, beantworte Wissensfragen, prüfe das Wetter und kann über einen kostenlosen Groq- oder Gemini-Schlüssel frei wie ChatGPT mit Ihnen sprechen." };
           }
 
-          // Kostenlose Wikipedia-Suche für Wissensfragen (ohne API-Key!)
           if (/\b(was ist|wer ist|wer war|was sind|was bedeutet|erklär|erzähl|wo liegt|wie funktioniert)\b/i.test(text) || text.trim().endsWith("?")) {
             const wiki = await queryWikipedia(text);
             if (wiki) return wiki;
@@ -2176,12 +2179,10 @@ html
         }
 
         async function generateReply(text, history, settings) {
-          // 1. Zuerst App-Launcher, Kurzbefehle, Wetter & Timer prüfen
           const modHit = await IntegrationManager.tryHandle(text, settings);
           if (modHit) return modHit;
           if (/timer.*?(\d+)/i.test(text)) return await processLocal(text, settings);
 
-          // 2. Echte ChatGPT-ähnliche KI (falls Key hinterlegt)
           const hasKey = Boolean(settings.apiKey && settings.apiKey.trim());
 
           if (settings.provider === "groq" && hasKey) {
@@ -2217,7 +2218,6 @@ html
             catch (err) { return { text: `Gemini-Verbindung fehlgeschlagen (${err.message}).` }; }
           }
 
-          // 3. Smarter lokaler Modus mit Wikipedia-Wissen
           return await processLocal(text, settings);
         }
 
