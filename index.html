@@ -1,4 +1,4 @@
-html
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -21,7 +21,6 @@ html,body{margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;background
 body.a11y-large{--font-scale:1.15}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.045) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(circle at 50% 45%,black 30%,transparent 90%);z-index:0}
 .app-shell{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:980px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));gap:7px}
-/* STARTUP OVERLAY */
 .startup-overlay{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 45%,#06142b 0%,#020611 70%,#000309 100%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;opacity:1;transition:opacity 0.5s ease}
 .startup-overlay.active{display:flex}
 .startup-overlay.fade-out{opacity:0;pointer-events:none}
@@ -41,7 +40,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 @keyframes startupHudIn{from{opacity:0;transform:scale(0.98)}to{opacity:1;transform:scale(1)}}
 @keyframes reactorAssemble{from{opacity:0;transform:scale(0.65)}to{opacity:1;transform:scale(1)}}
 @keyframes scanSweep{0%{top:18%;opacity:0}20%{opacity:0.9}80%{opacity:0.9}100%{top:82%;opacity:0}}
-/* HEADER */
 .hud-header{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"status brand" "actions actions";align-items:center;gap:6px 10px;padding:8px 10px;background:var(--glass);border:1px solid var(--cyan-border);border-radius:16px;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(0,136,255,0.16);flex-shrink:0}
 .status-pill{grid-area:status;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:rgba(0,240,255,0.08);border:1px solid var(--cyan-border);font-family:'Orbitron',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:1px;width:fit-content}
 .status-dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulseDot 1.8s infinite ease-in-out}
@@ -58,7 +56,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .tele-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(0,240,255,0.25);background:rgba(4,18,40,0.72);font-size:0.76rem;font-weight:700;color:var(--text-secondary);white-space:nowrap;cursor:pointer}
 .tele-pill.ok{border-color:rgba(0,255,166,0.45);color:#c8ffea}
 .tele-pill.warn{border-color:rgba(255,184,0,0.5);color:#ffe5a3}
-/* REACTOR */
 .reactor-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;flex-shrink:0}
 .reactor-wrapper{position:relative;width:var(--reactor-size);height:var(--reactor-size);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #waveCanvas{position:absolute;inset:-34px;width:calc(var(--reactor-size) + 68px);height:calc(var(--reactor-size) + 68px);pointer-events:none}
@@ -84,7 +81,6 @@ body[data-status="SPEAKING"] .reactor-svg{filter:drop-shadow(0 0 30px rgba(0,240
 body[data-status="SPEAKING"] .core-orb{animation:speakPulse 0.4s ease-in-out infinite alternate}
 body[data-status="ERROR"] .status-dot{background:var(--danger);box-shadow:0 0 14px var(--danger)}
 body[data-status="ERROR"] .reactor-svg{filter:drop-shadow(0 0 24px rgba(255,77,109,0.75))}
-/* CHAT */
 .chat-panel{flex:1;min-height:85px;background:var(--glass);border:1px solid var(--cyan-border);border-radius:18px;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(10px);scroll-behavior:smooth;user-select:text}
 .chat-panel::-webkit-scrollbar{width:6px}
 .chat-panel::-webkit-scrollbar-thumb{background:rgba(0,240,255,0.35);border-radius:4px}
@@ -96,7 +92,6 @@ body[data-status="ERROR"] .reactor-svg{filter:drop-shadow(0 0 24px rgba(255,77,1
 .msg-action-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--cyan);background:rgba(0,240,255,0.16);color:var(--text-primary);text-decoration:none;font-size:0.94rem;font-weight:700;cursor:pointer}
 .msg-action-link.secondary{border-color:var(--cyan-border);background:rgba(0,136,255,0.14)}
 .speak-mini-btn{background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:8px;padding:4px 10px;min-height:30px;font-size:0.76rem;cursor:pointer}
-/* QUICK & CONTROLS */
 .quick-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;flex-shrink:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .quick-strip::-webkit-scrollbar{display:none}
 .chip-btn{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--cyan-border);background:rgba(4,22,48,0.9);color:var(--text-primary);font-family:'Rajdhani',sans-serif;font-size:0.94rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -114,7 +109,6 @@ body[data-status="ERROR"] .reactor-svg{filter:drop-shadow(0 0 24px rgba(255,77,1
 .hud-input::placeholder{color:rgba(155,214,240,0.68)}
 .hud-input:focus{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,0.28)}
 .send-btn{min-width:88px;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--cyan);background:linear-gradient(135deg,rgba(0,136,255,0.55),rgba(0,240,255,0.45));color:#fff;font-family:'Orbitron',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:1px;cursor:pointer}
-/* MODALS */
 .modal-backdrop{position:fixed;inset:0;background:rgba(1,5,14,0.84);backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
 .modal-backdrop.open{display:flex}
 .modal-card{width:100%;max-width:600px;max-height:90dvh;overflow-y:auto;background:#061328;border:1px solid var(--cyan);border-radius:20px;padding:18px;box-shadow:0 0 40px rgba(0,240,255,0.26);display:flex;flex-direction:column;gap:14px}
@@ -157,7 +151,6 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 </style>
 </head>
 <body data-status="ONLINE">
-<!-- CINEMATIC STARTUP -->
 <div class="startup-overlay" id="startupOverlay" aria-hidden="true">
 <div class="startup-hud-lines"></div>
 <div class="startup-scanline"></div>
@@ -245,7 +238,6 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 </footer>
 </div>
 
-<!-- MISSION CONTROL MODAL -->
 <div class="modal-backdrop" id="missionModal" role="dialog" aria-modal="true" aria-labelledby="missionTitle">
 <div class="modal-card">
 <div class="modal-header"><h2 class="modal-title" id="missionTitle">MISSION CONTROL</h2><button class="close-btn" data-close="missionModal" aria-label="Schliessen">✕</button></div>
@@ -288,7 +280,6 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 </div>
 </div>
 
-<!-- EINSTELLUNGEN MODAL -->
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
 <div class="modal-card">
 <div class="modal-header"><h2 class="modal-title" id="settingsTitle">SYSTEM, KI &amp; STIMME</h2><button class="close-btn" data-close="settingsModal" aria-label="Schliessen">✕</button></div>
@@ -350,7 +341,6 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 </div>
 </div>
 
-<!-- MODULE MODAL -->
 <div class="modal-backdrop" id="modulesModal" role="dialog" aria-modal="true" aria-labelledby="modulesTitle">
 <div class="modal-card">
 <div class="modal-header"><h2 class="modal-title" id="modulesTitle">MODULE, APPS &amp; SIRI-START</h2><button class="close-btn" data-close="modulesModal" aria-label="Schliessen">✕</button></div>
@@ -359,7 +349,6 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 </div>
 </div>
 
-<!-- VERLAUF MODAL -->
 <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
 <div class="modal-card">
 <div class="modal-header"><h2 class="modal-title" id="historyTitle">GESPRÄCHSVERLAUF</h2><button class="close-btn" data-close="historyModal" aria-label="Schliessen">✕</button></div>
@@ -374,6 +363,21 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 
 /* 0. ICON */
 (function(){try{const s=180,c=document.createElement("canvas");c.width=s;c.height=s;const x=c.getContext("2d");x.fillStyle="#020611";x.fillRect(0,0,s,s);const g=x.createRadialGradient(90,90,8,90,90,82);g.addColorStop(0,"rgba(0,240,255,0.45)");g.addColorStop(1,"rgba(2,6,17,0)");x.fillStyle=g;x.fillRect(0,0,s,s);x.strokeStyle="#00f0ff";x.lineWidth=7;x.setLineDash([24,10]);x.beginPath();x.arc(90,90,62,0,Math.PI*2);x.stroke();x.setLineDash([]);x.strokeStyle="#0088ff";x.lineWidth=5;x.beginPath();x.arc(90,90,42,0,Math.PI*2);x.stroke();x.fillStyle="#00f0ff";x.beginPath();x.arc(90,90,20,0,Math.PI*2);x.fill();const l=document.getElementById("appleTouchIcon");if(l)l.href=c.toDataURL("image/png");}catch{}})();
+
+/* HELPER: APP URL SCHEME LAUNCHER */
+function launchScheme(u){
+try{
+const a=document.createElement("a");
+a.href=u;
+a.style.display="none";
+document.body.appendChild(a);
+a.click();
+a.remove();
+return true;
+}catch{
+try{window.location.href=u;return true;}catch{return false;}
+}
+}
 
 /* 1. CONFIG STORE */
 const ConfigStore={
@@ -457,9 +461,24 @@ return{setStatus,attachAnalyser};
 const SpeechEngine=(()=>{
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-let recognition=null,isListening=false,wakeModeActive=false,audioCtx=null,analyser=null,activeAudioSource=null,speechToken=0,vitsPromise=null,micPermissionState="unknown",lastMicError="";
+let recognition=null,isListening=false,isSpeaking=false,wakeModeActive=false,wakeRestartTimer=null,audioCtx=null,analyser=null,activeAudioSource=null,speechToken=0,vitsPromise=null,micPermissionState="unknown",lastMicError="";
+
 function isSTTSupported(){return Boolean(SpeechRecognition);}
 function hasGetUserMedia(){return Boolean(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
+function clearWakeTimer(){if(wakeRestartTimer){clearTimeout(wakeRestartTimer);wakeRestartTimer=null;}}
+function scheduleWakeRestart(fn,delay=450){
+clearWakeTimer();
+wakeRestartTimer=setTimeout(()=>{wakeRestartTimer=null;if(wakeModeActive&&!isListening&&!isSpeaking&&!document.hidden)fn();},delay);
+}
+function cleanupRecognition(useAbort=false){
+clearWakeTimer();
+if(recognition){
+const r=recognition;recognition=null;
+r.onstart=null;r.onresult=null;r.onerror=null;r.onend=null;
+try{if(useAbort&&typeof r.abort==="function")r.abort();else r.stop();}catch{}
+}
+isListening=false;
+}
 function buildPermissionHelpText(rc){
 if(!window.isSecureContext)return "Das Mikrofon ist nicht verfügbar, da die Seite nicht über HTTPS läuft. Öffnen Sie J.A.R.V.I.S. über HTTPS (GitHub Pages).";
 if(!SpeechRecognition)return hasGetUserMedia()?"Hardware-Mikrofon da, aber Browser ohne SpeechRecognition (bitte Safari auf iPhone oder Chrome/Edge nutzen).":"Spracheingabe in diesem Browser nicht unterstützt.";
@@ -506,7 +525,12 @@ else if(type==="confirm"){tone(660,660,0.06,0.04,0);tone(990,990,0.09,0.045,0.06
 else if(type==="error")tone(320,190,0.14,0.05,0,"sawtooth");
 }catch{}
 }
-function normalizeSpeechText(t){return t.replace(/[*_`#]/g,"").replace(/J\.A\.R\.V\.I\.S\./gi,"Jarvis").replace(/\bz\.\s*B\./gi,"zum Beispiel").replace(/\busw\./gi,"und so weiter").replace(/\bCHF\b/g,"Franken").replace(/°C/g,"Grad Celsius").replace(/km\/h/g,"Kilometer pro Stunde").replace(/\bMin\./g,"Minuten").replace(/\bSek\./g,"Sekunden").replace(/\bKW\s+(\d+)/g,"Kalenderwoche $1").replace(/\s+/g," ").trim();}
+function applyGermanPronunciationFixes(t){return t.replace(/\bSir\b/gi,"Söhr");}
+function normalizeSpeechText(t,{fixGermanSir=false}={}){
+let out=t.replace(/[*_`#]/g,"").replace(/J\.A\.R\.V\.I\.S\./gi,"Jarvis").replace(/\bSIR\b/g,"Sir").replace(/\bz\.\s*B\./gi,"zum Beispiel").replace(/\busw\./gi,"und so weiter").replace(/\bCHF\b/g,"Franken").replace(/°C/g,"Grad Celsius").replace(/km\/h/g,"Kilometer pro Stunde").replace(/\bMin\./g,"Minuten").replace(/\bSek\./g,"Sekunden").replace(/\bKW\s+(\d+)/g,"Kalenderwoche $1");
+if(fixGermanSir)out=applyGermanPronunciationFixes(out);
+return out.replace(/\s+/g," ").trim();
+}
 function getVoiceId(v){return `${v.name}|||${v.voiceURI}|||${v.lang}`;}
 function scoreGermanVoice(v){const n=(v.name||"").toLowerCase();let s=0;if(/natural|erweitert|enhanced|premium|neural|siri/.test(n))s+=60;if(/markus|martin|conrad|killian|florian|stefan|yannick|viktor|hans|thorsten|daniel/.test(n))s+=45;if(/anna|petra|katja|hedda|marlene|vicki/.test(n))s-=10;if(v.lang==="de-DE")s+=12;else if(v.lang&&v.lang.startsWith("de"))s+=6;return s;}
 function getAvailableVoices(){if(!("speechSynthesis"in window))return{german:[],other:[],all:[]};const all=window.speechSynthesis.getVoices()||[],german=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith("de")).sort((a,b)=>scoreGermanVoice(b)-scoreGermanVoice(a)),other=all.filter(v=>!v.lang||!v.lang.toLowerCase().startsWith("de"));return{german,other,all};}
@@ -516,7 +540,7 @@ async function loadPiperModule(){if(!vitsPromise)vitsPromise=import("https://cdn
 async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{return await(await loadPiperModule()).stored();}catch{return[];}}
 async function downloadPiperVoice(vid,onP){if(!window.isSecureContext)throw new Error("HTTPS erforderlich");const v=await loadPiperModule();await v.download(vid,p=>{if(!onP)return;onP(p&&p.total>0?Math.min(100,Math.round((p.loaded*100)/p.total)):null,p);});}
 async function clearPiperCache(){if(!window.isSecureContext)return;await(await loadPiperModule()).flush();}
-function splitSentences(t){const c=normalizeSpeechText(t);if(!c)return[];const p=c.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[c],m=[];for(const x of p){const tr=x.trim();if(!tr)continue;if(m.length&&m[m.length-1].length<28)m[m.length-1]+=" "+tr;else m.push(tr);}return m;}
+function splitSentences(t,opts={}){const c=normalizeSpeechText(t,opts);if(!c)return[];const p=c.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[c],m=[];for(const x of p){const tr=x.trim();if(!tr)continue;if(m.length&&m[m.length-1].length<28)m[m.length-1]+=" "+tr;else m.push(tr);}return m;}
 function playAudioBuffer(dec,{rate=1.0,applyJarvisDsp=true,token}){
 return new Promise(res=>{
 if(token!==speechToken)return res();
@@ -539,43 +563,50 @@ src.connect(hp);hp.connect(lw);lw.connect(pr);pr.connect(dg);dg.connect(cmp);pr.
 activeAudioSource=src;src.onended=()=>{if(activeAudioSource===src)activeAudioSource=null;res();};src.start(0);
 });
 }
-function stopSpeaking(){speechToken++;if("speechSynthesis"in window)window.speechSynthesis.cancel();if(activeAudioSource){try{activeAudioSource.stop();}catch{}activeAudioSource=null;}}
+function stopSpeaking(){speechToken++;isSpeaking=false;if("speechSynthesis"in window)window.speechSynthesis.cancel();if(activeAudioSource){try{activeAudioSource.stop();}catch{}activeAudioSource=null;}}
 function looksEnglish(t){const e=(t.match(/\b(the|is|are|and|of|to|good|evening|system|online|playing|track|by)\b/gi)||[]).length,d=(t.match(/\b(der|die|das|und|ist|ein|eine|ich|sie|für|mit|auf|nicht|sir)\b/gi)||[]).length;return e>=2&&e>d;}
 function speakSystem(t,s,tok,onS,onE,onI){
-if(!("speechSynthesis"in window)){onI?.("Keine Sprachausgabe unterstützt.");onE?.();return;}
-const sents=splitSentences(t);if(!sents.length){onE?.();return;}
+if(!("speechSynthesis"in window)){isSpeaking=false;onI?.("Keine Sprachausgabe unterstützt.");onE?.();return;}
+const sents=splitSentences(t,{fixGermanSir:false});if(!sents.length){isSpeaking=false;onE?.();return;}
 const dv=findSelectedVoice(s.voiceId),ev=findEnglishVoice();let started=false;
 if(dv)onI?.(`Aktiv: System-Stimme „${dv.name}“ (${dv.lang})`);else onI?.("Aktiv: Standard-Systemstimme");
 const next=idx=>{
 if(tok!==speechToken)return;
-if(idx>=sents.length){onE?.();return;}
-const ch=sents[idx],u=new SpeechSynthesisUtterance(ch);
-if(ev&&looksEnglish(ch)){u.voice=ev;u.lang=ev.lang||"en-GB";}
+if(idx>=sents.length){isSpeaking=false;onE?.();return;}
+const ch=sents[idx],useEn=Boolean(ev&&looksEnglish(ch)),activeLang=useEn?(ev.lang||"en-GB"):(dv?.lang||"de-DE"),spoken=/^de/i.test(activeLang)?applyGermanPronunciationFixes(ch):ch,u=new SpeechSynthesisUtterance(spoken);
+if(useEn){u.voice=ev;u.lang=ev.lang||"en-GB";}
 else if(dv){u.voice=dv;u.lang=dv.lang||"de-DE";}
 else u.lang="de-DE";
 u.rate=Number(s.speechRate)||1.02;u.pitch=Number(s.speechPitch)||0.94;
-u.onstart=()=>{if(tok===speechToken&&!started){started=true;onS?.();}};
+u.onstart=()=>{if(tok===speechToken&&!started){started=true;isSpeaking=true;onS?.();}};
 u.onend=()=>next(idx+1);
-u.onerror=()=>{if(tok===speechToken)onE?.();};
+u.onerror=()=>{if(tok===speechToken){isSpeaking=false;onE?.();}};
 window.speechSynthesis.speak(u);
 };
 next(0);
 }
 async function fetchOpenAITTSBuffer(t,v,sp,k){
-let r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${k}`},body:JSON.stringify({model:"gpt-4o-mini-tts",voice:v||"onyx",input:t.slice(0,1800),speed:Math.min(4,Math.max(0.25,Number(sp)||1.0)),instructions:"Sprich ruhig, kultiviert und präzise wie J.A.R.V.I.S. auf Deutsch; englische Namen/Begriffe natürlich englisch."})});
-if(!r.ok)r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${k}`},body:JSON.stringify({model:"tts-1",voice:v==="cedar"?"onyx":(v||"onyx"),input:t.slice(0,1800),speed:Math.min(4,Math.max(0.25,Number(sp)||1.0))})});
+const cleanEn=normalizeSpeechText(t,{fixGermanSir:false});
+let r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${k}`},body:JSON.stringify({model:"gpt-4o-mini-tts",voice:v||"onyx",input:cleanEn.slice(0,1800),speed:Math.min(4,Math.max(0.25,Number(sp)||1.0)),instructions:"Sprich ruhig, kultiviert und präzise wie J.A.R.V.I.S. auf Deutsch. Sprich das Wort 'Sir' immer natürlich englisch aus (wie englisches 'Sir', niemals als einzelne deutsche Buchstaben S-I-R und niemals deutsch als 'Sier')."})});
+if(!r.ok){
+const cleanFallback=normalizeSpeechText(t,{fixGermanSir:true});
+r=await fetch("https://api.openai.com/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${k}`},body:JSON.stringify({model:"tts-1",voice:v==="cedar"?"onyx":(v||"onyx"),input:cleanFallback.slice(0,1800),speed:Math.min(4,Math.max(0.25,Number(sp)||1.0))})});
+}
 if(!r.ok)throw new Error(`HTTP ${r.status}`);return await r.arrayBuffer();
 }
 async function speak(text,settings,onStart,onEnd,onInfo){
 if(!settings.ttsEnabled){onEnd?.();return;}
-stopSpeaking();const myToken=speechToken,cleanText=normalizeSpeechText(text);
+cleanupRecognition(true);
+stopSpeaking();
+isSpeaking=true;
+const myToken=speechToken;
 if(settings.ttsEngine==="piper"){
 const vid=settings.piperVoice||"de_DE-thorsten-medium";
 try{
 const st=await getStoredPiperVoices();if(myToken!==speechToken)return;
 if(!st.includes(vid)){onInfo?.("⚠️ KI-Stimme noch nicht geladen (⚙️ System) — nutze System-Stimme.");speakSystem(text,settings,myToken,onStart,onEnd);return;}
 const vits=await loadPiperModule(),ctx=ensureAudioContext();if(!ctx)throw new Error("AudioContext fehlt");
-const sents=splitSentences(text);if(!sents.length){onEnd?.();return;}
+const sents=splitSentences(text,{fixGermanSir:!vid.startsWith("en_")});if(!sents.length){isSpeaking=false;onEnd?.();return;}
 onInfo?.(`Synthetisiere J.A.R.V.I.S. (${vid})...`);
 const sd=async s=>await ctx.decodeAudioData(await(await vits.predict({text:s,voiceId:vid})).arrayBuffer());
 let np=sd(sents[0]),started=false;
@@ -585,7 +616,7 @@ if(i+1<sents.length)np=sd(sents[i+1]);
 if(!started){started=true;onInfo?.(`Aktiv: Piper KI-Stimme „${vid}“${settings.jarvisDsp?" + Studio-Filter":""}`);onStart?.();}
 await playAudioBuffer(dec,{rate:settings.speechRate,applyJarvisDsp:settings.jarvisDsp,token:myToken});
 }
-if(myToken===speechToken)onEnd?.();return;
+if(myToken===speechToken){isSpeaking=false;onEnd?.();}return;
 }catch(e){if(myToken!==speechToken)return;onInfo?.(`⚠️ Piper-Fehler (${e.message}) — nutze System-Stimme.`);}
 }
 if(settings.ttsEngine==="openai"){
@@ -594,30 +625,32 @@ if(!ok)onInfo?.("⚠️ OpenAI-Key fehlt — spiele System-Stimme ab.");
 else{
 try{
 onInfo?.(`Lade OpenAI-Stimme „${settings.openaiVoice}“...`);
-const buf=await fetchOpenAITTSBuffer(cleanText,settings.openaiVoice,settings.speechRate,ok);if(myToken!==speechToken)return;
+const buf=await fetchOpenAITTSBuffer(text,settings.openaiVoice,settings.speechRate,ok);if(myToken!==speechToken)return;
 const ctx=ensureAudioContext();
-if(ctx){const dec=await ctx.decodeAudioData(buf.slice(0));if(myToken!==speechToken)return;onInfo?.(`Aktiv: OpenAI KI-Stimme „${settings.openaiVoice}“`);onStart?.();await playAudioBuffer(dec,{rate:1.0,applyJarvisDsp:settings.jarvisDsp,token:myToken});if(myToken===speechToken)onEnd?.();return;}
+if(ctx){const dec=await ctx.decodeAudioData(buf.slice(0));if(myToken!==speechToken)return;onInfo?.(`Aktiv: OpenAI KI-Stimme „${settings.openaiVoice}“`);onStart?.();await playAudioBuffer(dec,{rate:1.0,applyJarvisDsp:settings.jarvisDsp,token:myToken});if(myToken===speechToken){isSpeaking=false;onEnd?.();}return;}
 }catch(e){if(myToken!==speechToken)return;onInfo?.(`⚠️ OpenAI-Stimme fehlgeschlagen (${e.message}) — nutze System-Stimme.`);}
 }
 }
 speakSystem(text,settings,myToken,onStart,onEnd,onInfo);
 }
 function startRecognitionNow({onStart,onInterim,onError,onEnd,continuous=false}){
-stopSpeaking();recognition=new SpeechRecognition();recognition.lang="de-DE";recognition.interimResults=true;recognition.continuous=continuous;recognition.maxAlternatives=1;
+stopSpeaking();cleanupRecognition(true);
+const r=new SpeechRecognition();recognition=r;r.lang="de-DE";r.interimResults=true;r.continuous=continuous;r.maxAlternatives=1;
 let finalTranscript="",receivedError=false;
-recognition.onstart=()=>{isListening=true;micPermissionState="granted";lastMicError="";onStart?.();};
-recognition.onresult=e=>{let im="";for(let i=e.resultIndex;i<e.results.length;i++){const p=e.results[i][0].transcript;if(e.results[i].isFinal)finalTranscript+=p+" ";else im+=p;}onInterim?.((finalTranscript+im).trim(),finalTranscript.trim());};
-recognition.onerror=e=>{
-receivedError=true;isListening=false;lastMicError=e.error;
+r.onstart=()=>{if(recognition!==r)return;isListening=true;micPermissionState="granted";lastMicError="";onStart?.();};
+r.onresult=e=>{if(recognition!==r)return;let im="";for(let i=e.resultIndex;i<e.results.length;i++){const p=e.results[i][0].transcript;if(e.results[i].isFinal)finalTranscript+=p+" ";else im+=p;}onInterim?.((finalTranscript+im).trim(),finalTranscript.trim());};
+r.onerror=e=>{
+if(recognition!==r)return;receivedError=true;isListening=false;recognition=null;lastMicError=e.error;
 if(e.error==="not-allowed"||e.error==="service-not-allowed"){micPermissionState="denied";onError?.(buildPermissionHelpText(e.error),e.error);return;}
 if(e.error==="audio-capture"){onError?.(buildPermissionHelpText("audio-capture"),e.error);return;}
 const m={"no-speech":"Keine Sprache erkannt. Tippen Sie erneut auf das Mikrofon.","network":"Netzwerkfehler bei der Spracherkennung.","aborted":"Spracheingabe abgebrochen."};
 onError?.(m[e.error]||`Sprachfehler: ${e.error}`,e.error);
 };
-recognition.onend=()=>{isListening=false;if(!receivedError)onEnd?.(finalTranscript.trim());};
-try{recognition.start();}catch{isListening=false;onError?.("Mikrofon konnte nicht gestartet werden. Tippen Sie direkt auf die Mikrofon-Taste.","start-failed");}
+r.onend=()=>{if(recognition!==r)return;isListening=false;recognition=null;if(!receivedError)onEnd?.(finalTranscript.trim());};
+try{r.start();}catch{isListening=false;recognition=null;onError?.("Mikrofon konnte nicht gestartet werden. Tippen Sie direkt auf die Mikrofon-Taste.","start-failed");}
 }
 async function startListening(cb){
+if(document.hidden)return;
 if(!window.isSecureContext){micPermissionState="insecure";cb.onError?.(buildPermissionHelpText("insecure"),"insecure");return;}
 if(!SpeechRecognition){micPermissionState="unsupported";cb.onError?.(buildPermissionHelpText("unsupported"),"unsupported");return;}
 if(isListening){stopListening();return;}
@@ -625,11 +658,12 @@ if(isIOS||micPermissionState==="granted"||!hasGetUserMedia()){startRecognitionNo
 const perm=await requestMicrophonePermission();if(!perm.ok){cb.onError?.(perm.message,perm.code);return;}
 startRecognitionNow(cb);
 }
-function stopListening(){if(recognition&&isListening)try{recognition.stop();}catch{}}
-return{isSTTSupported,hasGetUserMedia,refreshMicPermissionState,getMicDiagnostics,requestMicrophonePermission,getVoiceId,getAvailableVoices,getStoredPiperVoices,downloadPiperVoice,clearPiperCache,unlockAudioOnGesture,playSfx,speak,startListening,stopListening,stopSpeaking,get listening(){return isListening;},get wakeMode(){return wakeModeActive;},set wakeMode(v){wakeModeActive=v;}};
+function stopListening(){cleanupRecognition(false);}
+function abortListening(){cleanupRecognition(true);}
+return{isIOS,isSTTSupported,hasGetUserMedia,refreshMicPermissionState,getMicDiagnostics,requestMicrophonePermission,applyGermanPronunciationFixes,normalizeSpeechText,getVoiceId,getAvailableVoices,getStoredPiperVoices,downloadPiperVoice,clearPiperCache,unlockAudioOnGesture,playSfx,speak,startListening,stopListening,abortListening,stopSpeaking,scheduleWakeRestart,clearWakeTimer,get listening(){return isListening;},get speaking(){return isSpeaking;},get wakeMode(){return wakeModeActive;},set wakeMode(v){wakeModeActive=v;}};
 })();
 
-/* 5. SPOTIFY BRIDGE (PKCE + FULL WEB API PLAYBACK) */
+/* 5. SPOTIFY BRIDGE */
 const SpotifyBridge=(()=>{
 const WEB_URL="https://open.spotify.com",APP_SCHEME="spotify://",AUTH_ENDPOINT="https://accounts.spotify.com/authorize",TOKEN_ENDPOINT="https://accounts.spotify.com/api/token",API_BASE="https://api.spotify.com/v1",TOKEN_STORAGE_KEY="jarvis_spotify_tokens_v1",PKCE_TX_KEY="jarvis_spotify_pkce_tx_v1";
 const PKCE_CONFIG={scopes:["user-modify-playback-state","user-read-playback-state","user-read-currently-playing"]};
@@ -770,7 +804,7 @@ return{WEB_URL,APP_SCHEME,PKCE_CONFIG,getRedirectUri,checkOriginSupport,isConnec
 
 /* 6. MOBILITY MODULE – SBB & SWISSPASS */
 const MobilityModule=(()=>{
-const API_BASE="https://transport.opendata.ch/v1",SBB_APP_SCHEME="sbbmobile://",SBB_WEB_URL="https://www.sbb.ch/de",cache=new Map(),TTL=30000;
+const API_BASE="https://transport.opendata.ch/v1",SBB_APP_SCHEME="sbbmobile://",SBB_WEB_URL="https://www.sbb.ch/de",SWISSPASS_SHORTCUT_URL="shortcuts://run-shortcut?name=Swiss%20Pass",cache=new Map(),TTL=30000;
 async function fetchTransport(path){
 const now=Date.now(),c=cache.get(path);if(c&&now-c.ts<TTL)return c.data;
 const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),8000);
@@ -806,12 +840,22 @@ return `${i+1}. ${dep}${dt} – ${ln} nach ${it.to}${pl} (${cd})`;
 }
 async function handleMobilityQuery(text,settings){
 const lower=text.toLowerCase();
-if(/\b(swisspass|swiss pass|sbb\s*mobile|sbb\s*app)\b/i.test(text)){
-const isSP=/swisspass|swiss pass/i.test(text);let ow=false;
-if(settings.autoLaunchApps&&!isSP)try{ow=Boolean(window.open(SBB_WEB_URL,"_blank","noopener,noreferrer"));}catch{}
+if(/\b(swiss\s*pass|swisspass)\b/i.test(text)){
+const autoTriggered=Boolean(settings.autoLaunchApps)&&launchScheme(SWISSPASS_SHORTCUT_URL);
 return{
-text:isSP?"Ich stelle Ihnen SBB Mobile und Ihren Kurzbefehl «SwissPass» bereit, Sir. Aus Sicherheitsgründen kann eine Web-App nicht direkt in die geschützte SwissPass-QR-Ansicht springen — bitte tippen Sie in der App selbst auf «Tickets & Abos / SwissPass».":(ow?"Ich habe SBB.ch geöffnet, Sir.":"Die Links für SBB Mobile und SBB.ch stehen bereit, Sir."),
-actions:[{label:"🪪 SBB Mobile App (iOS)",url:SBB_APP_SCHEME},{label:"🚆 SBB.ch im Browser",url:SBB_WEB_URL,secondary:true},{label:"⚡ Kurzbefehl «SwissPass»",url:"shortcuts://run-shortcut?name=SwissPass",secondary:true}]
+text:autoTriggered?"Ich öffne Ihren SwissPass über den Apple-Kurzbefehl «Swiss Pass», Sir. Falls iOS den automatischen Start blockiert oder nachfragt, tippen Sie bitte einfach auf die Schaltfläche unten.":"Der Apple-Kurzbefehl «Swiss Pass» steht bereit, Sir. Tippen Sie unten auf die Schaltfläche, um Ihren SwissPass zu öffnen.",
+actions:[{label:"🪪 SwissPass öffnen (Kurzbefehl «Swiss Pass»)",url:SWISSPASS_SHORTCUT_URL},{label:"🚆 SBB Mobile App (iOS)",url:SBB_APP_SCHEME,secondary:true},{label:"🌐 SBB.ch",url:SBB_WEB_URL,secondary:true}]
+};
+}
+if(/\b(sbb\s*mobile|sbb\s*app)\b/i.test(text)){
+let ow=false;
+if(settings.autoLaunchApps){
+launchScheme(SBB_APP_SCHEME);
+try{ow=Boolean(window.open(SBB_WEB_URL,"_blank","noopener,noreferrer"));}catch{}
+}
+return{
+text:ow?"Ich habe SBB.ch geöffnet und den App-Link für SBB Mobile bereitgestellt, Sir.":"Die Links für SBB Mobile und SBB.ch stehen bereit, Sir.",
+actions:[{label:"🚆 SBB Mobile App (iOS)",url:SBB_APP_SCHEME},{label:"🌐 SBB.ch im Browser",url:SBB_WEB_URL,secondary:true}]
 };
 }
 if(/\b(wie lange.*bis zur abfahrt|noch zeit.*abfahrt|countdown)\b/i.test(text)){
@@ -858,7 +902,7 @@ MemoryStore.sessionContext.lastMobility={type:"station",station:sb.station.name,
 return{text:formatStationboardLines(sb,fm)};
 }catch{return{text:"Live-Abfahrten konnten nicht abgerufen werden, Sir."};}
 }
-return{getConnections,getStationboard,resolveHomeStation,formatTime,handleMobilityQuery};
+return{SWISSPASS_SHORTCUT_URL,getConnections,getStationboard,resolveHomeStation,formatTime,handleMobilityQuery};
 })();
 
 /* 7. INTEGRATION MANAGER */
@@ -885,7 +929,6 @@ const APP_DIRECTORY=[
 {keys:["mail","e-mail","email"],name:"Mail",scheme:"mailto://",web:null},
 {keys:["nachrichten","sms"],name:"Nachrichten",scheme:"sms://",web:null}
 ];
-function launchScheme(u){try{const a=document.createElement("a");a.href=u;a.style.display="none";document.body.appendChild(a);a.click();a.remove();}catch{window.location.href=u;}}
 function cleanSearchQuery(t,ex=null){let c=t.replace(/\b(j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\b/gi," ").replace(/\b(öffne|öffnen|starte|starten|mach|mache|aufmachen|auf|open|launch)\b/gi," ").replace(/\b(kannst|würdest|könntest|du|mir|bitte|mal|doch|einfach|und|dann|jetzt|meine|mein|meinen|die|der|das|den|eine|ein|app)\b/gi," ").replace(/\b(suche|such|suchst|finde|nach|spiele|spiel|abspielen|hör|hören|schau|schauen)\b/gi," ");if(ex)c=c.replace(ex," ");return c.replace(/[?.!,]/g," ").replace(/\s+/g," ").trim();}
 async function fetchWeatherForCity(city){
 const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),6000);
@@ -931,16 +974,17 @@ const ct=t.replace(/\b(j\.?a\.?r\.?v\.?i\.?s\.?|jarvis|erinnere mich|neuer termi
 if(!ct)return{text:"Welchen Termin oder welche Aufgabe soll ich eintragen, Sir?"};
 MemoryStore.addPlannerItem(ct,ts);return{text:`Eingetragen, Sir: «${ct}»${ts?` für ${ts} Uhr`:""}.`};
 }},
-{id:"mobility_sbb",name:"MOBILITY — SBB & SwissPass",status:"Aktiv (transport.opendata.ch)",live:true,description:"Live-Verbindungen, Abfahrten, Countdown, Verspätungen & SBB Mobile / SwissPass.",match:t=>/\b(swisspass|swiss pass|sbb|zug|züge|bus|tram|haltestelle|bahnhof|abfahrt|abfahrten|verbindung|verbindungen|verspätung|verspätungen|gleis|perron|wie lange.*abfahrt)\b/i.test(t)||/\bwie komme ich von\b/i.test(t),execute:async(t,s)=>await MobilityModule.handleMobilityQuery(t,s)},
-{id:"whatsapp_module",name:"WhatsApp-Modul",status:"Vorbereiten & Bestätigen",live:true,description:"Öffnet WhatsApp oder bereitet Nachrichten zur Bestätigung vor (sendet nie automatisch).",match:t=>/\b(whatsapp|whats app)\b/i.test(t),execute:t=>{
-const mm=t.match(/(?:schreibe|sende|nachricht)(?:\s+eine\s+whatsapp)?(?:\s+an\s+([^:]+?))?(?::|\s+dass\s+|\s+mit\s+dem\s+text\s+)(.+)$/i);
-if(mm&&mm[2]){const rec=(mm[1]||"").trim(),txt=mm[2].trim();return{text:`WhatsApp-Nachricht vorbereitet${rec?` (Empfänger: ${rec})`:""}:\n«${txt}»\nBitte bestätigen Sie durch Antippen unten.`,actions:[{label:"💬 In WhatsApp prüfen & senden",url:`https://wa.me/?text=${encodeURIComponent(txt)}`}]};}
-return{text:"WhatsApp steht bereit, Sir. Beispiel: «Schreibe eine WhatsApp an Anna: Ich komme 10 Minuten später.»",actions:[{label:"💬 WhatsApp-App öffnen",url:"whatsapp://"},{label:"🌐 WhatsApp Web",url:"https://web.whatsapp.com",secondary:true}]};
-}},
+{id:"swisspass_shortcut",name:"SwissPass — Apple Kurzbefehl",status:"Kurzbefehl «Swiss Pass»",live:true,description:"Startet Ihren Apple-Kurzbefehl «Swiss Pass» (shortcuts://run-shortcut?name=Swiss%20Pass).",match:t=>/\b(swiss\s*pass|swisspass)\b/i.test(t),execute:async(t,s)=>await MobilityModule.handleMobilityQuery(t,s)},
 {id:"shortcuts",name:"Apple Kurzbefehle-Modul",status:"Aktiv (URL-Bridge)",live:true,description:"Startet Apple-Kurzbefehle auf dem iPhone (inkl. Taschenlampe via Kurzbefehl).",match:t=>/\bkurzbefehl\b|\bshortcut\b|\btaschenlampe\b/i.test(t),execute:(t,s)=>{
 if(/\btaschenlampe\b/i.test(t)&&!/\bkurzbefehl\b/i.test(t)){const u="shortcuts://run-shortcut?name=Taschenlampe";if(s.autoLaunchApps)launchScheme(u);return{text:"Safari erlaubt keinen direkten Taschenlampen-Zugriff, Sir. Mit einem Apple Kurzbefehl namens «Taschenlampe» können Sie sie direkt auslösen.",actions:[{label:"🔦 Kurzbefehl «Taschenlampe»",url:u}]};}
 const n=t.replace(/\b(j\.?a\.?r\.?v\.?i\.?s\.?|jarvis|starte|starten|öffne|öffnen|ausführen|führe|kurzbefehl|shortcut|den|die|bitte|mal)\b/gi," ").replace(/\s+/g," ").trim()||"Jarvis",u=`shortcuts://run-shortcut?name=${encodeURIComponent(n)}`;
 if(s.autoLaunchApps)launchScheme(u);return{text:`Ich starte den Apple-Kurzbefehl «${n}», Sir.`,actions:[{label:`⚡ Kurzbefehl «${n}» ausführen`,url:u}]};
+}},
+{id:"mobility_sbb",name:"MOBILITY — SBB & ÖV",status:"Aktiv (transport.opendata.ch)",live:true,description:"Live-Verbindungen, Abfahrten, Countdown, Verspätungen & SBB Mobile.",match:t=>/\b(sbb|zug|züge|bus|tram|haltestelle|bahnhof|abfahrt|abfahrten|verbindung|verbindungen|verspätung|verspätungen|gleis|perron|wie lange.*abfahrt)\b/i.test(t)||/\bwie komme ich von\b/i.test(t),execute:async(t,s)=>await MobilityModule.handleMobilityQuery(t,s)},
+{id:"whatsapp_module",name:"WhatsApp-Modul",status:"Vorbereiten & Bestätigen",live:true,description:"Öffnet WhatsApp oder bereitet Nachrichten zur Bestätigung vor (sendet nie automatisch).",match:t=>/\b(whatsapp|whats app)\b/i.test(t),execute:t=>{
+const mm=t.match(/(?:schreibe|sende|nachricht)(?:\s+eine\s+whatsapp)?(?:\s+an\s+([^:]+?))?(?::|\s+dass\s+|\s+mit\s+dem\s+text\s+)(.+)$/i);
+if(mm&&mm[2]){const rec=(mm[1]||"").trim(),txt=mm[2].trim();return{text:`WhatsApp-Nachricht vorbereitet${rec?` (Empfänger: ${rec})`:""}:\n«${txt}»\nBitte bestätigen Sie durch Antippen unten.`,actions:[{label:"💬 In WhatsApp prüfen & senden",url:`https://wa.me/?text=${encodeURIComponent(txt)}`}]};}
+return{text:"WhatsApp steht bereit, Sir. Beispiel: «Schreibe eine WhatsApp an Anna: Ich komme 10 Minuten später.»",actions:[{label:"💬 WhatsApp-App öffnen",url:"whatsapp://"},{label:"🌐 WhatsApp Web",url:"https://web.whatsapp.com",secondary:true}]};
 }},
 {id:"spotify_control",name:"Spotify Premium Control",status:"OAuth PKCE + API",live:true,description:"Start, Pause, Next/Prev, Aktueller Song, Lautstärke, Geräte & Playlists.",match:t=>/\b(was läuft gerade|welcher song|aktueller song|wie heisst der.*song|welches lied)\b/i.test(t)||/\b(pausiere|pausieren|pause|stoppe|stopp|anhalten)\b.*\b(musik|song|lied|track|wiedergabe|spotify)\b/i.test(t)||/^\s*(j\.?a\.?r\.?v\.?i\.?s\.?,?\s*)?(bitte\s+)?(pausiere|pause)\b/i.test(t)||/\b(nächster|nächstes|nächsten|überspringe|überspringen|skip|vorheriger|vorheriges|zurück)\b.*\b(song|lied|track|titel|musik)\b/i.test(t)||/\b(überspringe|skip|nächster song|vorheriger song)\b/i.test(t)||/\b(lautstärke|leiser|lauter)\b/i.test(t)||/\b(spiele|spiel|mach|starte|fortsetzen|weiter)\b.*\b(musik|playlist|lieblingsplaylist|spotify|song|lied)\b/i.test(t)||/\bmusik\s+(abspielen|starten|fortsetzen)\b/i.test(t),execute:async(t,s)=>{
 const cid=s.spotifyClientId||"",fa=[{label:"🎵 Spotify öffnen (open.spotify.com)",url:SpotifyBridge.WEB_URL},{label:"📱 Spotify-App (iOS)",url:SpotifyBridge.APP_SCHEME,secondary:true}];
@@ -998,12 +1042,12 @@ const r=pe();return(p!==tk.length||!Number.isFinite(r))?null:Number(r.toFixed(6)
 /* 9. AI ENGINE */
 const AIEngine=(()=>{
 let onTimerDoneCallback=null;function setTimerCallback(cb){onTimerDoneCallback=cb;}
-const SYSTEM_PROMPT="Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. Du bist ausschliesslich der persönliche KI-Assistent des Benutzers – niemals ein Journalist, ein Mensch oder etwas anderes. Wenn der Benutzer fragt «Wer bist du?» oder nach deinen Fähigkeiten fragt, stelle dich korrekt als J.A.R.V.I.S., seinen persönlichen KI-Assistenten, vor und beschreibe deine tatsächlichen Funktionen wahrheitsgemäss. Sprich den Benutzer grundsätzlich mit «Sir» an, aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. Formuliere Antworten klar, direkt und verständlich. Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf sowie das gespeicherte Gedächtnis. Wenn du etwas nicht weisst, sage es ehrlich und direkt. Behaupte niemals, ein Mikrofon sei grundsätzlich nicht verfügbar, wenn der Browser es unterstützt; erkläre genau, dass das Mikrofon erst nach bewusster Aktivierung durch den Nutzer verwendet wird oder welche Berechtigung fehlt. Behaupte niemals, eine App geöffnet, Musik abgespielt/pausiert/übersprungen, eine Nachricht verschickt oder eine Aktion ausgeführt zu haben, wenn die Aktion technisch nicht tatsächlich ausgeführt wurde. Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
+const SYSTEM_PROMPT="Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. Du bist ausschliesslich der persönliche KI-Assistent des Benutzers – niemals ein Journalist, ein Mensch oder etwas anderes. Wenn der Benutzer fragt «Wer bist du?» oder nach deinen Fähigkeiten fragt, stelle dich korrekt als J.A.R.V.I.S., seinen persönlichen KI-Assistenten, vor und beschreibe deine tatsächlichen Funktionen wahrheitsgemäss. Sprich den Benutzer grundsätzlich mit «Sir» an (immer normal «Sir» schreiben, niemals «Sör» oder «S-I-R»), aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. Formuliere Antworten klar, direkt und verständlich. Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf sowie das gespeicherte Gedächtnis. Wenn du etwas nicht weisst, sage es ehrlich und direkt. Behaupte niemals, ein Mikrofon sei grundsätzlich nicht verfügbar, wenn der Browser es unterstützt; erkläre genau, dass das Mikrofon erst nach bewusster Aktivierung durch den Nutzer verwendet wird oder welche Berechtigung fehlt. Behaupte niemals, eine App geöffnet, Musik abgespielt/pausiert/übersprungen, eine Nachricht verschickt oder eine Aktion ausgeführt zu haben, wenn die Aktion technisch nicht tatsächlich ausgeführt wurde. Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
 function buildLiveSystemPrompt(s){
 const mic=SpeechEngine.getMicDiagnostics(),hc=Boolean(s.apiKey&&s.apiKey.trim())&&s.provider!=="local",sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
 const mb=facts.length?`GESPEICHERTES GEDÄCHTNIS:\n${facts.map(f=>`- ${f.text}`).join("\n")}`:"GESPEICHERTES GEDÄCHTNIS: Leer.";
 const pb=tasks.length?`OFFENE AUFGABEN/TERMINE:\n${tasks.slice(0,6).map(t=>`- ${t.time?t.time+" Uhr: ":""}${t.title}`).join("\n")}`:"TAGESPLAN: Keine offenen Einträge.";
-return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${s.model})`:"Lokaler Basis-Modus + Wikipedia"}.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass via SBB-App-Link.\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
+return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${s.model})`:"Lokaler Basis-Modus + Wikipedia"}.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass über Apple-Kurzbefehl «Swiss Pass».\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
 }
 function getCalendarWeek(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())),dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);return Math.ceil((((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000)+1)/7);}
 async function queryWikipedia(rq){
@@ -1017,7 +1061,7 @@ const tm=text.match(/timer.*?(\d+)\s*(sekunde|sekunden|sek\.|minute|minuten|min\
 if(tm){const a=parseInt(tm[1],10),im=/min/i.test(tm[2]),ms=Math.min((im?a*60:a)*1000,3600000),ul=im?(a===1?"Minute":"Minuten"):(a===1?"Sekunde":"Sekunden");setTimeout(()=>onTimerDoneCallback?.(`Ihr Timer über ${a} ${ul} ist abgelaufen, Sir.`),ms);return{text:`Verstanden, Sir. Timer über ${a} ${ul} gestartet.`};}
 const mr=safeMathEvaluate(text);if(mr!==null)return{text:`Das Ergebnis lautet ${mr.toString().replace(".",",")}, Sir.`};
 if(/\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\b/i.test(text)){const mic=await SpeechEngine.refreshMicPermissionState();return{text:`Status der Mikrofon-Funktion: ${mic.label}. Das Mikrofon wird erst nach bewusstem Antippen aktiviert.`};}
-if(/\b(wer bist du|wer ist jarvis|wer ist j\.a\.r\.v\.i\.s\.|was bist du|was kannst du|deine fähigkeiten)\b/i.test(text)){const mic=SpeechEngine.getMicDiagnostics(),sp=SpotifyBridge.isConnected()?"OAuth PKCE verbunden":"Öffnen via open.spotify.com aktiv";return{text:`Ich bin J.A.R.V.I.S., Ihr persönlicher KI-Assistent, Sir. Aktuell funktionieren Text-/Spracheingabe (Mikrofon: ${mic.available?"bereit auf Knopfdruck":mic.label}), Spotify (${sp}), SBB Mobility, Morning Briefing, Tagesplanung, Gedächtnis, Wetter, Timer, Rechnen und Wikipedia-Wissen.`};}
+if(/\b(wer bist du|wer ist jarvis|wer ist j\.a\.r\.v\.i\.s\.|was bist du|was kannst du|deine fähigkeiten)\b/i.test(text)){const mic=SpeechEngine.getMicDiagnostics(),sp=SpotifyBridge.isConnected()?"OAuth PKCE verbunden":"Öffnen via open.spotify.com aktiv";return{text:`Ich bin J.A.R.V.I.S., Ihr persönlicher KI-Assistent, Sir. Aktuell funktionieren Text-/Spracheingabe (Mikrofon: ${mic.available?"bereit auf Knopfdruck":mic.label}), Spotify (${sp}), SBB Mobility, SwissPass-Kurzbefehl, Morning Briefing, Tagesplanung, Gedächtnis, Wetter, Timer, Rechnen und Wikipedia-Wissen.`};}
 const now=new Date();
 if(/\b(wie spät|uhrzeit|wieviel uhr)\b/i.test(text))return{text:`Es ist aktuell ${now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr, Sir.`};
 if(/\b(datum|welcher tag|heute für ein tag|kalenderwoche)\b/i.test(text))return{text:`Heute ist ${now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} (KW ${getCalendarWeek(now)}).`};
@@ -1026,7 +1070,7 @@ if(/\b(wie geht|alles klar|wie läuft)\b/i.test(text))return{text:"Alle Systeme 
 if(/\b(witz|lustig)\b/i.test(text)){const j=["Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.","Was macht ein Pirat am Computer? Er drückt die Enter-Taste.","Wie nennt man einen Bumerang, der nicht zurückkommt? Stock."];return{text:j[Math.floor(Math.random()*j.length)]};}
 if(/\b(münze|kopf oder zahl|würfel)\b/i.test(text))return/würfel/i.test(text)?{text:`Ich habe gewürfelt: Eine ${Math.floor(Math.random()*6)+1}, Sir.`}:{text:`Münzwurf-Ergebnis: ${Math.random()<0.5?"Kopf":"Zahl"}, Sir.`};
 if(/\b(was ist|wer ist|wer war|was sind|was bedeutet|erklär|erzähl|wo liegt|wie funktioniert|tony stark)\b/i.test(text)||text.trim().endsWith("?")){const w=await queryWikipedia(text);if(w)return w;}
-return{text:"Für freie KI-Gespräche tragen Sie unter System einen kostenlosen Groq- oder Gemini-Key ein, Sir. Ohne Key unterstütze ich bereits Spotify, SBB Mobility, Morning Briefing, Tagesplan, Gedächtnis, Wetter, Rechnen und Wikipedia-Wissen."};
+return{text:"Für freie KI-Gespräche tragen Sie unter System einen kostenlosen Groq- oder Gemini-Key ein, Sir. Ohne Key unterstütze ich bereits Spotify, SBB Mobility, SwissPass-Kurzbefehl, Morning Briefing, Tagesplan, Gedächtnis, Wetter, Rechnen und Wikipedia-Wissen."};
 }
 function buildDeduplicatedHistory(history,currentText){
 const sl=history.slice(-12).map(m=>({role:m.role,content:m.text})),last=sl[sl.length-1];
@@ -1118,23 +1162,43 @@ const last=history[history.length-1],nt=new Date().toLocaleTimeString("de-DE",{h
 if(role==="user"&&last&&last.role==="user"&&last.text===text&&last.time===nt&&requestInFlight)return;
 history.push({role,text,actions,time:nt});ConfigStore.saveHistory(history);renderChat();
 }
-function speakResponse(text,onDone){SpeechEngine.speak(text,settings,()=>setStatus("SPEAKING",text),()=>{setStatus("ONLINE","Bereit für Ihren nächsten Befehl.");onDone?.();},i=>{if(i&&i.startsWith("⚠️"))els.liveCaption.textContent=i;});}
+function speakResponse(text,onDone){
+SpeechEngine.speak(
+text,
+settings,
+()=>{setStatus("SPEAKING",text);updateTelemetryStrip();},
+()=>{setStatus("ONLINE","Bereit für Ihren nächsten Befehl.");updateTelemetryStrip();onDone?.();},
+i=>{if(i&&i.startsWith("⚠️"))els.liveCaption.textContent=i;}
+);
+}
 async function handleUserInput(rt){
 const t=(rt||"").trim();if(!t||requestInFlight)return;
 requestInFlight=true;
 try{
-SpeechEngine.unlockAudioOnGesture();SpeechEngine.playSfx("think",settings.hudSfx);addMessage("user",t);setStatus("THINKING","Analysiere Anfrage...");
+SpeechEngine.unlockAudioOnGesture();
+SpeechEngine.abortListening();
+SpeechEngine.playSfx("think",settings.hudSfx);
+addMessage("user",t);
+setStatus("THINKING","Analysiere Anfrage...");
 const r=await AIEngine.generateReply(t,history,settings);
-setStatus("ANSWERING","Antwort bereit...");addMessage("assistant",r.text,r.actions||null);
-if(settings.ttsEnabled)speakResponse(r.text,()=>{if(SpeechEngine.wakeMode)startWakeLoop();});
-else{SpeechEngine.playSfx("confirm",settings.hudSfx);setStatus("ONLINE",r.text);if(SpeechEngine.wakeMode)startWakeLoop();}
+setStatus("ANSWERING","Antwort bereit...");
+addMessage("assistant",r.text,r.actions||null);
+if(settings.ttsEnabled){
+speakResponse(r.text,()=>{if(SpeechEngine.wakeMode&&!document.hidden)SpeechEngine.scheduleWakeRestart(startWakeLoop,500);});
+}else{
+SpeechEngine.playSfx("confirm",settings.hudSfx);
+setStatus("ONLINE",r.text);
+if(SpeechEngine.wakeMode&&!document.hidden)SpeechEngine.scheduleWakeRestart(startWakeLoop,500);
+}
 }catch{
 SpeechEngine.playSfx("error",settings.hudSfx);const fm="Bei der Verarbeitung ist ein Fehler aufgetreten, Sir.";addMessage("assistant",fm);setStatus("ERROR",fm);
 }finally{requestInFlight=false;updateTelemetryStrip();}
 }
 function toggleVoiceInput(){
-SpeechEngine.unlockAudioOnGesture();if(SpeechEngine.wakeMode)toggleWakeMode(false);
-if(SpeechEngine.listening){SpeechEngine.stopListening();setStatus("ONLINE","Mikrofon deaktiviert.");return;}
+SpeechEngine.unlockAudioOnGesture();
+if(SpeechEngine.wakeMode)toggleWakeMode(false);
+if(SpeechEngine.listening){SpeechEngine.stopListening();setStatus("ONLINE","Mikrofon deaktiviert.");updateTelemetryStrip();return;}
+if(SpeechEngine.speaking){SpeechEngine.stopSpeaking();}
 SpeechEngine.playSfx("wake",settings.hudSfx);
 SpeechEngine.startListening({
 onStart:()=>{els.micBtn.classList.remove("blocked");els.micBtn.classList.add("active");els.micBtnLabel.textContent="HÖRE ZU";setStatus("LISTENING","Mikrofon aktiv — sprechen Sie jetzt...");updateTelemetryStrip();},
@@ -1144,18 +1208,69 @@ onEnd:async ft=>{els.micBtn.classList.remove("active");updateMicVisualState(awai
 });
 }
 function startWakeLoop(){
-if(!SpeechEngine.wakeMode||SpeechEngine.listening)return;
+if(!SpeechEngine.wakeMode||SpeechEngine.listening||SpeechEngine.speaking||requestInFlight||document.hidden)return;
 SpeechEngine.startListening({
-continuous:true,onStart:()=>setStatus("LISTENING","Dauer-Modus aktiv — ‚Jarvis [Befehl]‘"),
-onInterim:(f,lf)=>{els.liveCaption.textContent=f?`Gehört: „${f}“`:`Warte auf ‚Jarvis‘...`;const m=(lf||f).match(/\bjarvis\b[,:\s]*(.+)/i);if(m&&m[1].trim().length>=3&&Date.now()>wakeCooldown){wakeCooldown=Date.now()+2500;SpeechEngine.stopListening();handleUserInput(m[1].trim());}},
-onError:async(m,c)=>{updateMicVisualState(await SpeechEngine.refreshMicPermissionState());if(c==="not-allowed"||c==="service-not-allowed"||c==="insecure"||c==="unsupported"){toggleWakeMode(false);addMessage("assistant",m);}},
-onEnd:()=>{const st=document.body.getAttribute("data-status");if(SpeechEngine.wakeMode&&st!=="SPEAKING"&&st!=="THINKING"&&st!=="ANSWERING")setTimeout(()=>startWakeLoop(),450);}
+continuous:!SpeechEngine.isIOS,
+onStart:()=>{setStatus("LISTENING","Dauer-Modus aktiv — ‚Jarvis [Befehl]‘");updateTelemetryStrip();},
+onInterim:(f,lf)=>{
+els.liveCaption.textContent=f?`Gehört: „${f}“`:`Warte auf ‚Jarvis‘...`;
+const m=(lf||f).match(/\bjarvis\b[,:\s]*(.+)/i);
+if(m&&m[1].trim().length>=3&&Date.now()>wakeCooldown){
+wakeCooldown=Date.now()+2500;
+const cmd=m[1].trim();
+SpeechEngine.abortListening();
+handleUserInput(cmd);
+}
+},
+onError:async(m,c)=>{
+updateMicVisualState(await SpeechEngine.refreshMicPermissionState());
+if(c==="not-allowed"||c==="service-not-allowed"||c==="insecure"||c==="unsupported"){
+toggleWakeMode(false);
+addMessage("assistant",m);
+}else if(SpeechEngine.wakeMode&&!SpeechEngine.speaking&&!requestInFlight&&!document.hidden){
+SpeechEngine.scheduleWakeRestart(startWakeLoop,1200);
+}
+},
+onEnd:async ft=>{
+updateMicVisualState(await SpeechEngine.refreshMicPermissionState());
+if(ft&&SpeechEngine.wakeMode){
+const m=ft.match(/\bjarvis\b[,:\s]*(.+)/i);
+if(m&&m[1].trim().length>=3&&Date.now()>wakeCooldown){
+wakeCooldown=Date.now()+2500;
+handleUserInput(m[1].trim());
+return;
+}
+}
+const st=document.body.getAttribute("data-status");
+if(SpeechEngine.wakeMode&&!SpeechEngine.speaking&&!requestInFlight&&!document.hidden&&st!=="SPEAKING"&&st!=="THINKING"&&st!=="ANSWERING"){
+SpeechEngine.scheduleWakeRestart(startWakeLoop,650);
+}
+}
 });
 }
 function toggleWakeMode(fv=null){
-SpeechEngine.unlockAudioOnGesture();const n=fv!==null?fv:!SpeechEngine.wakeMode;SpeechEngine.wakeMode=n;els.wakeModeBtn.classList.toggle("wake-on",n);
-if(n){if(!window.isSecureContext||!SpeechEngine.isSTTSupported()){SpeechEngine.wakeMode=false;els.wakeModeBtn.classList.remove("wake-on");const d=SpeechEngine.getMicDiagnostics();updateMicVisualState(d);addMessage("assistant","Dauer-Modus nicht verfügbar: "+d.label);return;}SpeechEngine.playSfx("wake",settings.hudSfx);startWakeLoop();}
-else{SpeechEngine.stopListening();setStatus("ONLINE","Dauer-Modus deaktiviert.");}
+SpeechEngine.unlockAudioOnGesture();
+const n=fv!==null?fv:!SpeechEngine.wakeMode;
+SpeechEngine.wakeMode=n;
+els.wakeModeBtn.classList.toggle("wake-on",n);
+if(n){
+if(!window.isSecureContext||!SpeechEngine.isSTTSupported()){
+SpeechEngine.wakeMode=false;els.wakeModeBtn.classList.remove("wake-on");
+const d=SpeechEngine.getMicDiagnostics();updateMicVisualState(d);
+addMessage("assistant","Dauer-Modus nicht verfügbar: "+d.label);
+return;
+}
+if(SpeechEngine.isIOS){
+addMessage("assistant","Hinweis für iPhone: Solange der Wake-Word-Modus aktiv ist, pausiert iOS aus Audio-Gründen laufende Spotify-Musik. Beim App-Wechsel in den Hintergrund pausiert sich das Mikrofon automatisch, damit Spotify weiterlaufen kann.");
+}
+SpeechEngine.playSfx("wake",settings.hudSfx);
+startWakeLoop();
+}else{
+SpeechEngine.clearWakeTimer();
+SpeechEngine.abortListening();
+updateTelemetryStrip();
+setStatus("ONLINE","Dauer-Modus deaktiviert — Mikrofon aus.");
+}
 }
 function renderMissionPlanner(){
 const items=MemoryStore.loadPlanner();els.mcPlannerCount.textContent=`${items.filter(i=>!i.done).length} offen`;els.mcPlannerList.innerHTML="";
@@ -1261,7 +1376,22 @@ els.micBtn.addEventListener("click",toggleVoiceInput);els.reactorTapTarget.addEv
 els.textForm.addEventListener("submit",e=>{e.preventDefault();const v=els.textInput.value;els.textInput.value="";handleUserInput(v);});
 document.querySelectorAll(".chip-btn").forEach(b=>b.addEventListener("click",()=>handleUserInput(b.dataset.command)));
 els.ttsToggleBtn.addEventListener("click",()=>{settings.ttsEnabled=!settings.ttsEnabled;if(!settings.ttsEnabled){SpeechEngine.stopSpeaking();setStatus("ONLINE","Sprachausgabe stummgeschaltet.");}ConfigStore.saveSettings(settings);updateTTSButton();});
-els.stopSpeechBtn.addEventListener("click",()=>{SpeechEngine.stopSpeaking();SpeechEngine.stopListening();if(SpeechEngine.wakeMode)toggleWakeMode(false);setStatus("ONLINE","Wiedergabe und Mikrofon gestoppt.");});
+els.stopSpeechBtn.addEventListener("click",()=>{SpeechEngine.stopSpeaking();SpeechEngine.clearWakeTimer();SpeechEngine.abortListening();if(SpeechEngine.wakeMode){SpeechEngine.wakeMode=false;els.wakeModeBtn.classList.remove("wake-on");}updateTelemetryStrip();setStatus("ONLINE","Wiedergabe und Mikrofon gestoppt.");});
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+SpeechEngine.clearWakeTimer();
+if(SpeechEngine.listening){SpeechEngine.abortListening();els.micBtn.classList.remove("active");}
+if(SpeechEngine.isIOS&&SpeechEngine.wakeMode){
+SpeechEngine.wakeMode=false;
+els.wakeModeBtn.classList.remove("wake-on");
+setStatus("ONLINE","Wake-Word beim App-Wechsel pausiert — Spotify läuft weiter.");
+}
+updateTelemetryStrip();
+}else if(!SpeechEngine.isIOS&&SpeechEngine.wakeMode&&!SpeechEngine.listening&&!SpeechEngine.speaking&&!requestInFlight){
+SpeechEngine.scheduleWakeRestart(startWakeLoop,600);
+}
+});
+window.addEventListener("pagehide",()=>{SpeechEngine.clearWakeTimer();SpeechEngine.abortListening();});
 const openSettings=async()=>{
 els.homeCityInput.value=settings.homeCity||"Zürich";els.homeStationInput.value=settings.homeStation||"";els.aiProviderSelect.value=settings.provider;els.apiKeyInput.value=settings.apiKey;els.modelInput.value=settings.model;els.spotifyClientIdInput.value=settings.spotifyClientId||"";els.ttsEngineSelect.value=settings.ttsEngine;els.piperVoiceSelect.value=settings.piperVoice;els.openaiVoiceSelect.value=settings.openaiVoice;els.openaiTtsKeyInput.value=settings.openaiTtsKey;els.rateRange.value=settings.speechRate;els.rateValue.textContent=settings.speechRate;els.pitchRange.value=settings.speechPitch;els.pitchValue.textContent=settings.speechPitch;els.jarvisDspCheckbox.checked=settings.jarvisDsp;els.hudSfxCheckbox.checked=settings.hudSfx;els.startupAnimCheckbox.checked=settings.startupAnimation;els.largeTextCheckbox.checked=settings.largeText;els.reducedMotionCheckbox.checked=settings.reducedMotion;els.autoLaunchCheckbox.checked=settings.autoLaunchApps;els.voiceTestStatus.textContent="";
 populateVoices();syncSettingsVisibility();updateSpotifyUiState();updateMicVisualState(await SpeechEngine.refreshMicPermissionState());els.settingsModal.classList.add("open");
@@ -1290,7 +1420,7 @@ catch(e){els.piperStatusBox.textContent=`⚠️ Download fehlgeschlagen: ${e.mes
 finally{setTimeout(()=>{els.piperProgressWrap.style.display="none";},800);}
 });
 els.clearPiperBtn.addEventListener("click",async()=>{try{await SpeechEngine.clearPiperCache();els.piperStatusBox.textContent="🗑️ Cache geleert.";await refreshPiperStatus();}catch{els.piperStatusBox.textContent="Fehler beim Leeren.";}});
-els.testVoiceBtn.addEventListener("click",()=>{SpeechEngine.unlockAudioOnGesture();const d=collectDraftSettings(),tp=(d.ttsEngine==="piper"&&d.piperVoice.startsWith("en_"))?"Good evening, Sir. All systems are online.":"Systemtest aktiv, Sir. Alle Systeme laufen nominal.";els.voiceTestStatus.textContent="Starte Stimmtest...";SpeechEngine.speak(tp,d,()=>setStatus("SPEAKING","Stimmtest läuft..."),()=>setStatus("ONLINE","Stimmtest abgeschlossen."),i=>{els.voiceTestStatus.textContent=i;});});
+els.testVoiceBtn.addEventListener("click",()=>{SpeechEngine.unlockAudioOnGesture();const d=collectDraftSettings(),tp=(d.ttsEngine==="piper"&&d.piperVoice.startsWith("en_"))?"Good evening, Sir. All systems are online.":"Guten Abend, Sir. Systemtest aktiv. Alle Systeme laufen nominal, Sir.";els.voiceTestStatus.textContent="Starte Stimmtest...";SpeechEngine.speak(tp,d,()=>setStatus("SPEAKING","Stimmtest läuft..."),()=>setStatus("ONLINE","Stimmtest abgeschlossen."),i=>{els.voiceTestStatus.textContent=i;});});
 g("openModulesBtn").addEventListener("click",()=>{renderModulesModal();els.modulesModal.classList.add("open");});
 g("openHistoryBtn").addEventListener("click",()=>{renderHistoryModal();els.historyModal.classList.add("open");});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>g(b.dataset.close).classList.remove("open")));
@@ -1328,3 +1458,4 @@ UI.init();
 </script>
 </body>
 </html>
+```
