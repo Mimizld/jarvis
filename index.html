@@ -1,4 +1,4 @@
-```html
+html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -401,7 +401,7 @@ saveHistory(h){try{localStorage.setItem(this.HISTORY_KEY,JSON.stringify(h.slice(
 /* 2. MEMORY & PLANNER STORE */
 const MemoryStore=(()=>{
 const MEMORY_KEY="jarvis_memory_v1",PLANNER_KEY="jarvis_planner_v1";
-const sessionContext={lastMobility:null,lastTopic:"",lastCity:""};
+const sessionContext={lastMobility:null,lastOrigin:"",lastTopic:"",lastCity:"",geoConsent:false,pendingGeoRequest:null};
 function loadFacts(){try{const r=localStorage.getItem(MEMORY_KEY);const p=r?JSON.parse(r):[];return Array.isArray(p)?p:[];}catch{return[];}}
 function saveFacts(f){try{localStorage.setItem(MEMORY_KEY,JSON.stringify(f.slice(-50)));}catch{}}
 function addFact(t){
@@ -461,7 +461,7 @@ return{setStatus,attachAnalyser};
 const SpeechEngine=(()=>{
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-let recognition=null,isListening=false,isSpeaking=false,wakeModeActive=false,wakeRestartTimer=null,audioCtx=null,analyser=null,activeAudioSource=null,speechToken=0,vitsPromise=null,micPermissionState="unknown",lastMicError="";
+let recognition=null,isListening=false,isSpeaking=false,wakeModeActive=false,wakeRestartTimer=null,audioCtx=null,analyser=null,activeAudioSource=null,speechToken=0,vitsPromise=null,micPermissionState="unknown",permissionsApiSupported=false,lastMicError="";
 
 function isSTTSupported(){return Boolean(SpeechRecognition);}
 function hasGetUserMedia(){return Boolean(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
@@ -482,30 +482,48 @@ isListening=false;
 function buildPermissionHelpText(rc){
 if(!window.isSecureContext)return "Das Mikrofon ist nicht verfügbar, da die Seite nicht über HTTPS läuft. Öffnen Sie J.A.R.V.I.S. über HTTPS (GitHub Pages).";
 if(!SpeechRecognition)return hasGetUserMedia()?"Hardware-Mikrofon da, aber Browser ohne SpeechRecognition (bitte Safari auf iPhone oder Chrome/Edge nutzen).":"Spracheingabe in diesem Browser nicht unterstützt.";
-if(rc==="not-allowed"||rc==="service-not-allowed"||micPermissionState==="denied")return isIOS?"Mikrofonberechtigung fehlt, Sir: Safari → Adresszeile links → Website-Einstellungen → Mikrofon «Erlauben» + iPhone-Einstellungen → Safari → Mikrofon + Tastatur → «Diktierfunktion aktivieren».":"Mikrofonberechtigung abgelehnt, Sir: Bitte in der Browser-Adresszeile «Mikrofon» auf «Zulassen» stellen und neu laden.";
+if(rc==="not-allowed"||rc==="service-not-allowed"||micPermissionState==="denied")return isIOS?"Mikrofonberechtigung fehlt oder wurde von iOS Safari verweigert, Sir: 1. In Safari links in der Adresszeile auf das Seitenmenü → Website-Einstellungen → Mikrofon «Erlauben» wählen. 2. Unter iPhone-Einstellungen → Safari → Mikrofon («Fragen» oder «Erlauben») sowie Allgemein → Tastatur → «Diktierfunktion aktivieren» prüfen.":"Mikrofonberechtigung abgelehnt, Sir: Bitte in der Browser-Adresszeile «Mikrofon» auf «Zulassen» stellen und Seite neu laden.";
 if(rc==="audio-capture"||rc==="NotFoundError")return "Kein funktionierendes Mikrofon gefunden.";
 return "Mikrofon konnte nicht gestartet werden. Bitte tippen Sie bewusst auf die Mikrofon-Taste.";
 }
 async function refreshMicPermissionState(){
 if(!window.isSecureContext){micPermissionState="insecure";return getMicDiagnostics();}
 if(!SpeechRecognition&&!hasGetUserMedia()){micPermissionState="unsupported";return getMicDiagnostics();}
-if(navigator.permissions&&navigator.permissions.query){try{const r=await navigator.permissions.query({name:"microphone"});micPermissionState=r.state;r.onchange=()=>{micPermissionState=r.state;};}catch{}}
+if(navigator.permissions&&navigator.permissions.query){
+try{
+const r=await navigator.permissions.query({name:"microphone"});
+permissionsApiSupported=true;
+micPermissionState=r.state;
+r.onchange=()=>{micPermissionState=r.state;};
+}catch{permissionsApiSupported=false;}
+}
 return getMicDiagnostics();
 }
 function getMicDiagnostics(){
-let label="Bereit (wird erst beim Antippen aktiviert)",available=true;
+let label="Bereit (Aktivierung erst beim Antippen)",available=true;
 if(!window.isSecureContext){available=false;label="Nicht verfügbar (HTTPS erforderlich)";}
 else if(!SpeechRecognition){available=false;label=hasGetUserMedia()?"Hardware-Mikrofon da, aber ohne SpeechRecognition":"Nicht unterstützt";}
 else if(micPermissionState==="denied"){available=false;label="Berechtigung verweigert (Website-Einstellungen prüfen)";}
-else if(micPermissionState==="granted"){available=true;label=isListening?"Aktiv (hört gerade zu)":"Berechtigung erteilt — bereit auf Knopfdruck";}
+else if(micPermissionState==="granted"){available=true;label=isListening?"Aktiv (hört gerade zu)":"Berechtigung vorhanden — bereit auf Knopfdruck";}
 else if(micPermissionState==="prompt"){available=true;label="Bereit (fragt beim ersten Antippen nach Erlaubnis)";}
-return{secureContext:window.isSecureContext,hasGetUserMedia:hasGetUserMedia(),hasSpeechRecognition:Boolean(SpeechRecognition),permissionState:micPermissionState,isListening,available,lastError:lastMicError,label};
+else if(!permissionsApiSupported&&isIOS){available=true;label="Bereit auf Knopfdruck (Safari verwaltet Freigabe direkt bei Nutzung)";}
+return{secureContext:window.isSecureContext,hasGetUserMedia:hasGetUserMedia(),hasSpeechRecognition:Boolean(SpeechRecognition),permissionsApiSupported,permissionState:micPermissionState,isListening,available,lastError:lastMicError,label};
 }
 async function requestMicrophonePermission(){
 if(!window.isSecureContext){micPermissionState="insecure";return{ok:false,code:"insecure",message:buildPermissionHelpText("insecure")};}
-if(!hasGetUserMedia())return{ok:Boolean(SpeechRecognition),code:SpeechRecognition?"stt-only":"unsupported",message:SpeechRecognition?"getUserMedia nicht verfügbar, SpeechRecognition über Mikrofon-Taste nutzbar.":buildPermissionHelpText("unsupported")};
-try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());micPermissionState="granted";lastMicError="";return{ok:true,code:"granted",message:"Mikrofonberechtigung erfolgreich erteilt."};}
-catch(e){const n=e?.name||"";if(n==="NotAllowedError"||n==="PermissionDeniedError"){micPermissionState="denied";lastMicError=n;return{ok:false,code:"not-allowed",message:buildPermissionHelpText("not-allowed")};}if(n==="NotFoundError"||n==="DevicesNotFoundError"){lastMicError=n;return{ok:false,code:"audio-capture",message:buildPermissionHelpText("audio-capture")};}lastMicError=e?.message||n;return{ok:false,code:n||"error",message:`Mikrofonprüfung fehlgeschlagen: ${e?.message||n}`};}
+if(!hasGetUserMedia())return{ok:Boolean(SpeechRecognition),code:SpeechRecognition?"stt-only":"unsupported",message:SpeechRecognition?"getUserMedia nicht verfügbar, SpeechRecognition direkt über Mikrofon-Taste nutzbar.":buildPermissionHelpText("unsupported")};
+try{
+const s=await navigator.mediaDevices.getUserMedia({audio:true});
+s.getTracks().forEach(t=>t.stop());
+micPermissionState="granted";lastMicError="";
+return{ok:true,code:"granted",message:"Mikrofonberechtigung für diese Sitzung bestätigt."};
+}catch(e){
+const n=e?.name||"";
+if(n==="NotAllowedError"||n==="PermissionDeniedError"){micPermissionState="denied";lastMicError=n;return{ok:false,code:"not-allowed",message:buildPermissionHelpText("not-allowed")};}
+if(n==="NotFoundError"||n==="DevicesNotFoundError"){lastMicError=n;return{ok:false,code:"audio-capture",message:buildPermissionHelpText("audio-capture")};}
+lastMicError=e?.message||n;
+return{ok:false,code:n||"error",message:`Mikrofonprüfung fehlgeschlagen: ${e?.message||n}`};
+}
 }
 function ensureAudioContext(){
 const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -654,8 +672,7 @@ if(document.hidden)return;
 if(!window.isSecureContext){micPermissionState="insecure";cb.onError?.(buildPermissionHelpText("insecure"),"insecure");return;}
 if(!SpeechRecognition){micPermissionState="unsupported";cb.onError?.(buildPermissionHelpText("unsupported"),"unsupported");return;}
 if(isListening){stopListening();return;}
-if(isIOS||micPermissionState==="granted"||!hasGetUserMedia()){startRecognitionNow(cb);return;}
-const perm=await requestMicrophonePermission();if(!perm.ok){cb.onError?.(perm.message,perm.code);return;}
+if(micPermissionState==="denied"){cb.onError?.(buildPermissionHelpText("not-allowed"),"not-allowed");return;}
 startRecognitionNow(cb);
 }
 function stopListening(){cleanupRecognition(false);}
@@ -703,7 +720,7 @@ window.location.assign(`${AUTH_ENDPOINT}?${ap.toString()}`);return{ok:true,redir
 }
 async function parseTokenError(res){
 let c="",d="";try{const e=await res.json();c=e.error||"";d=e.error_description||"";}catch{}
-if(c==="invalid_grant")return"Spotify-Code/Refresh-Token ungültig oder abgelaufen. Bitte neu verbinden.";
+if(c==="invalid_grant")return"Spotify-Code oder Refresh-Token ungültig/widerrufen. Bitte unter System neu verbinden.";
 if(c==="invalid_client")return"Spotify Client ID abgelehnt. Bitte im Spotify Dashboard prüfen.";
 return d?`Spotify-Token-Fehler (${c||res.status}): ${d}`:`Spotify-Anfrage fehlgeschlagen (HTTP ${res.status}).`;
 }
@@ -730,8 +747,8 @@ finally{clearPkceTransaction();}
 async function refreshAccessToken(fcid=""){
 if(refreshInFlight)return await refreshInFlight;
 refreshInFlight=(async()=>{
-const t=loadTokens();if(!t||!t.refresh_token)return{ok:false,message:"Kein Refresh Token vorhanden."};
-const cid=(t.client_id||fcid||"").trim();if(!cid)return{ok:false,message:"Spotify Client ID fehlt."};
+const t=loadTokens();if(!t||!t.refresh_token)return{ok:false,message:"Kein Refresh Token vorhanden. Bitte unter System neu verbinden."};
+const cid=(t.client_id||fcid||"").trim();if(!cid)return{ok:false,message:"Spotify Client ID fehlt für die Token-Erneuerung."};
 try{
 const body=new URLSearchParams({grant_type:"refresh_token",refresh_token:t.refresh_token,client_id:cid});
 const res=await fetch(TOKEN_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body.toString()});
@@ -739,30 +756,36 @@ if(!res.ok){const m=await parseTokenError(res);if(res.status===400||res.status==
 const d=await res.json();if(!d||!d.access_token)return{ok:false,message:"Kein Access Token bei Refresh erhalten."};
 saveTokens({access_token:d.access_token,refresh_token:d.refresh_token||t.refresh_token,token_type:d.token_type||t.token_type||"Bearer",scope:d.scope||t.scope||PKCE_CONFIG.scopes.join(" "),client_id:cid,expires_at:Date.now()+(Number(d.expires_in)||3600)*1000-60000});
 return{ok:true,accessToken:d.access_token};
-}catch{return{ok:false,message:"Netzwerkfehler beim Token-Refresh."};}
+}catch{return{ok:false,message:"Netzwerkfehler beim Erneuern des Spotify-Tokens."};}
 finally{refreshInFlight=null;}
 })();
 return await refreshInFlight;
 }
-async function getValidAccessToken(fcid=""){const t=loadTokens();if(!t)return null;if(t.access_token&&Date.now()<Number(t.expires_at||0))return t.access_token;const r=await refreshAccessToken(fcid);return r.ok?r.accessToken:null;}
+async function getValidAccessToken(fcid=""){
+const t=loadTokens();if(!t)return{ok:false,reason:"NOT_CONNECTED",message:"Spotify ist nicht verbunden. Bitte unter System verbinden, Sir."};
+if(t.access_token&&Date.now()<Number(t.expires_at||0))return{ok:true,token:t.access_token};
+const r=await refreshAccessToken(fcid);
+return r.ok?{ok:true,token:r.accessToken}:{ok:false,reason:"AUTH_EXPIRED",message:r.message};
+}
 async function spotifyApi(path,{method="GET",body=null,clientId=""}={}){
-let token=await getValidAccessToken(clientId);
-if(!token)return{ok:false,status:401,code:"NOT_CONNECTED",message:"Spotify ist nicht verbunden. Bitte unter System verbinden, Sir."};
+const tkRes=await getValidAccessToken(clientId);
+if(!tkRes.ok)return{ok:false,status:401,code:tkRes.reason,message:tkRes.message};
 const doFetch=async tk=>{
 const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),8000);
 try{const opts={method,headers:{"Authorization":`Bearer ${tk}`},signal:ctrl.signal};if(body!==null){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}return await fetch(`${API_BASE}${path}`,opts);}
 finally{clearTimeout(tm);}
 };
 try{
-let res=await doFetch(token);
-if(res.status===401){const ref=await refreshAccessToken(clientId);if(!ref.ok)return{ok:false,status:401,code:"AUTH_EXPIRED",message:ref.message||"Spotify-Sitzung abgelaufen."};res=await doFetch(ref.accessToken);}
+let res=await doFetch(tkRes.token);
+if(res.status===401){const ref=await refreshAccessToken(clientId);if(!ref.ok)return{ok:false,status:401,code:"AUTH_EXPIRED",message:ref.message||"Spotify-Sitzung abgelaufen. Bitte neu verbinden."};res=await doFetch(ref.accessToken);}
 if(res.status===204)return{ok:true,status:204,data:null};
 let json=null;try{json=await res.json();}catch{}
 if(!res.ok){
 const rsn=json?.error?.reason||"",am=json?.error?.message||"";
-if(res.status===404||rsn==="NO_ACTIVE_DEVICE")return{ok:false,status:res.status,code:"NO_ACTIVE_DEVICE",message:"Kein aktives Spotify-Wiedergabegerät erkannt. Öffnen Sie Spotify kurz auf Ihrem iPhone oder Computer, Sir."};
+if(res.status===404||rsn==="NO_ACTIVE_DEVICE")return{ok:false,status:res.status,code:"NO_ACTIVE_DEVICE",message:"Kein aktives Spotify-Wiedergabegerät gefunden, Sir. Öffnen Sie Spotify kurz auf Ihrem iPhone oder Computer und tippen Sie einmal auf Wiedergabe."};
 if(res.status===403&&(rsn==="VOLUME_CONTROL_DISALLOW"||/volume/i.test(am)))return{ok:false,status:403,code:"VOLUME_DISALLOW",message:"Dieses Gerät (oft iPhone/iOS) erlaubt aus Hardware-Gründen keine Lautstärkeregelung über die Spotify-API, Sir."};
-if(res.status===403&&rsn==="PREMIUM_REQUIRED")return{ok:false,status:403,code:"PREMIUM_REQUIRED",message:"Diese Funktion erfordert ein aktives Spotify-Premium-Konto."};
+if(res.status===403&&rsn==="PREMIUM_REQUIRED")return{ok:false,status:403,code:"PREMIUM_REQUIRED",message:"Diese Funktion erfordert ein aktives Spotify-Premium-Konto, Sir."};
+if(res.status===403||/scope|permission/i.test(am))return{ok:false,status:403,code:"MISSING_SCOPE",message:"Fehlende Spotify-Berechtigung. Bitte Spotify unter System trennen und erneut verbinden, Sir."};
 return{ok:false,status:res.status,code:rsn||`HTTP_${res.status}`,message:am||`Spotify-Fehler (HTTP ${res.status}).`};
 }
 return{ok:true,status:res.status,data:json};
@@ -774,11 +797,17 @@ async function getCurrentlyPlaying(cid=""){return await spotifyApi("/me/player/c
 async function resolveDeviceId(cid=""){
 const dr=await getDevices(cid);if(!dr.ok)return{ok:false,message:dr.message,code:dr.code};
 const devs=dr.data?.devices||[];
-if(!devs.length)return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Kein verfügbares Spotify-Gerät gefunden, Sir. Starten Sie die Spotify-App kurz auf Ihrem Gerät."};
-return{ok:true,device:devs.find(d=>d.is_active)||devs[0]};
+if(!devs.length)return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Kein aktives Spotify-Gerät gefunden, Sir. Öffnen Sie Spotify auf Ihrem iPhone oder Computer, damit es erkannt wird."};
+const active=devs.find(d=>d.is_active);
+if(active)return{ok:true,device:active};
+const candidate=devs.find(d=>!d.is_restricted)||devs[0];
+return{ok:true,device:candidate,needsTransfer:true};
 }
 async function play({clientId="",uri=null,contextUri=null}={}){
 const dv=await resolveDeviceId(clientId);if(!dv.ok)return dv;
+if(dv.needsTransfer&&dv.device?.id){
+await spotifyApi("/me/player",{method:"PUT",body:{device_ids:[dv.device.id],play:false},clientId});
+}
 const body={};if(contextUri)body.context_uri=contextUri;else if(uri)body.uris=[uri];
 const q=dv.device?.id?`?device_id=${encodeURIComponent(dv.device.id)}`:"";
 const r=await spotifyApi(`/me/player/play${q}`,{method:"PUT",body:Object.keys(body).length?body:{},clientId});
@@ -802,32 +831,133 @@ function openSpotifyWeb(){let po=false;try{po=Boolean(window.open(WEB_URL,"_blan
 return{WEB_URL,APP_SCHEME,PKCE_CONFIG,getRedirectUri,checkOriginSupport,isConnected,getConnectionStatus,startAuth,handleAuthCallback,refreshAccessToken,getValidAccessToken,disconnect,openSpotifyWeb,getDevices,getPlaybackState,getCurrentlyPlaying,play,pause,nextTrack,previousTrack,setVolume,adjustVolume,searchAndPlay};
 })();
 
-/* 6. MOBILITY MODULE – SBB & SWISSPASS */
+/* 6. MOBILITY MODULE – SBB REISEASSISTENT, STANDORT & SWISSPASS */
 const MobilityModule=(()=>{
 const API_BASE="https://transport.opendata.ch/v1",SBB_APP_SCHEME="sbbmobile://",SBB_WEB_URL="https://www.sbb.ch/de",SWISSPASS_SHORTCUT_URL="shortcuts://run-shortcut?name=Swiss%20Pass",cache=new Map(),TTL=30000;
+
 async function fetchTransport(path){
 const now=Date.now(),c=cache.get(path);if(c&&now-c.ts<TTL)return c.data;
 const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),8000);
 try{const res=await fetch(`${API_BASE}${path}`,{signal:ctrl.signal});if(!res.ok)throw new Error(`HTTP ${res.status}`);const j=await res.json();cache.set(path,{ts:now,data:j});return j;}
 finally{clearTimeout(tm);}
 }
+
 function formatTime(iso){if(!iso)return "--:--";const d=new Date(iso);return Number.isNaN(d.getTime())?"--:--":d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"});}
 function minutesUntil(iso){if(!iso)return null;const df=Math.round((new Date(iso).getTime()-Date.now())/60000);return Number.isFinite(df)?df:null;}
 function formatDuration(ds){if(!ds)return"";const m=ds.match(/(\d+)d(\d+):(\d+):/);if(!m)return ds;const th=parseInt(m[1],10)*24+parseInt(m[2],10),mn=parseInt(m[3],10);return th>0?`${th} Std. ${mn} Min.`:`${mn} Min.`;}
+async function searchLocations(query){const d=await fetchTransport(`/locations?query=${encodeURIComponent(query)}&type=station`);return(d?.stations||[]).filter(s=>s&&s.name&&s.id);}
+async function searchLocationsByCoords(lat,lon){const d=await fetchTransport(`/locations?x=${encodeURIComponent(lat)}&y=${encodeURIComponent(lon)}&type=station`);return(d?.stations||[]).filter(s=>s&&s.name&&s.id);}
 async function getConnections(from,to,limit=4){const d=await fetchTransport(`/connections?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&limit=${limit}`);return d?.connections||[];}
 async function getStationboard(st,limit=8){return await fetchTransport(`/stationboard?station=${encodeURIComponent(st)}&limit=${limit}`);}
+
 function resolveHomeStation(settings){
 if(settings.homeStation&&settings.homeStation.trim())return settings.homeStation.trim();
 const mem=MemoryStore.findFactMatching(/heimatbahnhof|bahnhof|haltestelle|wohnort/i);
 if(mem){const c=mem.text.replace(/^(mein\s+)?(heimatbahnhof|bahnhof|haltestelle|wohnort)(\s+ist|\s*:)?\s*/i,"").trim();if(c)return c;}
 return "";
 }
+
+function getKnownContextOrigin(settings){
+if(MemoryStore.sessionContext.lastOrigin)return MemoryStore.sessionContext.lastOrigin;
+if(MemoryStore.sessionContext.lastMobility?.type==="station")return MemoryStore.sessionContext.lastMobility.station;
+if(MemoryStore.sessionContext.lastMobility?.type==="connection")return MemoryStore.sessionContext.lastMobility.from;
+return resolveHomeStation(settings);
+}
+
+function parseMobilityIntent(rawText){
+const text=rawText.replace(/\bSt\.\s*/gi,"St__DOT__ ");
+const restore=s=>s?s.replace(/St__DOT__\s*/g,"St. ").replace(/\s+/g," ").trim():null;
+const cleanPlace=s=>{
+if(!s)return null;
+const out=restore(s)
+.replace(/^(?:in|am|an\s+der|an\s+den|an|beim|bei)\s+/i,"")
+.replace(/\b(?:an\s+der|bei\s+der|in\s+der)\s+(?:bushaltestelle|haltestelle)\b/gi," ")
+.replace(/\b(?:der|die|das|den|meinem|aktuellen|bushaltestelle|haltestelle)\b/gi," ")
+.replace(/\b(?:an|bei|in)\b(?=\s+[A-ZÄÖÜ])/gi," ")
+.replace(/[?!.,]+$/,"")
+.replace(/\s+/g," ")
+.trim();
+return out||null;
+};
+
+let explicitFrom=null,explicitTo=null;
+const vonNach=text.match(/\bvon\s+(.+?)\s+(?:nach|bis|zu|zum|zur)\s+(.+?)(?:[?!.]|$|\s+(?:bitte|fahren|kommen|heute|jetzt))/i);
+if(vonNach){explicitFrom=cleanPlace(vonNach[1]);explicitTo=cleanPlace(vonNach[2]);}
+
+if(!explicitFrom){
+const binMatch=text.match(/\b(?:ich\s+bin(?:\s+gerade)?|aktuell\s+(?:in|am|an)|stehe\s+(?:in|am|an\s+der))\s+(.+?)(?:\s+und\s+(?:möchte|will|muss|suche)|[.?!]|$)/i);
+if(binMatch){
+const cand=cleanPlace(binMatch[1]);
+if(cand&&!/^(hier|da|unterwegs)$/i.test(cand))explicitFrom=cand;
+}
+}
+
+if(!explicitTo){
+const destMatch=text.match(/\b(?:möchte|will|muss|wie\s+komme\s+ich|verbindung|bringe\s+mich)\s+(?:gerne\s+)?(?:nach|zum|zur|zu|an\s+den|an\s+die)\s+(.+?)(?:[?!.]|$|\s+(?:bitte|fahren|kommen|heute|jetzt))/i);
+if(destMatch)explicitTo=cleanPlace(destMatch[1]);
+}
+
+let stationOnly=null;
+if(!explicitTo){
+const stMatch=text.match(/(?:am\s+bahnhof|ab\s+bahnhof|ab\s+haltestelle|ab|am|in|von)\s+(.+?)(?:[?!.]|$|\s+(?:ab|fährt|fahren|bitte))/i);
+if(stMatch){
+const cand=cleanPlace(stMatch[1]);
+if(cand&&!/^(der|die|das|nächste|wann|hier|mir)$/i.test(cand))stationOnly=cand;
+}
+}
+
+return{
+from:explicitFrom,
+to:explicitTo,
+stationOnly,
+usesGpsHint:/\b(hier|aktuellen?\s+standort|meinem?\s+standort|standort\s+verwenden|wo\s+ich\s+bin|in\s+der\s+nähe)\b/i.test(rawText),
+asksDeparture:/\b(wann\s+fährt|nächster\s+(?:bus|zug|tram)|nächste\s+(?:abfahrt|bahn)|abfahrten)\b/i.test(rawText)
+};
+}
+
+async function resolveStationWithDisambiguation(query,settings,contextHint=""){
+let list=await searchLocations(query);
+if(!list.length&&/\b(zentrum|mitte)\b/i.test(query)){
+const simplified=query.replace(/\b(zentrum|mitte)\b/gi,"").replace(/\s+/g," ").trim();
+if(simplified.length>=2)list=await searchLocations(simplified);
+}
+if(!list.length)return{ok:false,notFound:true,query};
+if(list.length===1)return{ok:true,stationName:list[0].name};
+
+const qLower=query.toLowerCase();
+const cityHints=[contextHint,MemoryStore.sessionContext.lastCity,settings.homeCity,resolveHomeStation(settings)]
+.filter(Boolean)
+.map(x=>x.toLowerCase().split(",")[0].replace(/\b(bahnhof|haltestelle|hb)\b/g,"").replace(/\s+/g," ").trim())
+.filter(x=>x.length>=3);
+
+const exact=list.find(s=>s.name.toLowerCase()===qLower);
+if(exact)return{ok:true,stationName:exact.name};
+
+for(const ch of cityHints){
+const match=list.find(s=>s.name.toLowerCase().includes(ch));
+if(match)return{ok:true,stationName:match.name};
+}
+
+const c0=list[0].name.split(",")[0].trim().toLowerCase();
+const c1=list[1].name.split(",")[0].trim().toLowerCase();
+if(c0!==c1&&!qLower.includes(",")){
+return{ok:false,ambiguous:true,query,candidates:list.slice(0,3).map(s=>s.name)};
+}
+return{ok:true,stationName:list[0].name};
+}
+
 function formatConnectionLines(conns,fl,tl){
 return `Verbindungen von ${fl} nach ${tl}:\n`+conns.slice(0,3).map((c,i)=>{
-const depIso=c.from?.prognosis?.departure||c.from?.departure,dep=formatTime(c.from?.departure),arr=formatTime(c.to?.arrival),del=Number(c.from?.delay||0),mins=minutesUntil(depIso),cd=mins!==null?(mins<=0?"jetzt":`in ${mins} Min.`):"",pl=c.from?.platform?`, Gleis ${c.from.platform}`:"",pr=(c.products||[]).join(", "),tr=typeof c.transfers==="number"?`${c.transfers}x Umstieg`:"",dt=del>0?` (+${del} Min.)`:"";
-return `${i+1}. ${dep}${dt} → ${arr} (${formatDuration(c.duration)}, ${tr}${pl}, ${pr}) ${cd?`[${cd}]`:""}`.trim();
+const depIso=c.from?.prognosis?.departure||c.from?.departure,dep=formatTime(c.from?.departure),arr=formatTime(c.to?.arrival),del=Number(c.from?.delay||0),mins=minutesUntil(depIso),cd=mins!==null?(mins<=0?"jetzt":`in ${mins} Min.`):"",pl=c.from?.platform?`, Gleis ${c.from.platform}`:"",pr=(c.products||[]).join(", "),tr=typeof c.transfers==="number"?`${c.transfers}x Umstieg`:"",dt=del>0?` (+${del} Min. Verspätung)`:"";
+const legs=(c.sections||[]).map(s=>{
+if(!s.journey)return null;
+return `${s.journey.category||""} ${s.journey.number||""}`.trim();
+}).filter(Boolean);
+const lineInfo=legs.length?legs.join(" → "):pr;
+return `${i+1}. ${dep}${dt} → ${arr} (${formatDuration(c.duration)}, ${tr}${pl}, ${lineInfo}) ${cd?`[${cd}]`:""}`.trim();
 }).join("\n");
 }
+
 function formatStationboardLines(sb,fm="all"){
 const sn=sb?.station?.name||"Haltestelle";let list=sb?.stationboard||[];
 if(fm==="bus"){const b=list.filter(x=>/^(B|BUS|NFB|N)$/i.test(x.category||""));if(b.length)list=b;}
@@ -838,8 +968,35 @@ const depIso=it.stop?.prognosis?.departure||it.stop?.departure,dep=formatTime(it
 return `${i+1}. ${dep}${dt} – ${ln} nach ${it.to}${pl} (${cd})`;
 }).join("\n");
 }
+
+function getBrowserPositionOnce(){
+return new Promise((resolve,reject)=>{
+if(!("geolocation"in navigator)){reject(new Error("NOT_SUPPORTED"));return;}
+navigator.geolocation.getCurrentPosition(
+pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude}),
+err=>reject(err),
+{enableHighAccuracy:false,timeout:8000,maximumAge:60000}
+);
+});
+}
+
+async function resolveCurrentStationViaGPS(){
+try{
+const coords=await getBrowserPositionOnce();
+const stations=await searchLocationsByCoords(coords.lat,coords.lon);
+if(!stations.length)return{ok:false,message:"In der Nähe Ihrer Koordinaten konnte leider keine SBB-/ÖV-Haltestelle gefunden werden, Sir. Nennen Sie mir einfach den Haltestellennamen."};
+MemoryStore.sessionContext.lastOrigin=stations[0].name;
+return{ok:true,stationName:stations[0].name};
+}catch(err){
+const code=err?.code;
+if(code===1)return{ok:false,message:"Standortfreigabe wurde nicht erteilt, Sir. Nennen Sie mir einfach Ihren Startort oder aktivieren Sie den Standort in Safari (Website-Einstellungen → Standort)."};
+return{ok:false,message:"Aktueller Standort konnte nicht bestimmt werden, Sir. Nennen Sie mir bitte direkt Ihre Haltestelle."};
+}
+}
+
 async function handleMobilityQuery(text,settings){
 const lower=text.toLowerCase();
+
 if(/\b(swiss\s*pass|swisspass)\b/i.test(text)){
 const autoTriggered=Boolean(settings.autoLaunchApps)&&launchScheme(SWISSPASS_SHORTCUT_URL);
 return{
@@ -858,6 +1015,7 @@ text:ow?"Ich habe SBB.ch geöffnet und den App-Link für SBB Mobile bereitgestel
 actions:[{label:"🚆 SBB Mobile App (iOS)",url:SBB_APP_SCHEME},{label:"🌐 SBB.ch im Browser",url:SBB_WEB_URL,secondary:true}]
 };
 }
+
 if(/\b(wie lange.*bis zur abfahrt|noch zeit.*abfahrt|countdown)\b/i.test(text)){
 const last=MemoryStore.sessionContext.lastMobility;
 if(!last)return{text:"Welche Verbindung oder Haltestelle meinen Sie, Sir?"};
@@ -867,45 +1025,135 @@ const sb=await getStationboard(last.station,4),f=sb?.stationboard?.[0];if(!f)ret
 return{text:`Nächste Abfahrt ab ${sb.station?.name} (${f.category} ${f.number} nach ${f.to}) um ${formatTime(f.stop?.departure)} Uhr — noch ${mins<=0?"jetzt":`${mins} Minuten`}, Sir.`};
 }catch{return{text:"Aktuelle SBB-Daten konnten nicht abgerufen werden, Sir."};}
 }
+
 if(/\b(verspätung|verspätungen|pünktlich)\b/i.test(text)&&!/\b(von|nach|ab|am|in)\b/i.test(text)){
-const last=MemoryStore.sessionContext.lastMobility,hs=resolveHomeStation(settings);
+const last=MemoryStore.sessionContext.lastMobility,hs=getKnownContextOrigin(settings);
 if(!last&&!hs)return{text:"Für welche Verbindung oder welchen Bahnhof soll ich auf Verspätungen prüfen, Sir?"};
 try{
-if(last?.type==="connection"){const cs=await getConnections(last.from,last.to,3),dl=cs.filter(c=>Number(c.from?.delay||0)>0||Number(c.to?.delay||0)>0);return{text:dl.length?`Auf ${last.from} → ${last.to} gibt es Verspätungen:\n`+formatConnectionLines(cs,last.from,last.to):`Auf Ihrer Route ${last.from} → ${last.to} fahren die nächsten Züge aktuell pünktlich, Sir.`};}
+if(last?.type==="connection"){
+const cs=await getConnections(last.from,last.to,3),dl=cs.filter(c=>Number(c.from?.delay||0)>0||Number(c.to?.delay||0)>0);
+return{text:dl.length?`Auf Ihrer Verbindung ${last.from} → ${last.to} gibt es aktuelle Verspätungen:\n`+formatConnectionLines(cs,last.from,last.to):`Auf Ihrer Verbindung ${last.from} → ${last.to} fahren die nächsten Kurse aktuell pünktlich, Sir.`};
+}
 const ts=last?.station||hs,sb=await getStationboard(ts,8),dl=(sb?.stationboard||[]).filter(it=>Number(it.stop?.delay||0)>0);
 return{text:dl.length?`Verspätungen ab ${sb.station?.name}:\n`+dl.slice(0,3).map(d=>`• ${d.category} ${d.number} nach ${d.to} (${formatTime(d.stop?.departure)}): +${d.stop.delay} Min.`).join("\n"):`Ab ${sb?.station?.name||ts} sind aktuell keine Verspätungen gemeldet, Sir.`};
 }catch{return{text:"Verspätungsdaten konnten nicht abgerufen werden, Sir."};}
 }
-const rm=text.match(/\bvon\s+([a-zA-ZäöüÄÖÜßéèàâêôûç0-9.,\-\s]{2,40}?)\s+nach\s+([a-zA-ZäöüÄÖÜßéèàâêôûç0-9.,\-\s]{2,40}?)(?:[?!.]|$|\s+(?:bitte|fahren|kommen|heute|jetzt))/i);
-if(rm){
-const from=rm[1].trim(),to=rm[2].trim();
-try{
-const cs=await getConnections(from,to,4);if(!cs.length)return{text:`Keine Verbindung von «${from}» nach «${to}» gefunden, Sir.`};
-const fn=cs[0].from?.station?.name||from,tn=cs[0].to?.station?.name||to;
-MemoryStore.sessionContext.lastMobility={type:"connection",from:fn,to:tn,timestamp:Date.now()};
-return{text:formatConnectionLines(cs,fn,tn),actions:[{label:"🚆 Auf SBB.ch ansehen",url:`https://www.sbb.ch/de?stops=${encodeURIComponent(fn)},${encodeURIComponent(tn)}`,secondary:true}]};
-}catch{return{text:"Schweizer Transport-API (transport.opendata.ch) momentan nicht erreichbar, Sir."};}
-}
-if(/\b(nächsten verbindung|nächste verbindungen|verbindungen zeigen)\b/i.test(text)){
+
+const parsed=parseMobilityIntent(text);
+
+if(/\b(nächsten verbindung|nächste verbindungen|alternative verbindung|verbindungen zeigen)\b/i.test(text)&&!parsed.to){
 const last=MemoryStore.sessionContext.lastMobility;
-if(last?.type==="connection"){try{return{text:formatConnectionLines(await getConnections(last.from,last.to,4),last.from,last.to)};}catch{return{text:"Verbindungen konnten nicht aktualisiert werden, Sir."};}}
-return{text:"Von wo nach wo möchten Sie reisen, Sir? Zum Beispiel: «Wie komme ich von St. Gallen nach Zürich?»"};
+if(last?.type==="connection"){
+try{return{text:formatConnectionLines(await getConnections(last.from,last.to,4),last.from,last.to)};}
+catch{return{text:"Verbindungen konnten nicht aktualisiert werden, Sir."};}
 }
-const sm=text.match(/(?:am\s+bahnhof|ab\s+bahnhof|am|ab|in|von)\s+([a-zA-ZäöüÄÖÜßéèàâêôûç0-9.,\-\s]{2,40}?)(?:[?!.]|$|\s+(?:ab|fährt|fahren|bitte))/i);
-let sq=sm?sm[1].replace(/\b(bahnhof|haltestelle)\b/gi,"").trim():"";
-if(!sq||/^(der|die|das|nächste|wann)$/i.test(sq))sq=resolveHomeStation(settings);
-if(!sq)return{text:"Von welchem Bahnhof oder welcher Haltestelle soll ich die Abfahrten abrufen, Sir? Sie können unter System auch einen Standard-Bahnhof hinterlegen."};
+return{text:"Von wo nach wo möchten Sie reisen, Sir?"};
+}
+
+if(parsed.to){
+let fromQuery=parsed.from;
+if(!fromQuery&&!parsed.usesGpsHint)fromQuery=getKnownContextOrigin(settings);
+
+if(!fromQuery){
+if("geolocation"in navigator&&window.isSecureContext){
+if(MemoryStore.sessionContext.geoConsent){
+const gps=await resolveCurrentStationViaGPS();
+if(!gps.ok)return{text:gps.message};
+fromQuery=gps.stationName;
+}else{
+MemoryStore.sessionContext.pendingGeoRequest={to:parsed.to,originalText:text};
+return{
+text:`Ich kenne Ihren aktuellen Startort noch nicht, Sir (für Ziel «${parsed.to}»). Möchten Sie Ihren Standort einmalig über Ihr iPhone bestimmen lassen, damit ich die nächste Haltestelle finde – oder nennen Sie mir einfach Ihren Startort.`,
+actions:[{type:"geo",label:"📍 Standort einmalig prüfen & Verbindung suchen"}]
+};
+}
+}else{
+return{text:`Von welchem Startort oder welcher Haltestelle möchten Sie nach «${parsed.to}» fahren, Sir?`};
+}
+}
+
+try{
+const fromRes=await resolveStationWithDisambiguation(fromQuery,settings,parsed.to);
+if(fromRes.ambiguous){
+return{
+text:`Der Startort «${fromQuery}» ist mehrdeutig, Sir. Welche Haltestelle meinen Sie?`,
+actions:fromRes.candidates.map(c=>({type:"command",label:`📍 ${c}`,command:`Von ${c} nach ${parsed.to}`}))
+};
+}
+if(!fromRes.ok)return{text:`Die Starthaltestelle «${fromQuery}» konnte ich im Schweizer ÖV-Netz nicht finden, Sir.`};
+
+const toRes=await resolveStationWithDisambiguation(parsed.to,settings,fromRes.stationName);
+if(toRes.ambiguous){
+MemoryStore.sessionContext.lastOrigin=fromRes.stationName;
+return{
+text:`Das Ziel «${parsed.to}» kommt mehrfach vor, Sir. Welches Ziel ab ${fromRes.stationName} meinen Sie?`,
+actions:toRes.candidates.map(c=>({type:"command",label:`🏁 ${c}`,command:`Von ${fromRes.stationName} nach ${c}`}))
+};
+}
+if(!toRes.ok){
+MemoryStore.sessionContext.lastOrigin=fromRes.stationName;
+return{text:`Das Ziel «${parsed.to}» konnte ich im Schweizer ÖV-Netz nicht finden, Sir.`};
+}
+
+const cs=await getConnections(fromRes.stationName,toRes.stationName,4);
+if(!cs.length)return{text:`Keine aktuelle Verbindung von ${fromRes.stationName} nach ${toRes.stationName} gefunden, Sir.`};
+const fn=cs[0].from?.station?.name||fromRes.stationName,tn=cs[0].to?.station?.name||toRes.stationName;
+MemoryStore.sessionContext.lastOrigin=fn;
+MemoryStore.sessionContext.lastMobility={type:"connection",from:fn,to:tn,timestamp:Date.now()};
+return{
+text:formatConnectionLines(cs,fn,tn),
+actions:[{label:"🚆 Auf SBB.ch ansehen",url:`https://www.sbb.ch/de?stops=${encodeURIComponent(fn)},${encodeURIComponent(tn)}`,secondary:true}]
+};
+}catch{
+return{text:"Die Schweizer Transport-API (transport.opendata.ch) ist momentan nicht erreichbar, Sir."};
+}
+}
+
+let sq=parsed.from||parsed.stationOnly;
+if(!sq&&!parsed.usesGpsHint)sq=getKnownContextOrigin(settings);
+
+if(!sq){
+if("geolocation"in navigator&&window.isSecureContext){
+if(MemoryStore.sessionContext.geoConsent){
+const gps=await resolveCurrentStationViaGPS();
+if(!gps.ok)return{text:gps.message};
+sq=gps.stationName;
+}else{
+MemoryStore.sessionContext.pendingGeoRequest={to:null,originalText:text};
+return{
+text:"Von welchem Bahnhof oder welcher Haltestelle soll ich die Abfahrten prüfen, Sir? Alternativ kann ich auf Ihren Wunsch einmalig Ihren aktuellen Standort ermitteln.",
+actions:[{type:"geo",label:"📍 Standort einmalig prüfen & nächste Abfahrt zeigen"}]
+};
+}
+}else{
+return{text:"Von welchem Bahnhof oder welcher Haltestelle soll ich die Abfahrten abrufen, Sir?"};
+}
+}
+
 const fm=/\b(bus|postauto)\b/i.test(lower)?"bus":/\b(zug|bahn|s-bahn|ic|ir)\b/i.test(lower)?"train":"all";
 try{
-const sb=await getStationboard(sq,10);if(!sb||!sb.station)return{text:`Haltestelle «${sq}» nicht eindeutig gefunden, Sir.`};
+const stRes=await resolveStationWithDisambiguation(sq,settings);
+if(stRes.ambiguous){
+return{
+text:`Die Haltestelle «${sq}» existiert in mehreren Orten, Sir. Welche meinen Sie?`,
+actions:stRes.candidates.map(c=>({type:"command",label:`📍 ${c}`,command:`Wann fährt die nächste Verbindung ab ${c}?`}))
+};
+}
+const finalStation=stRes.ok?stRes.stationName:sq;
+const sb=await getStationboard(finalStation,10);
+if(!sb||!sb.station)return{text:`Haltestelle «${sq}» nicht eindeutig gefunden, Sir.`};
+MemoryStore.sessionContext.lastOrigin=sb.station.name;
 MemoryStore.sessionContext.lastMobility={type:"station",station:sb.station.name,timestamp:Date.now()};
 return{text:formatStationboardLines(sb,fm)};
-}catch{return{text:"Live-Abfahrten konnten nicht abgerufen werden, Sir."};}
+}catch{
+return{text:"Live-Abfahrten konnten nicht abgerufen werden, Sir."};
 }
-return{SWISSPASS_SHORTCUT_URL,getConnections,getStationboard,resolveHomeStation,formatTime,handleMobilityQuery};
+}
+
+return{SWISSPASS_SHORTCUT_URL,parseMobilityIntent,searchLocations,getConnections,getStationboard,resolveHomeStation,resolveCurrentStationViaGPS,formatTime,handleMobilityQuery};
 })();
 
-/* 7. INTEGRATION MANAGER */
+/* 7. INTEGRATION MANAGER + MORNING BRIEFING MIT NACHRICHTENPRIORITÄTEN */
 const IntegrationManager=(()=>{
 const APP_DIRECTORY=[
 {keys:["spotify"],name:"Spotify",scheme:"spotify://",web:"https://open.spotify.com"},
@@ -929,7 +1177,13 @@ const APP_DIRECTORY=[
 {keys:["mail","e-mail","email"],name:"Mail",scheme:"mailto://",web:null},
 {keys:["nachrichten","sms"],name:"Nachrichten",scheme:"sms://",web:null}
 ];
-function cleanSearchQuery(t,ex=null){let c=t.replace(/\b(j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\b/gi," ").replace(/\b(öffne|öffnen|starte|starten|mach|mache|aufmachen|auf|open|launch)\b/gi," ").replace(/\b(kannst|würdest|könntest|du|mir|bitte|mal|doch|einfach|und|dann|jetzt|meine|mein|meinen|die|der|das|den|eine|ein|app)\b/gi," ").replace(/\b(suche|such|suchst|finde|nach|spiele|spiel|abspielen|hör|hören|schau|schauen)\b/gi," ");if(ex)c=c.replace(ex," ");return c.replace(/[?.!,]/g," ").replace(/\s+/g," ").trim();}
+
+function cleanSearchQuery(t,ex=null){
+let c=t.replace(/\b(j\.?a\.?r\.?v\.?i\.?s\.?|jarvis)\b/gi," ").replace(/\b(öffne|öffnen|starte|starten|mach|mache|aufmachen|auf|open|launch)\b/gi," ").replace(/\b(kannst|würdest|könntest|du|mir|bitte|mal|doch|einfach|und|dann|jetzt|meine|mein|meinen|die|der|das|den|eine|ein|app)\b/gi," ").replace(/\b(suche|such|suchst|finde|nach|spiele|spiel|abspielen|hör|hören|schau|schauen)\b/gi," ");
+if(ex)c=c.replace(ex," ");
+return c.replace(/[?.!,]/g," ").replace(/\s+/g," ").trim();
+}
+
 async function fetchWeatherForCity(city){
 const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),6000);
 try{
@@ -939,26 +1193,116 @@ const pl=gd.results[0],wr=await fetch(`https://api.open-meteo.com/v1/forecast?la
 return{city:pl.name,temp:Math.round(c.temperature_2m),apparent:Math.round(c.apparent_temperature),wind:Math.round(c.wind_speed_10m),desc:c.weather_code===0?"Klarer Himmel":c.weather_code<=3?"Bewölkt":c.weather_code<=67?"Regen":"Wechselhaft"};
 }finally{clearTimeout(tm);}
 }
-async function fetchRealHeadlines(){
-const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0"),ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),5000);
-try{const r=await fetch(`https://de.wikipedia.org/api/rest_v1/feed/featured/${y}/${m}/${d}`,{signal:ctrl.signal});if(!r.ok)return[];const j=await r.json();return(j.news||[]).slice(0,3).map(x=>(x.story||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()).filter(Boolean);}
-catch{return[];}finally{clearTimeout(tm);}
+
+function isOrdinaryPolitics(title){
+return /\b(bundesrat|parlament|nationalrat|ständerat|partei|wahlkampf|koalition|abgeordnete|senator|congress|senate|trump|biden|merz|scholz|macron|regierungschef|ministerpräsident|opposition|gesetzesentwurf|umfrage|politiker)\b/i.test(title);
 }
+
+function containsSpoilerRisk(text){
+return /\b(ending explained|post-credit|dies in|killed in|finale leak|plot leak|spoiler)\b/i.test(text);
+}
+
+async function fetchJsonWithTimeout(url,ms=4500){
+const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),ms);
+try{const r=await fetch(url,{signal:ctrl.signal});if(!r.ok)return null;return await r.json();}
+catch{return null;}
+finally{clearTimeout(tm);}
+}
+
+async function fetchPrioritizedNews(){
+const now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0");
+const[hnTech,hnGaming,mcuData,spaceNews,wikiFeed]=await Promise.all([
+fetchJsonWithTimeout("https://hn.algolia.com/api/v1/search_by_date?query=AI%20OR%20LLM%20OR%20Apple%20OR%20chip&tags=story&hitsPerPage=8"),
+fetchJsonWithTimeout("https://hn.algolia.com/api/v1/search_by_date?query=gaming%20OR%20Nintendo%20OR%20PlayStation%20OR%20Steam&tags=story&hitsPerPage=6"),
+fetchJsonWithTimeout("https://www.whenisthenextmcufilm.com/api"),
+fetchJsonWithTimeout("https://api.spaceflightnewsapi.net/v4/articles/?limit=4"),
+fetchJsonWithTimeout(`https://de.wikipedia.org/api/rest_v1/feed/featured/${y}/${m}/${d}`)
+]);
+
+const items=[];
+const techHit=(hnTech?.hits||[]).find(h=>h.title&&!isOrdinaryPolitics(h.title)&&!containsSpoilerRisk(h.title));
+if(techHit)items.push({cat:"Technologie & KI",text:techHit.title});
+
+const gameHit=(hnGaming?.hits||[]).find(h=>h.title&&!isOrdinaryPolitics(h.title)&&!containsSpoilerRisk(h.title)&&h.title!==techHit?.title);
+if(gameHit)items.push({cat:"Gaming",text:gameHit.title});
+
+if(mcuData&&mcuData.title){
+const days=typeof mcuData.days_until==="number"?`in ${mcuData.days_until} Tagen`:(mcuData.release_date||"");
+items.push({cat:"Marvel & Film (spoilerfrei)",text:`Nächster MCU-Kinofilm: «${mcuData.title}» (${days})`});
+}
+
+const sciHit=(spaceNews?.results||[]).find(a=>a.title&&!isOrdinaryPolitics(a.title));
+if(sciHit)items.push({cat:"Wissenschaft & Raumfahrt",text:sciHit.title});
+
+const wikiStories=(wikiFeed?.news||[]).map(x=>(x.story||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()).filter(Boolean);
+const chHit=wikiStories.find(s=>/\b(schweiz|st\.?\s*gallen|zürich|bern|basel|sbb|cern|eth)\b/i.test(s)&&!isOrdinaryPolitics(s))||
+wikiStories.find(s=>!isOrdinaryPolitics(s));
+if(chHit)items.push({cat:"Schweiz / Tagesmeldung",text:chHit});
+
+return items;
+}
+
+async function summarizeNewsGermanIfPossible(newsItems,settings){
+if(!newsItems.length)return null;
+const hasCloud=Boolean(settings.apiKey&&settings.apiKey.trim())&&settings.provider!=="local";
+if(!hasCloud)return newsItems.map(n=>`• ${n.cat}: ${n.text}`).join("\n");
+
+const rawList=newsItems.map(n=>`[${n.cat}] ${n.text}`).join("\n");
+const prompt=`Fasse exakt diese verifizierten Schlagzeilen kurz auf Deutsch (Schweizer Rechtschreibung ss, kein ß, ohne Spoiler, ohne Spekulationen, maximal 1 knapper Stichpunkt pro Zeile, kein Markdown):\n${rawList}`;
+const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),7000);
+try{
+if(settings.provider==="groq"||settings.provider==="openai"){
+const ep=settings.provider==="groq"?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions";
+const mdl=settings.model||(settings.provider==="groq"?"openai/gpt-oss-120b":"gpt-4o-mini");
+const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${settings.apiKey.trim()}`},body:JSON.stringify({model:mdl,messages:[{role:"system",content:"Du fasst ausschliesslich gegebene Fakten kurz auf Deutsch zusammen, ohne etwas zu erfinden."},{role:"user",content:prompt}],temperature:0.3}),signal:ctrl.signal});
+if(r.ok){const d=await r.json();const txt=d.choices?.[0]?.message?.content?.trim();if(txt)return txt;}
+}else if(settings.provider==="gemini"){
+const mdl=settings.model||"gemini-3.5-flash-lite";
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}]}),signal:ctrl.signal});
+if(r.ok){const d=await r.json();const txt=d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();if(txt)return txt;}
+}
+}catch{}finally{clearTimeout(tm);}
+return newsItems.map(n=>`• ${n.cat}: ${n.text}`).join("\n");
+}
+
 async function generateMorningBriefing(settings){
 const now=new Date(),h=now.getHours(),gr=h<11?"Guten Morgen, Sir.":h<17?"Guten Tag, Sir.":"Guten Abend, Sir.";
-const city=settings.homeCity?.trim()||MemoryStore.sessionContext.lastCity||"Zürich",st=MobilityModule.resolveHomeStation(settings);
-const[wx,news,sb,sp]=await Promise.all([fetchWeatherForCity(city).catch(()=>null),fetchRealHeadlines().catch(()=>[]),st?MobilityModule.getStationboard(st,4).catch(()=>null):Promise.resolve(null),SpotifyBridge.isConnected()?SpotifyBridge.getCurrentlyPlaying(settings.spotifyClientId).catch(()=>null):Promise.resolve(null)]);
+const city=settings.homeCity?.trim()||MemoryStore.sessionContext.lastCity||"St. Gallen",st=MobilityModule.resolveHomeStation(settings);
+
+const[wx,newsItems,sb,sp]=await Promise.all([
+fetchWeatherForCity(city).catch(()=>null),
+fetchPrioritizedNews().catch(()=>[]),
+st?MobilityModule.getStationboard(st,4).catch(()=>null):Promise.resolve(null),
+SpotifyBridge.isConnected()?SpotifyBridge.getCurrentlyPlaying(settings.spotifyClientId).catch(()=>null):Promise.resolve(null)
+]);
+
 const parts=[`${gr} Heute ist ${now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}, es ist ${now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr.`];
 parts.push(wx?`Wetter in ${wx.city}: ${wx.desc}, ${wx.temp} °C (gefühlt ${wx.apparent} °C), ${wx.wind} km/h Wind.`:`Wetterdaten für ${city} momentan nicht abrufbar.`);
+
 const tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
-parts.push(tasks.length?`Offene Aufgaben & Termine (${tasks.length}):\n`+tasks.slice(0,4).map(t=>`• ${t.time?t.time+" Uhr: ":""}${t.title}`).join("\n"):"Keine offenen Aufgaben im Tagesplan.");
-if(sb&&sb.stationboard?.length){const f=sb.stationboard[0];parts.push(`Mobilität ab ${sb.station?.name}: Nächste Abfahrt ${f.category} ${f.number} nach ${f.to} um ${MobilityModule.formatTime(f.stop?.departure)} Uhr.`);}
-if(news.length)parts.push("Aktuelle Meldungen (Wikipedia-Tagesfeed):\n"+news.map(x=>`• ${x}`).join("\n"));
-if(sp?.ok&&sp.data?.item){const tr=sp.data.item,art=tr.artists?.map(a=>a.name).join(", ")||"";parts.push(`Spotify: «${tr.name}»${art?` von ${art}`:""}.`);}
+parts.push(tasks.length?`Tagesplan (${tasks.length} offen):\n`+tasks.slice(0,4).map(t=>`• ${t.time?t.time+" Uhr: ":""}${t.title}`).join("\n"):"Keine offenen Aufgaben im Tagesplan.");
+
+if(sb&&sb.stationboard?.length){
+const f=sb.stationboard[0];
+parts.push(`SBB ab ${sb.station?.name}: Nächste Abfahrt ${f.category} ${f.number} nach ${f.to} um ${MobilityModule.formatTime(f.stop?.departure)} Uhr.`);
+}
+
+const newsSummary=await summarizeNewsGermanIfPossible(newsItems,settings);
+if(newsSummary){
+parts.push(`Ihre Themen-Highlights (Tech, Gaming, Marvel, Wissenschaft & Schweiz):\n${newsSummary}`);
+}else{
+parts.push("Nachrichten: Aktuell sind keine überprüfbaren Live-Meldungen abrufbar.");
+}
+
+if(sp?.ok&&sp.data?.item){
+const tr=sp.data.item,art=tr.artists?.map(a=>a.name).join(", ")||"";
+parts.push(`Spotify: «${tr.name}»${art?` von ${art}`:""}.`);
+}
 return{text:parts.join("\n\n")};
 }
+
 const modules=[
-{id:"morning_briefing",name:"Morning Briefing",status:"Aktiv (Echte Daten)",live:true,description:"Tägliche Übersicht aus Datum, Wetter, Tagesplan, SBB und Wikipedia-Tagesmeldungen.",match:t=>/\b(morning\s*briefing|tagesbriefing|morgenbriefing|tagesübersicht|guten morgen.*briefing|gib mir mein briefing)\b/i.test(t),execute:async(_,s)=>await generateMorningBriefing(s)},
+{id:"morning_briefing",name:"Morning Briefing",status:"Aktiv (Tech/Gaming/Marvel/SBB)",live:true,description:"Überprüfte News (Tech/KI, Gaming, Marvel spoilerfrei, Wissenschaft, Schweiz), Wetter, SBB, Tagesplan & Spotify.",match:t=>/\b(morning\s*briefing|tagesbriefing|morgenbriefing|tagesübersicht|guten morgen.*briefing|gib mir mein briefing)\b/i.test(t),execute:async(_,s)=>await generateMorningBriefing(s)},
 {id:"memory_manager",name:"Gedächtnis-Modul",status:"Aktiv (Lokal)",live:true,description:"Speichert persönliche Fakten («Merke dir...»), zeigt oder löscht sie.",match:t=>/\b(merke dir|merk dir|speichere|notiere dir)\b/i.test(t)||/\b(was weisst du über mich|was weißt du über mich|zeig.*gedächtnis|mein gedächtnis)\b/i.test(t)||/\b(vergiss|lösche.*gedächtnis|gedächtnis löschen)\b/i.test(t),execute:t=>{
 if(/\b(lösche.*gedächtnis|gedächtnis löschen|alles vergessen)\b/i.test(t)){MemoryStore.clearFacts();return{text:"Langzeit-Gedächtnis vollständig gelöscht, Sir."};}
 if(/\bvergiss\b/i.test(t)){const kw=t.replace(/.*?\bvergiss\b\s*(bitte|dass|den|die|das)?/i,"").trim(),c=MemoryStore.forgetByKeyword(kw);return{text:c>0?`${c} Eintrag/Einträge zu «${kw}» entfernt, Sir.`:`Kein Eintrag zu «${kw}» gefunden, Sir.`};}
@@ -980,7 +1324,7 @@ if(/\btaschenlampe\b/i.test(t)&&!/\bkurzbefehl\b/i.test(t)){const u="shortcuts:/
 const n=t.replace(/\b(j\.?a\.?r\.?v\.?i\.?s\.?|jarvis|starte|starten|öffne|öffnen|ausführen|führe|kurzbefehl|shortcut|den|die|bitte|mal)\b/gi," ").replace(/\s+/g," ").trim()||"Jarvis",u=`shortcuts://run-shortcut?name=${encodeURIComponent(n)}`;
 if(s.autoLaunchApps)launchScheme(u);return{text:`Ich starte den Apple-Kurzbefehl «${n}», Sir.`,actions:[{label:`⚡ Kurzbefehl «${n}» ausführen`,url:u}]};
 }},
-{id:"mobility_sbb",name:"MOBILITY — SBB & ÖV",status:"Aktiv (transport.opendata.ch)",live:true,description:"Live-Verbindungen, Abfahrten, Countdown, Verspätungen & SBB Mobile.",match:t=>/\b(sbb|zug|züge|bus|tram|haltestelle|bahnhof|abfahrt|abfahrten|verbindung|verbindungen|verspätung|verspätungen|gleis|perron|wie lange.*abfahrt)\b/i.test(t)||/\bwie komme ich von\b/i.test(t),execute:async(t,s)=>await MobilityModule.handleMobilityQuery(t,s)},
+{id:"mobility_sbb",name:"MOBILITY — SBB Reiseassistent",status:"Aktiv (transport.opendata.ch)",live:true,description:"Natürliche Reiseanfragen, Haltestellen-Auflösung, Live-Abfahrten, Verspätungen, GPS auf Wunsch & SBB Mobile.",match:t=>/\b(sbb|zug|züge|bus|tram|haltestelle|bushaltestelle|bahnhof|abfahrt|abfahrten|verbindung|verbindungen|verspätung|verspätungen|gleis|perron|wie lange.*abfahrt)\b/i.test(t)||/\bwie\s+komme\s+ich\b/i.test(t)||/\b(?:ich\s+bin(?:\s+gerade)?\s+(?:in|am|an)|(?:möchte|will)\s+(?:gerne\s+)?nach)\b/i.test(t),execute:async(t,s)=>await MobilityModule.handleMobilityQuery(t,s)},
 {id:"whatsapp_module",name:"WhatsApp-Modul",status:"Vorbereiten & Bestätigen",live:true,description:"Öffnet WhatsApp oder bereitet Nachrichten zur Bestätigung vor (sendet nie automatisch).",match:t=>/\b(whatsapp|whats app)\b/i.test(t),execute:t=>{
 const mm=t.match(/(?:schreibe|sende|nachricht)(?:\s+eine\s+whatsapp)?(?:\s+an\s+([^:]+?))?(?::|\s+dass\s+|\s+mit\s+dem\s+text\s+)(.+)$/i);
 if(mm&&mm[2]){const rec=(mm[1]||"").trim(),txt=mm[2].trim();return{text:`WhatsApp-Nachricht vorbereitet${rec?` (Empfänger: ${rec})`:""}:\n«${txt}»\nBitte bestätigen Sie durch Antippen unten.`,actions:[{label:"💬 In WhatsApp prüfen & senden",url:`https://wa.me/?text=${encodeURIComponent(txt)}`}]};}
@@ -1023,7 +1367,7 @@ catch{return{text:"Live-Wetterdaten momentan nicht abrufbar, Sir."};}
 }}
 ];
 async function tryHandle(t,s){for(const m of modules){if(m.match(t)){const r=await m.execute(t,s);if(r)return r;}}return null;}
-return{modules,tryHandle,fetchWeatherForCity,generateMorningBriefing};
+return{modules,tryHandle,fetchWeatherForCity,fetchPrioritizedNews,isOrdinaryPolitics,generateMorningBriefing};
 })();
 
 /* 8. SICHERER MATHEMATIK-PARSER */
@@ -1047,7 +1391,7 @@ function buildLiveSystemPrompt(s){
 const mic=SpeechEngine.getMicDiagnostics(),hc=Boolean(s.apiKey&&s.apiKey.trim())&&s.provider!=="local",sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
 const mb=facts.length?`GESPEICHERTES GEDÄCHTNIS:\n${facts.map(f=>`- ${f.text}`).join("\n")}`:"GESPEICHERTES GEDÄCHTNIS: Leer.";
 const pb=tasks.length?`OFFENE AUFGABEN/TERMINE:\n${tasks.slice(0,6).map(t=>`- ${t.time?t.time+" Uhr: ":""}${t.title}`).join("\n")}`:"TAGESPLAN: Keine offenen Einträge.";
-return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${s.model})`:"Lokaler Basis-Modus + Wikipedia"}.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass über Apple-Kurzbefehl «Swiss Pass».\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
+return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- Aktueller Gesprächs-Startort: ${MemoryStore.sessionContext.lastOrigin||"nicht genannt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${s.model})`:"Lokaler Basis-Modus + Wikipedia"}.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass über Apple-Kurzbefehl «Swiss Pass».\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
 }
 function getCalendarWeek(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())),dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);return Math.ceil((((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000)+1)/7);}
 async function queryWikipedia(rq){
@@ -1061,7 +1405,7 @@ const tm=text.match(/timer.*?(\d+)\s*(sekunde|sekunden|sek\.|minute|minuten|min\
 if(tm){const a=parseInt(tm[1],10),im=/min/i.test(tm[2]),ms=Math.min((im?a*60:a)*1000,3600000),ul=im?(a===1?"Minute":"Minuten"):(a===1?"Sekunde":"Sekunden");setTimeout(()=>onTimerDoneCallback?.(`Ihr Timer über ${a} ${ul} ist abgelaufen, Sir.`),ms);return{text:`Verstanden, Sir. Timer über ${a} ${ul} gestartet.`};}
 const mr=safeMathEvaluate(text);if(mr!==null)return{text:`Das Ergebnis lautet ${mr.toString().replace(".",",")}, Sir.`};
 if(/\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\b/i.test(text)){const mic=await SpeechEngine.refreshMicPermissionState();return{text:`Status der Mikrofon-Funktion: ${mic.label}. Das Mikrofon wird erst nach bewusstem Antippen aktiviert.`};}
-if(/\b(wer bist du|wer ist jarvis|wer ist j\.a\.r\.v\.i\.s\.|was bist du|was kannst du|deine fähigkeiten)\b/i.test(text)){const mic=SpeechEngine.getMicDiagnostics(),sp=SpotifyBridge.isConnected()?"OAuth PKCE verbunden":"Öffnen via open.spotify.com aktiv";return{text:`Ich bin J.A.R.V.I.S., Ihr persönlicher KI-Assistent, Sir. Aktuell funktionieren Text-/Spracheingabe (Mikrofon: ${mic.available?"bereit auf Knopfdruck":mic.label}), Spotify (${sp}), SBB Mobility, SwissPass-Kurzbefehl, Morning Briefing, Tagesplanung, Gedächtnis, Wetter, Timer, Rechnen und Wikipedia-Wissen.`};}
+if(/\b(wer bist du|wer ist jarvis|wer ist j\.a\.r\.v\.i\.s\.|was bist du|was kannst du|deine fähigkeiten)\b/i.test(text)){const mic=SpeechEngine.getMicDiagnostics(),sp=SpotifyBridge.isConnected()?"OAuth PKCE verbunden":"Öffnen via open.spotify.com aktiv";return{text:`Ich bin J.A.R.V.I.S., Ihr persönlicher KI-Assistent, Sir. Aktuell funktionieren Text-/Spracheingabe (Mikrofon: ${mic.available?"bereit auf Knopfdruck":mic.label}), Spotify (${sp}), SBB Reiseassistent, SwissPass-Kurzbefehl, Morning Briefing, Tagesplanung, Gedächtnis, Wetter, Timer, Rechnen und Wikipedia-Wissen.`};}
 const now=new Date();
 if(/\b(wie spät|uhrzeit|wieviel uhr)\b/i.test(text))return{text:`Es ist aktuell ${now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr, Sir.`};
 if(/\b(datum|welcher tag|heute für ein tag|kalenderwoche)\b/i.test(text))return{text:`Heute ist ${now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} (KW ${getCalendarWeek(now)}).`};
@@ -1070,7 +1414,7 @@ if(/\b(wie geht|alles klar|wie läuft)\b/i.test(text))return{text:"Alle Systeme 
 if(/\b(witz|lustig)\b/i.test(text)){const j=["Warum können Geister so schlecht lügen? Weil man durch sie hindurchsieht.","Was macht ein Pirat am Computer? Er drückt die Enter-Taste.","Wie nennt man einen Bumerang, der nicht zurückkommt? Stock."];return{text:j[Math.floor(Math.random()*j.length)]};}
 if(/\b(münze|kopf oder zahl|würfel)\b/i.test(text))return/würfel/i.test(text)?{text:`Ich habe gewürfelt: Eine ${Math.floor(Math.random()*6)+1}, Sir.`}:{text:`Münzwurf-Ergebnis: ${Math.random()<0.5?"Kopf":"Zahl"}, Sir.`};
 if(/\b(was ist|wer ist|wer war|was sind|was bedeutet|erklär|erzähl|wo liegt|wie funktioniert|tony stark)\b/i.test(text)||text.trim().endsWith("?")){const w=await queryWikipedia(text);if(w)return w;}
-return{text:"Für freie KI-Gespräche tragen Sie unter System einen kostenlosen Groq- oder Gemini-Key ein, Sir. Ohne Key unterstütze ich bereits Spotify, SBB Mobility, SwissPass-Kurzbefehl, Morning Briefing, Tagesplan, Gedächtnis, Wetter, Rechnen und Wikipedia-Wissen."};
+return{text:"Für freie KI-Gespräche tragen Sie unter System einen kostenlosen Groq- oder Gemini-Key ein, Sir. Ohne Key unterstütze ich bereits Spotify, SBB Reiseassistent, SwissPass-Kurzbefehl, Morning Briefing, Tagesplan, Gedächtnis, Wetter, Rechnen und Wikipedia-Wissen."};
 }
 function buildDeduplicatedHistory(history,currentText){
 const sl=history.slice(-12).map(m=>({role:m.role,content:m.text})),last=sl[sl.length-1];
@@ -1148,8 +1492,26 @@ const b=document.createElement("div");b.textContent=e.text;c.appendChild(m);c.ap
 if(e.actions&&e.actions.length){
 const rw=document.createElement("div");rw.className="msg-actions-row";
 e.actions.forEach(a=>{
-if(a.type==="greet"){const btn=document.createElement("button");btn.type="button";btn.className="msg-action-link";btn.textContent=a.label;btn.onclick=()=>{SpeechEngine.unlockAudioOnGesture();speakResponse(a.text||e.text);};rw.appendChild(btn);}
-else{const l=document.createElement("a");l.className=`msg-action-link${a.secondary?" secondary":""}`;l.href=a.url;if(a.url.startsWith("http")){l.target="_blank";l.rel="noopener noreferrer";}l.textContent=`${a.label} ↗`;rw.appendChild(l);}
+if(a.type==="greet"){
+const btn=document.createElement("button");btn.type="button";btn.className="msg-action-link";btn.textContent=a.label;btn.onclick=()=>{SpeechEngine.unlockAudioOnGesture();speakResponse(a.text||e.text);};rw.appendChild(btn);
+}else if(a.type==="command"){
+const btn=document.createElement("button");btn.type="button";btn.className="msg-action-link";btn.textContent=a.label;btn.onclick=()=>handleUserInput(a.command);rw.appendChild(btn);
+}else if(a.type==="geo"){
+const btn=document.createElement("button");btn.type="button";btn.className="msg-action-link";btn.textContent=a.label;
+btn.onclick=async()=>{
+MemoryStore.sessionContext.geoConsent=true;
+setStatus("THINKING","Ermittle einmalig die nächste Haltestelle...");
+const gps=await MobilityModule.resolveCurrentStationViaGPS();
+if(!gps.ok){addMessage("assistant",gps.message);setStatus("ONLINE",gps.message);return;}
+const pend=MemoryStore.sessionContext.pendingGeoRequest;
+MemoryStore.sessionContext.pendingGeoRequest=null;
+const followCmd=pend?.to?`Von ${gps.stationName} nach ${pend.to}`:`Wann fährt die nächste Verbindung ab ${gps.stationName}?`;
+handleUserInput(followCmd);
+};
+rw.appendChild(btn);
+}else{
+const l=document.createElement("a");l.className=`msg-action-link${a.secondary?" secondary":""}`;l.href=a.url;if(a.url.startsWith("http")){l.target="_blank";l.rel="noopener noreferrer";}l.textContent=`${a.label} ↗`;rw.appendChild(l);
+}
 });
 c.appendChild(rw);
 }
@@ -1458,4 +1820,3 @@ UI.init();
 </script>
 </body>
 </html>
-```
