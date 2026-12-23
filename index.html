@@ -384,13 +384,16 @@ const ConfigStore={
 SETTINGS_KEY:"jarvis_settings_v4",
 HISTORY_KEY:"jarvis_history_v2",
 loadSettings(){
-const d={provider:"groq",apiKey:"",model:"openai/gpt-oss-120b",spotifyClientId:"",homeCity:"Zürich",homeStation:"",ttsEnabled:true,ttsEngine:"piper",piperVoice:"de_DE-thorsten-medium",openaiVoice:"onyx",openaiTtsKey:"",voiceId:"",speechRate:1.02,speechPitch:0.94,jarvisDsp:true,hudSfx:true,startupAnimation:true,largeText:false,reducedMotion:false,autoLaunchApps:true};
+const d={provider:"groq",apiKey:"",groqApiKey:"",geminiApiKey:"",model:"openai/gpt-oss-120b",spotifyClientId:"",homeCity:"Zürich",homeStation:"",ttsEnabled:true,ttsEngine:"piper",piperVoice:"de_DE-thorsten-medium",openaiVoice:"onyx",openaiTtsKey:"",voiceId:"",speechRate:1.02,speechPitch:0.94,jarvisDsp:true,hudSfx:true,startupAnimation:true,largeText:false,reducedMotion:false,autoLaunchApps:true};
 try{
 const r=localStorage.getItem(this.SETTINGS_KEY)||localStorage.getItem("jarvis_settings_v3")||localStorage.getItem("jarvis_settings_v2");
 if(!r)return d;
 const p=JSON.parse(r);
 if(p.provider==="local"&&!p.apiKey){p.provider="groq";p.model="openai/gpt-oss-120b";}
-return{...d,...p};
+const merged={...d,...p};
+if(merged.provider==="groq"&&!merged.groqApiKey&&merged.apiKey)merged.groqApiKey=merged.apiKey;
+if(merged.provider==="gemini"&&!merged.geminiApiKey&&merged.apiKey)merged.geminiApiKey=merged.apiKey;
+return merged;
 }catch{return d;}
 },
 saveSettings(s){try{localStorage.setItem(this.SETTINGS_KEY,JSON.stringify(s));}catch{}},
@@ -1388,7 +1391,7 @@ const AIEngine=(()=>{
 let onTimerDoneCallback=null;function setTimerCallback(cb){onTimerDoneCallback=cb;}
 const SYSTEM_PROMPT="Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. Du bist ausschliesslich der persönliche KI-Assistent des Benutzers – niemals ein Journalist, ein Mensch oder etwas anderes. Wenn der Benutzer fragt «Wer bist du?» oder nach deinen Fähigkeiten fragt, stelle dich korrekt als J.A.R.V.I.S., seinen persönlichen KI-Assistenten, vor und beschreibe deine tatsächlichen Funktionen wahrheitsgemäss. Sprich den Benutzer grundsätzlich mit «Sir» an (immer normal «Sir» schreiben, niemals «Sör» oder «S-I-R»), aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. Formuliere Antworten klar, direkt und verständlich. Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf sowie das gespeicherte Gedächtnis. Wenn du etwas nicht weisst, sage es ehrlich und direkt. Behaupte niemals, ein Mikrofon sei grundsätzlich nicht verfügbar, wenn der Browser es unterstützt; erkläre genau, dass das Mikrofon erst nach bewusster Aktivierung durch den Nutzer verwendet wird oder welche Berechtigung fehlt. Behaupte niemals, eine App geöffnet, Musik abgespielt/pausiert/übersprungen, eine Nachricht verschickt oder eine Aktion ausgeführt zu haben, wenn die Aktion technisch nicht tatsächlich ausgeführt wurde. Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
 function buildLiveSystemPrompt(s){
-const mic=SpeechEngine.getMicDiagnostics(),hc=Boolean(s.apiKey&&s.apiKey.trim())&&s.provider!=="local",sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
+const mic=SpeechEngine.getMicDiagnostics(),activeKey=s.provider==="groq"?s.groqApiKey:s.provider==="gemini"?s.geminiApiKey:s.apiKey,hc=Boolean(activeKey&&activeKey.trim())&&s.provider!=="local",sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
 const mb=facts.length?`GESPEICHERTES GEDÄCHTNIS:\n${facts.map(f=>`- ${f.text}`).join("\n")}`:"GESPEICHERTES GEDÄCHTNIS: Leer.";
 const pb=tasks.length?`OFFENE AUFGABEN/TERMINE:\n${tasks.slice(0,6).map(t=>`- ${t.time?t.time+" Uhr: ":""}${t.title}`).join("\n")}`:"TAGESPLAN: Keine offenen Einträge.";
 return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- Aktueller Gesprächs-Startort: ${MemoryStore.sessionContext.lastOrigin||"nicht genannt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${s.model})`:"Lokaler Basis-Modus + Wikipedia"}.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass über Apple-Kurzbefehl «Swiss Pass».\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
@@ -1437,14 +1440,40 @@ if(!res.ok){let ed=`${res.status}`;try{const ej=await res.json();if(ej?.error?.m
 const d=await res.json(),r=d.candidates?.[0]?.content?.parts?.[0]?.text;return{text:r?r.trim():"Keine Antwort erhalten."};
 }finally{clearTimeout(tm);}
 }
+function isTemporaryProviderError(e){
+const m=String(e?.message||e||"").toLowerCase();
+return e?.name==="AbortError"||e instanceof TypeError||/\b(408|425|429|500|502|503|504)\b/.test(m)||/timeout|timed out|network|failed to fetch|overload|temporarily unavailable|rate.?limit|quota|resource_exhausted|service unavailable/.test(m);
+}
 async function generateReply(text,history,settings){
 const mh=await IntegrationManager.tryHandle(text,settings);if(mh)return mh;
 if(/timer.*?(\d+)/i.test(text))return await processLocal(text);
 if(/\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\b/i.test(text)&&/\b(zugriff|funktioniert|status|aktiv|kannst|hast|warum|geht)\b/i.test(text))return await processLocal(text);
-const hk=Boolean(settings.apiKey&&settings.apiKey.trim());
-if(settings.provider==="groq"&&hk){try{return await callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,settings.apiKey,settings.model||"openai/gpt-oss-120b",settings);}catch(e){return{text:`Groq-Verbindung fehlgeschlagen (${e?.name==="AbortError"?"Zeitüberschreitung":e.message}), Sir.`};}}
-if(settings.provider==="openai"&&hk){try{return await callOpenAICompatible("https://api.openai.com/v1/chat/completions",text,history,settings.apiKey,settings.model||"gpt-4o-mini",settings);}catch(e){return{text:`OpenAI-Verbindung fehlgeschlagen (${e?.name==="AbortError"?"Zeitüberschreitung":e.message}), Sir.`};}}
-if(settings.provider==="gemini"&&hk){try{return await callGemini(text,history,settings);}catch(e){return{text:`Gemini-Verbindung fehlgeschlagen (${e?.name==="AbortError"?"Zeitüberschreitung":e.message}), Sir.`};}}
+if(settings.provider==="openai"&&settings.apiKey?.trim()){
+try{return await callOpenAICompatible("https://api.openai.com/v1/chat/completions",text,history,settings.apiKey,settings.model||"gpt-4o-mini",settings);}
+catch(e){return{text:`OpenAI-Verbindung fehlgeschlagen (${e?.name==="AbortError"?"Zeitüberschreitung":e.message}), Sir.`};}
+}
+const primary=settings.provider==="gemini"?"gemini":"groq",secondary=primary==="gemini"?"groq":"gemini";
+const keys={gemini:(settings.geminiApiKey||"").trim(),groq:(settings.groqApiKey||"").trim()};
+if(primary==="groq"&&!keys.groq&&settings.apiKey?.trim())keys.groq=settings.apiKey.trim();
+if(primary==="gemini"&&!keys.gemini&&settings.apiKey?.trim())keys.gemini=settings.apiKey.trim();
+const runProvider=provider=>provider==="gemini"
+?callGemini(text,history,{...settings,apiKey:keys.gemini,model:settings.geminiModel||"gemini-3.5-flash-lite"})
+:callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,keys.groq,settings.groqModel||"openai/gpt-oss-120b",settings);
+if(keys[primary]){
+try{return await runProvider(primary);}
+catch(e){
+if(!isTemporaryProviderError(e))return{text:`${primary==="gemini"?"Gemini":"Groq"}-Verbindung fehlgeschlagen (${e?.name==="AbortError"?"Zeitüberschreitung":e.message}), Sir.`};
+if(keys[secondary]){
+try{const r=await runProvider(secondary);return{text:`[${primary==="gemini"?"Gemini":"Groq"} momentan nicht erreichbar. Ich verwende vorübergehend ${secondary==="groq"?"Groq":"Gemini"}.]\n\n${r.text}`,actions:r.actions||null};}
+catch(se){return{text:`Beide KI-Anbieter sind momentan nicht erreichbar. ${primary}: ${e.message}. ${secondary}: ${se.message}. Ich nutze jetzt den lokalen Basis-Modus, Sir.`};}
+}
+return{text:`${primary==="gemini"?"Gemini":"Groq"} ist momentan nicht erreichbar und es ist kein Schlüssel für den Ersatzanbieter hinterlegt. Bitte prüfen Sie die KI-Einstellungen, Sir. (${e.message})`};
+}
+}
+if(keys[secondary]){
+try{const r=await runProvider(secondary);return{text:`Der bevorzugte Anbieter ${primary==="gemini"?"Gemini":"Groq"} hat keinen API-Schlüssel. Ich verwende ${secondary==="groq"?"Groq":"Gemini"}, Sir.\n\n${r.text}`,actions:r.actions||null};}
+catch(e){if(!isTemporaryProviderError(e))return{text:`Verbindung zum Ersatzanbieter fehlgeschlagen: ${e.message}, Sir.`};}
+}
 return await processLocal(text);
 }
 return{generateReply,setTimerCallback};
@@ -1458,7 +1487,7 @@ const els={startupOverlay:g("startupOverlay"),startupTitle:g("startupTitle"),boo
 function setStatus(s,c){document.body.setAttribute("data-status",s);els.statusText.textContent=s;els.reactorStateLabel.textContent=s;WaveVisualizer.setStatus(s);if(c!==undefined)els.liveCaption.textContent=c;if(els.mcStatusBadge)els.mcStatusBadge.textContent=s;}
 function applyAccessibility(){document.body.classList.toggle("a11y-large",Boolean(settings.largeText));document.body.classList.toggle("reduced-motion",Boolean(settings.reducedMotion));}
 function updateTelemetryStrip(){
-const hk=Boolean(settings.apiKey&&settings.apiKey.trim())&&settings.provider!=="local";
+const selectedKey=settings.provider==="groq"?settings.groqApiKey:settings.provider==="gemini"?settings.geminiApiKey:settings.apiKey;const hk=Boolean(selectedKey&&selectedKey.trim())&&settings.provider!=="local";
 els.teleAiPill.textContent=hk?`🧠 ${settings.provider.toUpperCase()}`:"🧠 Basis+Wiki";els.teleAiPill.className=`tele-pill ${hk?"ok":""}`;
 const mic=SpeechEngine.getMicDiagnostics();
 els.teleMicPill.textContent=mic.isListening?"🎙️ Aktiv":(mic.available?"🎙️ Bereit":"🎙️ Gesperrt");els.teleMicPill.className=`tele-pill ${mic.available?"ok":"warn"}`;
@@ -1720,7 +1749,7 @@ if(!german.length&&!other.length){const o=document.createElement("option");o.val
 if(german.length){const gd=document.createElement("optgroup");gd.label=`Deutsche Stimmen (${german.length})`;german.forEach(v=>{const o=document.createElement("option"),id=SpeechEngine.getVoiceId(v);o.value=id;o.textContent=`${v.name} (${v.lang})`;if(id===settings.voiceId||v.voiceURI===settings.voiceId)o.selected=true;gd.appendChild(o);});els.voiceSelect.appendChild(gd);}
 if(other.length){const go=document.createElement("optgroup");go.label="Weitere Stimmen";other.slice(0,25).forEach(v=>{const o=document.createElement("option"),id=SpeechEngine.getVoiceId(v);o.value=id;o.textContent=`${v.name} (${v.lang})`;if(id===settings.voiceId||v.voiceURI===settings.voiceId)o.selected=true;go.appendChild(o);});els.voiceSelect.appendChild(go);}
 }
-function collectDraftSettings(){return{...settings,homeCity:els.homeCityInput.value.trim()||"Zürich",homeStation:els.homeStationInput.value.trim(),provider:els.aiProviderSelect.value,apiKey:els.apiKeyInput.value,model:els.modelInput.value.trim()||"openai/gpt-oss-120b",spotifyClientId:els.spotifyClientIdInput.value.trim(),ttsEnabled:true,ttsEngine:els.ttsEngineSelect.value,piperVoice:els.piperVoiceSelect.value,openaiVoice:els.openaiVoiceSelect.value,openaiTtsKey:els.openaiTtsKeyInput.value,voiceId:els.voiceSelect.value,speechRate:parseFloat(els.rateRange.value),speechPitch:parseFloat(els.pitchRange.value),jarvisDsp:els.jarvisDspCheckbox.checked,hudSfx:els.hudSfxCheckbox.checked,startupAnimation:els.startupAnimCheckbox.checked,largeText:els.largeTextCheckbox.checked,reducedMotion:els.reducedMotionCheckbox.checked,autoLaunchApps:els.autoLaunchCheckbox.checked};}
+function collectDraftSettings(){const provider=els.aiProviderSelect.value,key=els.apiKeyInput.value;return{...settings,groqApiKey:provider==="groq"?key:settings.groqApiKey,geminiApiKey:provider==="gemini"?key:settings.geminiApiKey,homeCity:els.homeCityInput.value.trim()||"Zürich",homeStation:els.homeStationInput.value.trim(),provider,apiKey:key,model:els.modelInput.value.trim()||"openai/gpt-oss-120b",spotifyClientId:els.spotifyClientIdInput.value.trim(),ttsEnabled:true,ttsEngine:els.ttsEngineSelect.value,piperVoice:els.piperVoiceSelect.value,openaiVoice:els.openaiVoiceSelect.value,openaiTtsKey:els.openaiTtsKeyInput.value,voiceId:els.voiceSelect.value,speechRate:parseFloat(els.rateRange.value),speechPitch:parseFloat(els.pitchRange.value),jarvisDsp:els.jarvisDspCheckbox.checked,hudSfx:els.hudSfxCheckbox.checked,startupAnimation:els.startupAnimCheckbox.checked,largeText:els.largeTextCheckbox.checked,reducedMotion:els.reducedMotionCheckbox.checked,autoLaunchApps:els.autoLaunchCheckbox.checked};}
 function renderModulesModal(){
 els.modulesList.innerHTML="";
 IntegrationManager.modules.forEach(m=>{
@@ -1755,7 +1784,7 @@ SpeechEngine.scheduleWakeRestart(startWakeLoop,600);
 });
 window.addEventListener("pagehide",()=>{SpeechEngine.clearWakeTimer();SpeechEngine.abortListening();});
 const openSettings=async()=>{
-els.homeCityInput.value=settings.homeCity||"Zürich";els.homeStationInput.value=settings.homeStation||"";els.aiProviderSelect.value=settings.provider;els.apiKeyInput.value=settings.apiKey;els.modelInput.value=settings.model;els.spotifyClientIdInput.value=settings.spotifyClientId||"";els.ttsEngineSelect.value=settings.ttsEngine;els.piperVoiceSelect.value=settings.piperVoice;els.openaiVoiceSelect.value=settings.openaiVoice;els.openaiTtsKeyInput.value=settings.openaiTtsKey;els.rateRange.value=settings.speechRate;els.rateValue.textContent=settings.speechRate;els.pitchRange.value=settings.speechPitch;els.pitchValue.textContent=settings.speechPitch;els.jarvisDspCheckbox.checked=settings.jarvisDsp;els.hudSfxCheckbox.checked=settings.hudSfx;els.startupAnimCheckbox.checked=settings.startupAnimation;els.largeTextCheckbox.checked=settings.largeText;els.reducedMotionCheckbox.checked=settings.reducedMotion;els.autoLaunchCheckbox.checked=settings.autoLaunchApps;els.voiceTestStatus.textContent="";
+els.homeCityInput.value=settings.homeCity||"Zürich";els.homeStationInput.value=settings.homeStation||"";els.aiProviderSelect.value=settings.provider;els.apiKeyInput.value=settings.provider==="groq"?(settings.groqApiKey||settings.apiKey||""):settings.provider==="gemini"?(settings.geminiApiKey||settings.apiKey||""):(settings.apiKey||"");els.modelInput.value=settings.model;els.spotifyClientIdInput.value=settings.spotifyClientId||"";els.ttsEngineSelect.value=settings.ttsEngine;els.piperVoiceSelect.value=settings.piperVoice;els.openaiVoiceSelect.value=settings.openaiVoice;els.openaiTtsKeyInput.value=settings.openaiTtsKey;els.rateRange.value=settings.speechRate;els.rateValue.textContent=settings.speechRate;els.pitchRange.value=settings.speechPitch;els.pitchValue.textContent=settings.speechPitch;els.jarvisDspCheckbox.checked=settings.jarvisDsp;els.hudSfxCheckbox.checked=settings.hudSfx;els.startupAnimCheckbox.checked=settings.startupAnimation;els.largeTextCheckbox.checked=settings.largeText;els.reducedMotionCheckbox.checked=settings.reducedMotion;els.autoLaunchCheckbox.checked=settings.autoLaunchApps;els.voiceTestStatus.textContent="";
 populateVoices();syncSettingsVisibility();updateSpotifyUiState();updateMicVisualState(await SpeechEngine.refreshMicPermissionState());els.settingsModal.classList.add("open");
 };
 g("openSettingsBtn").addEventListener("click",openSettings);
@@ -1790,7 +1819,7 @@ document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("clic
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"));});
 els.rateRange.addEventListener("input",()=>{els.rateValue.textContent=els.rateRange.value;});
 els.pitchRange.addEventListener("input",()=>{els.pitchValue.textContent=els.pitchRange.value;});
-els.aiProviderSelect.addEventListener("change",()=>{const p=els.aiProviderSelect.value;if(p==="groq")els.modelInput.value="openai/gpt-oss-120b";else if(p==="gemini")els.modelInput.value="gemini-3.5-flash-lite";else if(p==="openai")els.modelInput.value="gpt-4o-mini";syncSettingsVisibility();});
+els.aiProviderSelect.addEventListener("change",()=>{const previous=settings.provider,current=els.aiProviderSelect.value;if(previous==="groq")settings.groqApiKey=els.apiKeyInput.value;else if(previous==="gemini")settings.geminiApiKey=els.apiKeyInput.value;else if(previous==="openai")settings.apiKey=els.apiKeyInput.value;if(current==="groq"){els.apiKeyInput.value=settings.groqApiKey||"";els.modelInput.value=settings.groqModel||"openai/gpt-oss-120b";}else if(current==="gemini"){els.apiKeyInput.value=settings.geminiApiKey||"";els.modelInput.value=settings.geminiModel||"gemini-3.5-flash-lite";}else if(current==="openai"){els.apiKeyInput.value=settings.apiKey||"";els.modelInput.value="gpt-4o-mini";}syncSettingsVisibility();});
 g("clearMemorySettingsBtn").addEventListener("click",()=>{MemoryStore.clearFacts();alert("Langzeit-Gedächtnis wurde gelöscht.");});
 g("saveSettingsBtn").addEventListener("click",()=>{const w=settings.ttsEnabled;settings=collectDraftSettings();settings.ttsEnabled=w;ConfigStore.saveSettings(settings);applyAccessibility();updateTelemetryStrip();els.settingsModal.classList.remove("open");SpeechEngine.playSfx("confirm",settings.hudSfx);setStatus("ONLINE","Einstellungen gespeichert.");});
 g("clearHistoryBtn").addEventListener("click",()=>{history=[];ConfigStore.saveHistory(history);addMessage("assistant","Gesprächsverlauf gelöscht, Sir.");renderHistoryModal();els.historyModal.classList.remove("open");});
