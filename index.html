@@ -362,6 +362,68 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 (()=>{
 "use strict";
 
+/* SYSTEM SETTINGS NAVIGATION */
+function settingsNavShowHome(){
+ const root=document.getElementById("settingsCategoryHome"),pages=document.getElementById("settingsCategoryPages");
+ if(root)root.style.display="grid";
+ if(pages)pages.querySelectorAll(".settings-category-page").forEach(p=>p.style.display="none");
+ const back=document.getElementById("settingsCategoryBack");
+ if(back)back.style.display="none";
+}
+(function buildSettingsNavigation(){
+ const modal=document.getElementById("settingsModal"),card=modal&&modal.querySelector(".modal-card");
+ if(!card||document.getElementById("settingsCategoryHome"))return;
+ const header=card.querySelector(".modal-header");
+ const original=[...card.children].filter(n=>n!==header);
+ const home=document.createElement("div");home.id="settingsCategoryHome";home.className="settings-category-grid";
+ const pages=document.createElement("div");pages.id="settingsCategoryPages";
+ const footer=document.createElement("div");footer.className="settings-global-footer";
+ const categories=[
+  {id:"general",title:"Allgemeines",desc:"Wohnort und Standard-Bahnhof",icon:"📍"},
+  {id:"ai",title:"KI-Modus & Intelligenz",desc:"Groq, Gemini, API-Schlüssel und Modelle",icon:"🧠"},
+  {id:"spotify",title:"Spotify",desc:"Verbindung und Wiedergabe",icon:"🎵"},
+  {id:"voice",title:"Stimme & Sprache",desc:"Mikrofon, Spracherkennung und Stimmen",icon:"🎙️"},
+  {id:"interface",title:"Bedienung & Oberfläche",desc:"Animationen, Effekte und Barrierefreiheit",icon:"⚙️"},
+  {id:"privacy",title:"Datenschutz & System",desc:"Speicher und Sicherheitsinformationen",icon:"🛡️"}
+ ];
+ const pageMap={};
+ categories.forEach(c=>{
+  const page=document.createElement("section");page.className="settings-category-page";page.id="settingsPage_"+c.id;page.style.display="none";
+  const title=document.createElement("h3");title.className="settings-category-title";title.textContent=c.title;page.appendChild(title);pages.appendChild(page);pageMap[c.id]=page;
+  const btn=document.createElement("button");btn.type="button";btn.className="settings-category-card";btn.innerHTML='<span class="settings-category-icon">'+c.icon+'</span><span class="settings-category-copy"><strong>'+c.title+'</strong><small>'+c.desc+'</small></span><span class="settings-category-arrow">›</span>';
+  btn.addEventListener("click",()=>{home.style.display="none";pages.querySelectorAll(".settings-category-page").forEach(p=>p.style.display="none");page.style.display="flex";back.style.display="inline-flex";});
+  home.appendChild(btn);
+ });
+ const back=document.createElement("button");back.type="button";back.id="settingsCategoryBack";back.className="settings-category-back";back.textContent="← Alle Kategorien";back.style.display="none";back.addEventListener("click",settingsNavShowHome);
+ const style=document.createElement("style");style.textContent='.settings-category-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}.settings-category-card{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:13px 15px;text-align:left;border:1px solid var(--cyan-border);border-radius:14px;background:rgba(0,240,255,.045);color:var(--text);cursor:pointer}.settings-category-card:active{background:rgba(0,240,255,.12)}.settings-category-icon{font-size:25px;width:34px;text-align:center}.settings-category-copy{display:flex;flex:1;flex-direction:column;gap:4px}.settings-category-copy strong{font-size:.96rem;letter-spacing:.02em}.settings-category-copy small{font-size:.78rem;color:var(--muted);line-height:1.35}.settings-category-arrow{font-size:25px;color:var(--cyan)}.settings-category-page{flex-direction:column;gap:10px}.settings-category-title{font-size:1.05rem;color:var(--cyan);letter-spacing:.08em;margin:8px 0}.settings-category-back{border:1px solid var(--cyan-border);border-radius:10px;background:transparent;color:var(--cyan);padding:10px 13px;min-height:42px;cursor:pointer}.settings-global-footer{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(180deg,transparent,var(--panel) 18%);z-index:3}.settings-global-footer .primary-btn{width:100%;min-height:48px}@media(min-width:600px){.settings-category-grid{grid-template-columns:1fr 1fr}}';
+ card.insertBefore(style,header.nextSibling);card.insertBefore(home,header.nextSibling);card.insertBefore(back,home.nextSibling);card.insertBefore(pages,back.nextSibling);
+ const ids={general:["homeCityInput","homeStationInput"],ai:["aiProviderSelect","groqApiKeyInput","geminiApiKeyInput","apiKeyInput","modelInput"],spotify:["spotifyClientIdInput","spotifyConnectBtn","spotifyDisconnectBtn","copySpotifyRedirectBtn"],voice:["micDiagnosticsBox","checkMicBtn","ttsEngineSelect","piperVoiceSelect","downloadPiperBtn","clearPiperBtn","piperStatusBox","openaiVoiceSelect","openaiTtsKeyInput","voiceSelect","rateRange","pitchRange","testVoiceBtn"],interface:["jarvisDspCheckbox","hudSfxCheckbox","startupAnimCheckbox","largeTextCheckbox","reducedMotionCheckbox","autoLaunchCheckbox"],privacy:["clearMemorySettingsBtn"]};
+ function categoryFor(node){
+  const text=(node.textContent||"").toLowerCase(),found=new Set();
+  node.querySelectorAll("[id]").forEach(el=>{for(const [cat,list] of Object.entries(ids))if(list.includes(el.id))found.add(cat);});
+  for(const [cat,list] of Object.entries(ids))if(node.id&&list.includes(node.id))found.add(cat);
+  if(found.size)return [...found][0];
+  if(/datenschutz|localstorage|sicherheit/.test(text))return "privacy";
+  if(/mikrofon|stimme|sprache|piper|sprachgeschwindigkeit|tonhöhe/.test(text))return "voice";
+  if(/spotify|redirect uri/.test(text))return "spotify";
+  if(/ki-intelligenz|groq|gemini|openai api|ki-modell/.test(text))return "ai";
+  if(/startup|hud-sound|barrierefreiheit|animation|apps bei befehl/.test(text))return "interface";
+  return "general";
+ }
+ original.forEach(node=>{
+  if(node.tagName==="HR")return;
+  if(node.querySelector&&node.querySelector("#saveSettingsBtn")){
+   const save=node.querySelector("#saveSettingsBtn");footer.appendChild(save);node.remove();return;
+  }
+  if(node.querySelector&&node.querySelector("#clearMemorySettingsBtn")){
+   const clear=node.querySelector("#clearMemorySettingsBtn");pageMap.privacy.appendChild(clear);node.remove();return;
+  }
+  const cat=categoryFor(node);pageMap[cat].appendChild(node);
+ });
+ card.appendChild(footer);
+ card.style.gap="10px";
+})();
+
 /* 0. ICON */
 (function(){try{const s=180,c=document.createElement("canvas");c.width=s;c.height=s;const x=c.getContext("2d");x.fillStyle="#020611";x.fillRect(0,0,s,s);const g=x.createRadialGradient(90,90,8,90,90,82);g.addColorStop(0,"rgba(0,240,255,0.45)");g.addColorStop(1,"rgba(2,6,17,0)");x.fillStyle=g;x.fillRect(0,0,s,s);x.strokeStyle="#00f0ff";x.lineWidth=7;x.setLineDash([24,10]);x.beginPath();x.arc(90,90,62,0,Math.PI*2);x.stroke();x.setLineDash([]);x.strokeStyle="#0088ff";x.lineWidth=5;x.beginPath();x.arc(90,90,42,0,Math.PI*2);x.stroke();x.fillStyle="#00f0ff";x.beginPath();x.arc(90,90,20,0,Math.PI*2);x.fill();const l=document.getElementById("appleTouchIcon");if(l)l.href=c.toDataURL("image/png");}catch{}})();
 
@@ -1798,7 +1860,7 @@ SpeechEngine.scheduleWakeRestart(startWakeLoop,600);
 window.addEventListener("pagehide",()=>{SpeechEngine.clearWakeTimer();SpeechEngine.abortListening();});
 const openSettings=async()=>{
 els.homeCityInput.value=settings.homeCity||"Zürich";els.homeStationInput.value=settings.homeStation||"";els.aiProviderSelect.value=settings.provider;els.groqApiKeyInput.value=settings.groqApiKey||((settings.provider==="groq")?settings.apiKey:"")||"";els.geminiApiKeyInput.value=settings.geminiApiKey||((settings.provider==="gemini")?settings.apiKey:"")||"";els.apiKeyInput.value=settings.apiKey||"";els.modelInput.value=settings.model;els.spotifyClientIdInput.value=settings.spotifyClientId||"";els.ttsEngineSelect.value=settings.ttsEngine;els.piperVoiceSelect.value=settings.piperVoice;els.openaiVoiceSelect.value=settings.openaiVoice;els.openaiTtsKeyInput.value=settings.openaiTtsKey;els.rateRange.value=settings.speechRate;els.rateValue.textContent=settings.speechRate;els.pitchRange.value=settings.speechPitch;els.pitchValue.textContent=settings.speechPitch;els.jarvisDspCheckbox.checked=settings.jarvisDsp;els.hudSfxCheckbox.checked=settings.hudSfx;els.startupAnimCheckbox.checked=settings.startupAnimation;els.largeTextCheckbox.checked=settings.largeText;els.reducedMotionCheckbox.checked=settings.reducedMotion;els.autoLaunchCheckbox.checked=settings.autoLaunchApps;els.voiceTestStatus.textContent="";
-populateVoices();syncSettingsVisibility();updateSpotifyUiState();updateMicVisualState(await SpeechEngine.refreshMicPermissionState());els.settingsModal.classList.add("open");
+populateVoices();syncSettingsVisibility();updateSpotifyUiState();updateMicVisualState(await SpeechEngine.refreshMicPermissionState());settingsNavShowHome();els.settingsModal.classList.add("open");
 };
 g("openSettingsBtn").addEventListener("click",openSettings);
 els.teleAiPill.addEventListener("click",openSettings);els.teleMicPill.addEventListener("click",openSettings);els.teleSpotPill.addEventListener("click",openSettings);
