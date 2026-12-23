@@ -800,13 +800,25 @@ async function getDevices(cid=""){return await spotifyApi("/me/player/devices",{
 async function getPlaybackState(cid=""){return await spotifyApi("/me/player",{clientId:cid});}
 async function getCurrentlyPlaying(cid=""){return await spotifyApi("/me/player/currently-playing",{clientId:cid});}
 async function resolveDeviceId(cid=""){
-const dr=await getDevices(cid);if(!dr.ok)return{ok:false,message:dr.message,code:dr.code};
-const devs=dr.data?.devices||[];
-if(!devs.length)return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Kein aktives Spotify-Gerät gefunden, Sir. Öffnen Sie Spotify auf Ihrem iPhone oder Computer, damit es erkannt wird."};
-const active=devs.find(d=>d.is_active);
-if(active)return{ok:true,device:active};
-const candidate=devs.find(d=>!d.is_restricted)||devs[0];
-return{ok:true,device:candidate,needsTransfer:true};
+const dr=await getDevices(cid);
+const devs=dr.ok?(dr.data?.devices||[]):[];
+const active=devs.find(d=>d?.is_active&&d?.id);
+if(active)return{ok:true,device:active,source:"devices"};
+const candidate=devs.find(d=>d?.id&&!d?.is_restricted)||devs.find(d=>d?.id);
+if(candidate)return{ok:true,device:candidate,needsTransfer:!candidate.is_active,source:"devices"};
+if(!dr.ok&&dr.code!=="NO_ACTIVE_DEVICE")return{ok:false,message:dr.message,code:dr.code};
+
+// Spotify can return an empty device list while the playback endpoint still
+// reports the device currently associated with the user's playback session.
+const state=await getPlaybackState(cid);
+const stateDevice=state.ok?state.data?.device:null;
+if(stateDevice){
+return{ok:true,device:stateDevice,needsTransfer:!stateDevice.is_active&&Boolean(stateDevice.id),source:"playback"};
+}
+const detail=state.ok&&state.status===204
+?"Spotify meldet derzeit keine aktive Wiedergabe."
+:state.message||"Der aktuelle Wiedergabestatus enthält kein Gerät.";
+return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Spotify hat in der Geräteliste kein steuerbares Gerät gemeldet. Auch die zweite Prüfung über den Wiedergabestatus hat kein Gerät gefunden. "+detail+" Bitte Spotify auf dem iPhone öffnen und dort kurz die Wiedergabe starten."};
 }
 async function play({clientId="",uri=null,contextUri=null}={}){
 const dv=await resolveDeviceId(clientId);if(!dv.ok)return dv;
