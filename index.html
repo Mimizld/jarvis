@@ -413,7 +413,9 @@ function settingsNavShowHome(){
  original.forEach(node=>{
   if(node.tagName==="HR")return;
   if(node.querySelector&&node.querySelector("#saveSettingsBtn")){
-   const save=node.querySelector("#saveSettingsBtn");footer.appendChild(save);node.remove();return;
+   const save=node.querySelector("#saveSettingsBtn"),clear=node.querySelector("#clearMemorySettingsBtn");
+   if(clear)pageMap.privacy.appendChild(clear);
+   footer.appendChild(save);node.remove();return;
   }
   if(node.querySelector&&node.querySelector("#clearMemorySettingsBtn")){
    const clear=node.querySelector("#clearMemorySettingsBtn");pageMap.privacy.appendChild(clear);node.remove();return;
