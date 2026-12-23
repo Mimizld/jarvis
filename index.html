@@ -1457,8 +1457,8 @@ const keys={gemini:(settings.geminiApiKey||"").trim(),groq:(settings.groqApiKey|
 if(primary==="groq"&&!keys.groq&&settings.apiKey?.trim())keys.groq=settings.apiKey.trim();
 if(primary==="gemini"&&!keys.gemini&&settings.apiKey?.trim())keys.gemini=settings.apiKey.trim();
 const runProvider=provider=>provider==="gemini"
-?callGemini(text,history,{...settings,apiKey:keys.gemini,model:settings.geminiModel||"gemini-3.5-flash-lite"})
-:callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,keys.groq,settings.groqModel||"openai/gpt-oss-120b",settings);
+?callGemini(text,history,{...settings,provider:"gemini",apiKey:keys.gemini,model:settings.geminiModel||"gemini-3.5-flash-lite"})
+:callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,keys.groq,settings.groqModel||"openai/gpt-oss-120b",{...settings,provider:"groq",apiKey:keys.groq});
 if(keys[primary]){
 try{return await runProvider(primary);}
 catch(e){
