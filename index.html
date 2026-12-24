@@ -1541,7 +1541,7 @@ try{return await runProvider(primary);}
 catch(e){
 if(keys[secondary]){
 try{const r=await runProvider(secondary);return{text:`[${primary==="gemini"?"Gemini":"Groq"} momentan nicht erreichbar. Ich verwende vorübergehend ${secondary==="groq"?"Groq":"Gemini"}.]\n\n${r.text}`,actions:r.actions||null};}
-catch(se){return{text:`Beide KI-Anbieter sind momentan nicht erreichbar. ${primary}: ${e.message}. ${secondary}: ${se.message}. Ich nutze jetzt den lokalen Basis-Modus, Sir.`};}
+catch(se){const local=await processLocal(text);return{text:`Beide KI-Anbieter sind momentan nicht erreichbar (${primary}: ${e.message}; ${secondary}: ${se.message}). Ich antworte im lokalen Basis-Modus.\n\n${local.text}`,actions:local.actions||null};}
 }
 return{text:`${primary==="gemini"?"Gemini":"Groq"} ist momentan nicht erreichbar und es ist kein Schlüssel für den Ersatzanbieter hinterlegt. Bitte prüfen Sie die KI-Einstellungen, Sir. (${e.message})`};
 }
