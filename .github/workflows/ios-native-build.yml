@@ -1,0 +1,47 @@
+name: Native iOS feasibility build
+
+on:
+  push:
+    branches:
+      - feature/native-ios-spike
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project ios/JarvisNative.xcodeproj -scheme JarvisNative
+
+      - name: Build for iOS Simulator
+        run: >-
+          xcodebuild
+          -project ios/JarvisNative.xcodeproj
+          -scheme JarvisNative
+          -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath ios/build
+          CODE_SIGNING_ALLOWED=NO
+          build
+
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-native-ios-simulator
+          path: ios/build/Build/Products/Debug-iphonesimulator/JARVIS.app
+          if-no-files-found: error
