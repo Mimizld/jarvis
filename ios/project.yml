@@ -1,0 +1,27 @@
+name: JarvisNative
+options:
+  bundleIdPrefix: ch.jarvis
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  SpotifyiOS:
+    url: https://github.com/spotify/ios-sdk.git
+    from: 5.0.1
+targets:
+  JarvisNative:
+    type: application
+    platform: iOS
+    sources:
+      - path: JarvisNative
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.jarvis.native
+        PRODUCT_NAME: JARVIS
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: JarvisNative/Info.plist
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - package: SpotifyiOS
+        product: SpotifyiOS
