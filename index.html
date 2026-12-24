@@ -1324,25 +1324,35 @@ return items;
 
 async function summarizeNewsGermanIfPossible(newsItems,settings){
 if(!newsItems.length)return null;
-const hasCloud=Boolean(settings.apiKey&&settings.apiKey.trim())&&settings.provider!=="local";
-if(!hasCloud)return newsItems.map(n=>`• ${n.cat}: ${n.text}`).join("\n");
-
 const rawList=newsItems.map(n=>`[${n.cat}] ${n.text}`).join("\n");
 const prompt=`Fasse exakt diese verifizierten Schlagzeilen kurz auf Deutsch (Schweizer Rechtschreibung ss, kein ß, ohne Spoiler, ohne Spekulationen, maximal 1 knapper Stichpunkt pro Zeile, kein Markdown):\n${rawList}`;
-const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),7000);
+const fallback=()=>newsItems.map(n=>`• ${n.cat}: ${n.text}`).join("\n");
+const request=async(provider,key,model)=>{
+if(!key)return null;
+const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),10000);
 try{
-if(settings.provider==="groq"||settings.provider==="openai"){
-const ep=settings.provider==="groq"?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions";
-const mdl=settings.model||(settings.provider==="groq"?"openai/gpt-oss-120b":"gpt-4o-mini");
-const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${settings.apiKey.trim()}`},body:JSON.stringify({model:mdl,messages:[{role:"system",content:"Du fasst ausschliesslich gegebene Fakten kurz auf Deutsch zusammen, ohne etwas zu erfinden."},{role:"user",content:prompt}],temperature:0.3}),signal:ctrl.signal});
-if(r.ok){const d=await r.json();const txt=d.choices?.[0]?.message?.content?.trim();if(txt)return txt;}
-}else if(settings.provider==="gemini"){
-const mdl=settings.model||"gemini-3.5-flash-lite";
-const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(settings.apiKey.trim())}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}]}),signal:ctrl.signal});
-if(r.ok){const d=await r.json();const txt=d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();if(txt)return txt;}
+if(provider==="gemini"){
+const mdl=model||"gemini-3.5-flash-lite";
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:`Du fasst ausschliesslich gegebene Fakten kurz auf Deutsch zusammen, ohne etwas zu erfinden.\n\n${prompt}`}]}]}),signal:ctrl.signal});
+if(!r.ok)return null;const d=await r.json();return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||null;
 }
-}catch{}finally{clearTimeout(tm);}
-return newsItems.map(n=>`• ${n.cat}: ${n.text}`).join("\n");
+const ep=provider==="openai"?"https://api.openai.com/v1/chat/completions":"https://api.groq.com/openai/v1/chat/completions";
+const mdl=model||(provider==="openai"?"gpt-4o-mini":"openai/gpt-oss-120b");
+const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${key}`},body:JSON.stringify({model:mdl,messages:[{role:"system",content:"Du fasst ausschliesslich gegebene Fakten kurz auf Deutsch zusammen, ohne etwas zu erfinden."},{role:"user",content:prompt}],temperature:0.3}),signal:ctrl.signal});
+if(!r.ok)return null;const d=await r.json();return d.choices?.[0]?.message?.content?.trim()||null;
+}catch{return null;}finally{clearTimeout(tm);}
+};
+if(settings.provider==="openai"){
+return await request("openai",(settings.apiKey||"").trim(),settings.model)||fallback();
+}
+const primary=settings.provider==="gemini"?"gemini":"groq",secondary=primary==="gemini"?"groq":"gemini";
+const keys={gemini:(settings.geminiApiKey||"").trim(),groq:(settings.groqApiKey||"").trim()};
+if(primary==="gemini"&&!keys.gemini)keys.gemini=(settings.apiKey||"").trim();
+if(primary==="groq"&&!keys.groq)keys.groq=(settings.apiKey||"").trim();
+const first=await request(primary,keys[primary],primary==="gemini"?(settings.geminiModel||"gemini-3.5-flash-lite"):(settings.groqModel||"openai/gpt-oss-120b"));
+if(first)return first;
+const second=await request(secondary,keys[secondary],secondary==="gemini"?(settings.geminiModel||"gemini-3.5-flash-lite"):(settings.groqModel||"openai/gpt-oss-120b"));
+return second||fallback();
 }
 
 async function generateMorningBriefing(settings){
@@ -1468,10 +1478,10 @@ const AIEngine=(()=>{
 let onTimerDoneCallback=null;function setTimerCallback(cb){onTimerDoneCallback=cb;}
 const SYSTEM_PROMPT="Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. Du bist ausschliesslich der persönliche KI-Assistent des Benutzers – niemals ein Journalist, ein Mensch oder etwas anderes. Wenn der Benutzer fragt «Wer bist du?» oder nach deinen Fähigkeiten fragt, stelle dich korrekt als J.A.R.V.I.S., seinen persönlichen KI-Assistenten, vor und beschreibe deine tatsächlichen Funktionen wahrheitsgemäss. Sprich den Benutzer grundsätzlich mit «Sir» an (immer normal «Sir» schreiben, niemals «Sör» oder «S-I-R»), aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. Formuliere Antworten klar, direkt und verständlich. Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf sowie das gespeicherte Gedächtnis. Wenn du etwas nicht weisst, sage es ehrlich und direkt. Behaupte niemals, ein Mikrofon sei grundsätzlich nicht verfügbar, wenn der Browser es unterstützt; erkläre genau, dass das Mikrofon erst nach bewusster Aktivierung durch den Nutzer verwendet wird oder welche Berechtigung fehlt. Behaupte niemals, eine App geöffnet, Musik abgespielt/pausiert/übersprungen, eine Nachricht verschickt oder eine Aktion ausgeführt zu haben, wenn die Aktion technisch nicht tatsächlich ausgeführt wurde. Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
 function buildLiveSystemPrompt(s){
-const mic=SpeechEngine.getMicDiagnostics(),activeKey=s.provider==="groq"?s.groqApiKey:s.provider==="gemini"?s.geminiApiKey:s.apiKey,hc=Boolean(activeKey&&activeKey.trim())&&s.provider!=="local",sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
+const mic=SpeechEngine.getMicDiagnostics(),activeKey=s.provider==="groq"?(s.groqApiKey||s.apiKey):s.provider==="gemini"?(s.geminiApiKey||s.apiKey):s.apiKey,hc=Boolean(activeKey&&activeKey.trim())&&s.provider!=="local",activeModel=s.provider==="groq"?(s.groqModel||"openai/gpt-oss-120b"):s.provider==="gemini"?(s.geminiModel||"gemini-3.5-flash-lite"):(s.model||"gpt-4o-mini"),sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
 const mb=facts.length?`GESPEICHERTES GEDÄCHTNIS:\n${facts.map(f=>`- ${f.text}`).join("\n")}`:"GESPEICHERTES GEDÄCHTNIS: Leer.";
 const pb=tasks.length?`OFFENE AUFGABEN/TERMINE:\n${tasks.slice(0,6).map(t=>`- ${t.time?t.time+" Uhr: ":""}${t.title}`).join("\n")}`:"TAGESPLAN: Keine offenen Einträge.";
-return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- Aktueller Gesprächs-Startort: ${MemoryStore.sessionContext.lastOrigin||"nicht genannt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${s.model})`:"Lokaler Basis-Modus + Wikipedia"}.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass über Apple-Kurzbefehl «Swiss Pass».\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
+return `${SYSTEM_PROMPT}\n\nAKTUELLER SYSTEMSTATUS:\n- Wohnort / Bahnhof: ${s.homeCity||"Zürich"} / ${MobilityModule.resolveHomeStation(s)||"nicht gesetzt"}.\n- Aktueller Gesprächs-Startort: ${MemoryStore.sessionContext.lastOrigin||"nicht genannt"}.\n- KI: ${hc?`${s.provider.toUpperCase()} (${activeModel})`:"Lokaler Basis-Modus + Wikipedia"}. Groq und Gemini sind als getrennte Anbieter gespeichert; wenn der bevorzugte Anbieter ausfällt, darf automatisch der andere mit eigenem Schlüssel verwendet werden.\n- Mikrofon: ${mic.label}. Aktivierung nur per Taste.\n- Spotify: ${sp.connected?"OAuth PKCE verbunden (Play, Pause, Next/Prev, Aktueller Song, Lautstärke, Playlists verfügbar).":"Nicht verbunden (nur open.spotify.com verfügbar)."}\n- SBB Mobility: Live-Verbindungen & Abfahrten (transport.opendata.ch) aktiv; SwissPass über Apple-Kurzbefehl «Swiss Pass».\n- WhatsApp: Nur vorbereiten mit Bestätigung; YouTube: Suche/Web-Link; iPhone Hardware: nur über Kurzbefehle.\n\n${mb}\n\n${pb}`;
 }
 function getCalendarWeek(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())),dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);return Math.ceil((((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000)+1)/7);}
 async function queryWikipedia(rq){
@@ -1536,21 +1546,19 @@ if(primary==="gemini"&&!keys.gemini&&settings.apiKey?.trim())keys.gemini=setting
 const runProvider=provider=>provider==="gemini"
 ?callGemini(text,history,{...settings,provider:"gemini",apiKey:keys.gemini,model:settings.geminiModel||"gemini-3.5-flash-lite"})
 :callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,keys.groq,settings.groqModel||"openai/gpt-oss-120b",{...settings,provider:"groq",apiKey:keys.groq});
-if(keys[primary]){
-try{return await runProvider(primary);}
-catch(e){
-if(keys[secondary]){
-try{const r=await runProvider(secondary);return{text:`[${primary==="gemini"?"Gemini":"Groq"} momentan nicht erreichbar. Ich verwende vorübergehend ${secondary==="groq"?"Groq":"Gemini"}.]\n\n${r.text}`,actions:r.actions||null};}
-catch(se){const local=await processLocal(text);return{text:`Beide KI-Anbieter sind momentan nicht erreichbar (${primary}: ${e.message}; ${secondary}: ${se.message}). Ich antworte im lokalen Basis-Modus.\n\n${local.text}`,actions:local.actions||null};}
+const available=[primary,secondary].filter(p=>Boolean(keys[p]));
+if(!available.length)return await processLocal(text);
+let lastError=null;
+for(let i=0;i<available.length;i++){
+const provider=available[i];
+try{
+const r=await runProvider(provider);
+if(i===0)return r;
+return{text:`Der bevorzugte Anbieter ${primary==="gemini"?"Gemini":"Groq"} ist gerade nicht verfügbar. Ich habe automatisch auf ${provider==="groq"?"Groq":"Gemini"} gewechselt.\n\n${r.text}`,actions:r.actions||null};
+}catch(e){lastError=e;}
 }
-return{text:`${primary==="gemini"?"Gemini":"Groq"} ist momentan nicht erreichbar und es ist kein Schlüssel für den Ersatzanbieter hinterlegt. Bitte prüfen Sie die KI-Einstellungen, Sir. (${e.message})`};
-}
-}
-if(keys[secondary]){
-try{const r=await runProvider(secondary);return{text:`Der bevorzugte Anbieter ${primary==="gemini"?"Gemini":"Groq"} hat keinen API-Schlüssel. Ich verwende ${secondary==="groq"?"Groq":"Gemini"}, Sir.\n\n${r.text}`,actions:r.actions||null};}
-catch(e){return{text:`Verbindung zum Ersatzanbieter fehlgeschlagen: ${e?.name==="AbortError"?"Zeitüberschreitung":e.message}, Sir.`};}
-}
-return await processLocal(text);
+const local=await processLocal(text);
+return{text:`Groq und Gemini sind momentan nicht erreichbar. Ich verwende den lokalen Basis-Modus.\n\n${local.text}`,actions:local.actions||null};
 }
 return{generateReply,setTimerCallback};
 })();
