@@ -36,7 +36,7 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 2/255, green: 6/255, blue: 17/255, alpha: 1)
+        view.backgroundColor = UIColor(red: 2.0/255.0, green: 6.0/255.0, blue: 17.0/255.0, alpha: 1.0)
         guard let url = URL(string: "https://mimizld.github.io/jarvis/") else { return }
         webView.load(URLRequest(url: url))
     }
