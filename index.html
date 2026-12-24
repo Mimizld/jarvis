@@ -1558,6 +1558,15 @@ return e?.name==="AbortError"||e instanceof TypeError||/\b(408|425|429|500|502|5
 }
 async function generateReply(text,history,settings){
 const mh=await IntegrationManager.tryHandle(text,settings);if(mh)return mh;
+// Resolve a short affirmative answer against the immediately preceding Spotify
+// question, so "yes" actually resumes playback instead of becoming chat-only.
+const affirmative=/^(ja|ja bitte|genau|richtig|gerne|mach das|bitte|yes|yeah|okay|ok)([.!\s]*)$/i.test((text||"").trim());
+const lastAssistant=[...(history||[])].reverse().find(m=>m?.role==="assistant");
+if(affirmative&&lastAssistant&&/\b(spotify|song|titel|musik|wiedergabe)\b/i.test(lastAssistant.text||"")&&/\b(wieder|erneut|fortsetzen|abspielen|starten|weiterlaufen)\b/i.test(lastAssistant.text||"")){
+if(!SpotifyBridge.isConnected())return{text:"Spotify ist nicht verbunden, Sir."};
+const resumed=await SpotifyBridge.play({clientId:settings.spotifyClientId});
+return resumed.ok?{text:`Die Spotify-Wiedergabe läuft jetzt auf ${resumed.deviceName}, Sir.`}:{text:resumed.message||"Ich konnte die Spotify-Wiedergabe nicht bestätigen, Sir."};
+}
 if(/timer.*?(\d+)/i.test(text))return await processLocal(text);
 if(/\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\b/i.test(text)&&/\b(zugriff|funktioniert|status|aktiv|kannst|hast|warum|geht)\b/i.test(text))return await processLocal(text);
 if(settings.provider==="openai"&&settings.apiKey?.trim()){
