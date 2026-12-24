@@ -895,7 +895,7 @@ return{ok:true,device:stateDevice,needsTransfer:!stateDevice.is_active&&Boolean(
 const detail=state.ok&&state.status===204
 ?"Spotify meldet derzeit keine aktive Wiedergabe."
 :state.message||"Der aktuelle Wiedergabestatus enthält kein Gerät.";
-return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Spotify hat in der Geräteliste kein steuerbares Gerät gemeldet. Auch die zweite Prüfung über den Wiedergabestatus hat kein Gerät gefunden. "+detail+" Bitte Spotify auf dem iPhone öffnen und dort kurz die Wiedergabe starten."};
+return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Das iPhone stellt Spotify momentan nicht als aktives Wiedergabegerät bereit. "+detail+" Ich kann die Spotify-App aus dieser Web-App heraus nicht selbst reaktivieren. Sobald Spotify wieder als aktives Gerät verfügbar ist, kann ich die Wiedergabe steuern."};
 }
 async function play({clientId="",uri=null,contextUri=null}={}){
 const dv=await resolveDeviceId(clientId);if(!dv.ok)return dv;
