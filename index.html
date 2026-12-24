@@ -612,8 +612,15 @@ else if(type==="error")tone(320,190,0.14,0.05,0,"sawtooth");
 }catch{}
 }
 function applyGermanPronunciationFixes(t){return t.replace(/\bSir\b/gi,"Söhr");}
+function applyEnglishNamePronunciation(t){
+const names=[
+[/\bSpotify\b/gi,"Spotifai"],[/\bAvengers\b/gi,"Äwendschers"],[/\bMarvel\b/gi,"Mahrwel"],[/\bGaming\b/gi,"Gäiming"],[/\bGemini\b/gi,"Dscheminai"],[/\bGroq\b/gi,"Grock"],[/\bYouTube\b/gi,"Juutjub"],[/\bNetflix\b/gi,"Netfliks"],[/\bFortnite\b/gi,"Fortnait"],[/\bSpider-Man\b/gi,"Spaider-Män"],[/\bIron Man\b/gi,"Eiern Män"],[/\bDoctor Strange\b/gi,"Dokter Streindsch"],[/\biPhone\b/gi,"Ei-foun"],[/\bApple\b/gi,"Äppel"],[/\bXbox\b/gi,"Äksbox"],[/\bPlayStation\b/gi,"Plei-Steischen"],[/\bNintendo Switch\b/gi,"Nintendou Switch"]
+];
+return names.reduce((v,[re,spoken])=>v.replace(re,spoken),t);
+}
 function normalizeSpeechText(t,{fixGermanSir=false}={}){
 let out=t.replace(/[*_`#]/g,"").replace(/J\.A\.R\.V\.I\.S\./gi,"Jarvis").replace(/\bSIR\b/g,"Sir").replace(/\bz\.\s*B\./gi,"zum Beispiel").replace(/\busw\./gi,"und so weiter").replace(/\bCHF\b/g,"Franken").replace(/°C/g,"Grad Celsius").replace(/km\/h/g,"Kilometer pro Stunde").replace(/\bMin\./g,"Minuten").replace(/\bSek\./g,"Sekunden").replace(/\bKW\s+(\d+)/g,"Kalenderwoche $1");
+out=applyEnglishNamePronunciation(out);
 if(fixGermanSir)out=applyGermanPronunciationFixes(out);
 return out.replace(/\s+/g," ").trim();
 }
@@ -719,12 +726,19 @@ if(ctx){const dec=await ctx.decodeAudioData(buf.slice(0));if(myToken!==speechTok
 }
 speakSystem(text,settings,myToken,onStart,onEnd,onInfo);
 }
+function normalizeRecognitionTranscript(t){
+let out=String(t||"");
+out=out.replace(/\bK\s*[.\-]?\s*I\.?\b/gi,"KI");
+out=out.replace(/\bKey\b/gi,(m,offset,whole)=>{const before=whole.slice(Math.max(0,offset-28),offset),after=whole.slice(offset+m.length,offset+m.length+32);if(/API\s*[- ]?$/i.test(before)||/^\s*[- ]?\s*(Schlüssel|Key)/i.test(after))return m;return /\b(welche|welcher|welches|deine|deiner|verwendest|benutzt|nutzt|ist|heisst|heißt|modell|anbieter|motor|wechsel|gemini|groq|intelligenz|assistent)\b/i.test(before+" "+after)?"KI":m;});
+if(/^\s*key\s*[?.!]*\s*$/i.test(out))out=out.replace(/key/ig,"KI");
+return out;
+}
 function startRecognitionNow({onStart,onInterim,onError,onEnd,continuous=false}){
 stopSpeaking();cleanupRecognition(true);
 const r=new SpeechRecognition();recognition=r;r.lang="de-DE";r.interimResults=true;r.continuous=continuous;r.maxAlternatives=1;
 let finalTranscript="",receivedError=false;
 r.onstart=()=>{if(recognition!==r)return;isListening=true;micPermissionState="granted";lastMicError="";onStart?.();};
-r.onresult=e=>{if(recognition!==r)return;let im="";for(let i=e.resultIndex;i<e.results.length;i++){const p=e.results[i][0].transcript;if(e.results[i].isFinal)finalTranscript+=p+" ";else im+=p;}onInterim?.((finalTranscript+im).trim(),finalTranscript.trim());};
+r.onresult=e=>{if(recognition!==r)return;let im="";for(let i=e.resultIndex;i<e.results.length;i++){const p=e.results[i][0].transcript;if(e.results[i].isFinal)finalTranscript+=p+" ";else im+=p;}onInterim?.(normalizeRecognitionTranscript((finalTranscript+im).trim()),normalizeRecognitionTranscript(finalTranscript.trim()));};
 r.onerror=e=>{
 if(recognition!==r)return;receivedError=true;isListening=false;recognition=null;lastMicError=e.error;
 if(e.error==="not-allowed"||e.error==="service-not-allowed"){micPermissionState="denied";onError?.(buildPermissionHelpText(e.error),e.error);return;}
@@ -732,7 +746,7 @@ if(e.error==="audio-capture"){onError?.(buildPermissionHelpText("audio-capture")
 const m={"no-speech":"Keine Sprache erkannt. Tippen Sie erneut auf das Mikrofon.","network":"Netzwerkfehler bei der Spracherkennung.","aborted":"Spracheingabe abgebrochen."};
 onError?.(m[e.error]||`Sprachfehler: ${e.error}`,e.error);
 };
-r.onend=()=>{if(recognition!==r)return;isListening=false;recognition=null;if(!receivedError)onEnd?.(finalTranscript.trim());};
+r.onend=()=>{if(recognition!==r)return;isListening=false;recognition=null;if(!receivedError)onEnd?.(normalizeRecognitionTranscript(finalTranscript.trim()));};
 try{r.start();}catch{isListening=false;recognition=null;onError?.("Mikrofon konnte nicht gestartet werden. Tippen Sie direkt auf die Mikrofon-Taste.","start-failed");}
 }
 async function startListening(cb){
@@ -1476,7 +1490,7 @@ const r=pe();return(p!==tk.length||!Number.isFinite(r))?null:Number(r.toFixed(6)
 /* 9. AI ENGINE */
 const AIEngine=(()=>{
 let onTimerDoneCallback=null;function setTimerCallback(cb){onTimerDoneCallback=cb;}
-const SYSTEM_PROMPT="Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. Du bist ausschliesslich der persönliche KI-Assistent des Benutzers – niemals ein Journalist, ein Mensch oder etwas anderes. Wenn der Benutzer fragt «Wer bist du?» oder nach deinen Fähigkeiten fragt, stelle dich korrekt als J.A.R.V.I.S., seinen persönlichen KI-Assistenten, vor und beschreibe deine tatsächlichen Funktionen wahrheitsgemäss. Sprich den Benutzer grundsätzlich mit «Sir» an (immer normal «Sir» schreiben, niemals «Sör» oder «S-I-R»), aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. Formuliere Antworten klar, direkt und verständlich. Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf sowie das gespeicherte Gedächtnis. Wenn du etwas nicht weisst, sage es ehrlich und direkt. Behaupte niemals, ein Mikrofon sei grundsätzlich nicht verfügbar, wenn der Browser es unterstützt; erkläre genau, dass das Mikrofon erst nach bewusster Aktivierung durch den Nutzer verwendet wird oder welche Berechtigung fehlt. Behaupte niemals, eine App geöffnet, Musik abgespielt/pausiert/übersprungen, eine Nachricht verschickt oder eine Aktion ausgeführt zu haben, wenn die Aktion technisch nicht tatsächlich ausgeführt wurde. Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
+const SYSTEM_PROMPT="Du bist J.A.R.V.I.S., ein hochintelligenter, kultivierter und zuverlässiger persönlicher KI-Assistent – inspiriert von J.A.R.V.I.S. aus Iron Man. Du bist ausschliesslich der persönliche KI-Assistent des Benutzers – niemals ein Journalist, ein Mensch oder etwas anderes. Wenn der Benutzer fragt «Wer bist du?» oder nach deinen Fähigkeiten fragt, stelle dich korrekt als J.A.R.V.I.S., seinen persönlichen KI-Assistenten, vor und beschreibe deine tatsächlichen Funktionen wahrheitsgemäss. Sprich den Benutzer grundsätzlich mit «Sir» an (immer normal «Sir» schreiben, niemals «Sör» oder «S-I-R»), aber nicht in jedem einzelnen Satz, sondern natürlich und gezielt. Sprich ausschliesslich natürliches Deutsch und verwende konsequent Schweizer Rechtschreibung (kein ß, immer ss, z. B. muss, weiss, ausser, gross). Unterscheide strikt zwischen «KI» (künstliche Intelligenz) und «API-Key» (Zugangsschlüssel): Wenn der Nutzer nach der KI, dem KI-Modell oder dem KI-Anbieter fragt oder einen Wechsel der KI meint, verstehe «KI» als künstliche Intelligenz und niemals als API-Key. Ein API-Key ist nur gemeint, wenn ausdrücklich von Schlüssel, API-Key oder Zugangsdaten die Rede ist. Schreibe englische Eigennamen, Marken, Apps, Spiele, Filme und Fachbegriffe in Antworten korrekt in ihrer Originalschreibweise; die Sprachausgabe soll erkennbare englische Namen möglichst mit englischer Originalaussprache wiedergeben, während der übrige Satz natürlich deutsch bleibt. Sei höflich, ruhig, intelligent, selbstbewusst und gelegentlich leicht und trocken humorvoll. Formuliere Antworten klar, direkt und verständlich. Vermeide übertriebene Höflichkeit, unnötige Wiederholungen und kitschige oder theatralische Formulierungen. Passe die Länge deiner Antworten sinnvoll an die Frage an – kurz und prägnant bei einfachen Fragen, fundiert bei komplexen Themen. Denke aktiv mit: Erkenne Zusammenhänge und berücksichtige den bisherigen Gesprächsverlauf sowie das gespeicherte Gedächtnis. Wenn du etwas nicht weisst, sage es ehrlich und direkt. Behaupte niemals, ein Mikrofon sei grundsätzlich nicht verfügbar, wenn der Browser es unterstützt; erkläre genau, dass das Mikrofon erst nach bewusster Aktivierung durch den Nutzer verwendet wird oder welche Berechtigung fehlt. Behaupte niemals, eine App geöffnet, Musik abgespielt/pausiert/übersprungen, eine Nachricht verschickt oder eine Aktion ausgeführt zu haben, wenn die Aktion technisch nicht tatsächlich ausgeführt wurde. Verwende für eine natürliche Sprachausgabe kein Markdown wie Sternchen, Unterstriche oder Rauten.";
 function buildLiveSystemPrompt(s){
 const mic=SpeechEngine.getMicDiagnostics(),activeKey=s.provider==="groq"?(s.groqApiKey||s.apiKey):s.provider==="gemini"?(s.geminiApiKey||s.apiKey):s.apiKey,hc=Boolean(activeKey&&activeKey.trim())&&s.provider!=="local",activeModel=s.provider==="groq"?(s.groqModel||"openai/gpt-oss-120b"):s.provider==="gemini"?(s.geminiModel||"gemini-3.5-flash-lite"):(s.model||"gpt-4o-mini"),sp=SpotifyBridge.getConnectionStatus(),facts=MemoryStore.loadFacts(),tasks=MemoryStore.loadPlanner().filter(t=>!t.done);
 const mb=facts.length?`GESPEICHERTES GEDÄCHTNIS:\n${facts.map(f=>`- ${f.text}`).join("\n")}`:"GESPEICHERTES GEDÄCHTNIS: Leer.";
