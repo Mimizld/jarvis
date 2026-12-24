@@ -900,12 +900,23 @@ return{ok:false,code:"NO_ACTIVE_DEVICE",message:"Spotify hat in der Geräteliste
 async function play({clientId="",uri=null,contextUri=null}={}){
 const dv=await resolveDeviceId(clientId);if(!dv.ok)return dv;
 if(dv.needsTransfer&&dv.device?.id){
-await spotifyApi("/me/player",{method:"PUT",body:{device_ids:[dv.device.id],play:false},clientId});
+const tr=await spotifyApi("/me/player",{method:"PUT",body:{device_ids:[dv.device.id],play:false},clientId});
+if(!tr.ok)return{ok:false,code:tr.code||"DEVICE_TRANSFER_FAILED",message:tr.message||"Spotify konnte die Wiedergabe nicht auf das gewünschte Gerät übertragen, Sir."};
 }
 const body={};if(contextUri)body.context_uri=contextUri;else if(uri)body.uris=[uri];
 const q=dv.device?.id?`?device_id=${encodeURIComponent(dv.device.id)}`:"";
 const r=await spotifyApi(`/me/player/play${q}`,{method:"PUT",body:Object.keys(body).length?body:{},clientId});
-return r.ok?{ok:true,deviceName:dv.device.name}:r;
+if(!r.ok)return r;
+// Spotify may acknowledge a command before playback actually starts. Verify the
+// resulting state instead of reporting success based only on the HTTP response.
+for(let attempt=0;attempt<5;attempt++){
+if(attempt)await new Promise(resolve=>setTimeout(resolve,650));
+const state=await getPlaybackState(clientId);
+if(state.ok&&state.data?.is_playing===true){
+return{ok:true,deviceName:state.data.device?.name||dv.device?.name||"Spotify-Gerät",verified:true};
+}
+}
+return{ok:false,code:"PLAYBACK_NOT_CONFIRMED",message:"Spotify hat den Startbefehl angenommen, aber ich kann nicht bestätigen, dass die Wiedergabe tatsächlich läuft. Bitte prüfen Sie Spotify auf Ihrem Gerät, Sir."};
 }
 async function pause(cid=""){const dv=await resolveDeviceId(cid);if(!dv.ok)return dv;const q=dv.device?.id?`?device_id=${encodeURIComponent(dv.device.id)}`:"";const r=await spotifyApi(`/me/player/pause${q}`,{method:"PUT",clientId:cid});return r.ok?{ok:true,deviceName:dv.device.name}:r;}
 async function nextTrack(cid=""){const dv=await resolveDeviceId(cid);if(!dv.ok)return dv;const q=dv.device?.id?`?device_id=${encodeURIComponent(dv.device.id)}`:"";const r=await spotifyApi(`/me/player/next${q}`,{method:"POST",clientId:cid});return r.ok?{ok:true,deviceName:dv.device.name}:r;}
