@@ -1556,6 +1556,14 @@ function isTemporaryProviderError(e){
 const m=String(e?.message||e||"").toLowerCase();
 return e?.name==="AbortError"||e instanceof TypeError||/\b(408|425|429|500|502|503|504)\b/.test(m)||/timeout|timed out|network|failed to fetch|overload|temporarily unavailable|rate.?limit|quota|resource_exhausted|service unavailable/.test(m);
 }
+function describeProviderFailure(e){
+const m=String(e?.message||e||"").toLowerCase();
+if(isTemporaryProviderError(e))return"vorübergehend nicht erreichbar oder ausgelastet";
+if(/\b(401|403)\b|unauthorized|invalid api.?key|api key not valid|permission denied/.test(m))return"API-Schlüssel oder Berechtigung wurde abgelehnt";
+if(/\b404\b|model.*not found|not found/.test(m))return"Modell wurde nicht gefunden";
+if(/\b400\b|invalid_argument|bad request/.test(m))return"Anfrage oder Modellkonfiguration wurde abgelehnt";
+return"Verbindungs- oder Anfragefehler";
+}
 async function generateReply(text,history,settings){
 const mh=await IntegrationManager.tryHandle(text,settings);if(mh)return mh;
 // Resolve a short affirmative answer against the immediately preceding Spotify
@@ -1569,30 +1577,39 @@ return resumed.ok?{text:`Die Spotify-Wiedergabe läuft jetzt auf ${resumed.devic
 }
 if(/timer.*?(\d+)/i.test(text))return await processLocal(text);
 if(/\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\b/i.test(text)&&/\b(zugriff|funktioniert|status|aktiv|kannst|hast|warum|geht)\b/i.test(text))return await processLocal(text);
-if(settings.provider==="openai"&&settings.apiKey?.trim()){
-try{return await callOpenAICompatible("https://api.openai.com/v1/chat/completions",text,history,settings.apiKey,settings.model||"gpt-4o-mini",settings);}
-catch(e){return{text:`OpenAI-Verbindung fehlgeschlagen (${e?.name==="AbortError"?"Zeitüberschreitung":e.message}), Sir.`};}
-}
-const primary=settings.provider==="gemini"?"gemini":"groq",secondary=primary==="gemini"?"groq":"gemini";
-const keys={gemini:(settings.geminiApiKey||"").trim(),groq:(settings.groqApiKey||"").trim()};
-if(primary==="groq"&&!keys.groq&&settings.apiKey?.trim())keys.groq=settings.apiKey.trim();
-if(primary==="gemini"&&!keys.gemini&&settings.apiKey?.trim())keys.gemini=settings.apiKey.trim();
-const runProvider=provider=>provider==="gemini"
-?callGemini(text,history,{...settings,provider:"gemini",apiKey:keys.gemini,model:settings.geminiModel||"gemini-3.5-flash-lite"})
-:callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,keys.groq,settings.groqModel||"openai/gpt-oss-120b",{...settings,provider:"groq",apiKey:keys.groq});
-const available=[primary,secondary].filter(p=>Boolean(keys[p]));
+
+const primary=settings.provider==="openai"?"openai":settings.provider==="gemini"?"gemini":"groq";
+const keys={
+openai:(settings.apiKey||"").trim(),
+groq:(settings.groqApiKey||"").trim(),
+gemini:(settings.geminiApiKey||"").trim()
+};
+if(primary==="groq"&&!keys.groq)keys.groq=(settings.apiKey||"").trim();
+if(primary==="gemini"&&!keys.gemini)keys.gemini=(settings.apiKey||"").trim();
+const order=primary==="openai"?["openai","groq","gemini"]:primary==="gemini"?["gemini","groq"]:["groq","gemini"];
+const available=order.filter(p=>Boolean(keys[p]));
 if(!available.length)return await processLocal(text);
-let lastError=null;
+
+const providerNames={openai:"OpenAI",groq:"Groq",gemini:"Gemini"};
+const runProvider=provider=>{
+if(provider==="openai")return callOpenAICompatible("https://api.openai.com/v1/chat/completions",text,history,keys.openai,settings.model||"gpt-4o-mini",{...settings,provider:"openai",apiKey:keys.openai});
+if(provider==="gemini")return callGemini(text,history,{...settings,provider:"gemini",apiKey:keys.gemini,model:settings.geminiModel||"gemini-3.5-flash-lite"});
+return callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions",text,history,keys.groq,settings.groqModel||"openai/gpt-oss-120b",{...settings,provider:"groq",apiKey:keys.groq});
+};
+
+const failures=[];
 for(let i=0;i<available.length;i++){
 const provider=available[i];
 try{
 const r=await runProvider(provider);
 if(i===0)return r;
-return{text:`Der bevorzugte Anbieter ${primary==="gemini"?"Gemini":"Groq"} ist gerade nicht verfügbar. Ich habe automatisch auf ${provider==="groq"?"Groq":"Gemini"} gewechselt.\n\n${r.text}`,actions:r.actions||null};
-}catch(e){lastError=e;}
+return{text:`Der bevorzugte Anbieter ${providerNames[primary]} ist gerade nicht verfügbar. Ich habe automatisch auf ${providerNames[provider]} gewechselt.\n\n${r.text}`,actions:r.actions||null};
+}catch(e){
+failures.push(`${providerNames[provider]}: ${describeProviderFailure(e)}`);
+}
 }
 const local=await processLocal(text);
-return{text:`Groq und Gemini sind momentan nicht erreichbar. Ich verwende den lokalen Basis-Modus.\n\n${local.text}`,actions:local.actions||null};
+return{text:`Keiner der konfigurierten KI-Anbieter konnte antworten (${failures.join("; ")}). Ich verwende den lokalen Basis-Modus.\n\n${local.text}`,actions:local.actions||null};
 }
 return{generateReply,setTimerCallback};
 })();
