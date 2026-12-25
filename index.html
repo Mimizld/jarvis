@@ -1559,24 +1559,24 @@ return e?.name==="AbortError"||e instanceof TypeError||/\b(408|425|429|500|502|5
 function describeProviderFailure(e){
 const m=String(e?.message||e||"").toLowerCase();
 if(isTemporaryProviderError(e))return"vorübergehend nicht erreichbar oder ausgelastet";
-if(/\\b(401|403)\\b|unauthorized|invalid api.?key|api key not valid|permission denied/.test(m))return"API-Schlüssel oder Berechtigung wurde abgelehnt";
-if(/\\b404\\b|model.*not found|not found/.test(m))return"Modell wurde nicht gefunden";
-if(/\\b400\\b|invalid_argument|bad request/.test(m))return"Anfrage oder Modellkonfiguration wurde abgelehnt";
+if(/\b(401|403)\b|unauthorized|invalid api.?key|api key not valid|permission denied/.test(m))return"API-Schlüssel oder Berechtigung wurde abgelehnt";
+if(/\b404\b|model.*not found|not found/.test(m))return"Modell wurde nicht gefunden";
+if(/\b400\b|invalid_argument|bad request/.test(m))return"Anfrage oder Modellkonfiguration wurde abgelehnt";
 return"Verbindungs- oder Anfragefehler";
 }
 async function generateReply(text,history,settings){
 const mh=await IntegrationManager.tryHandle(text,settings);if(mh)return mh;
 // Resolve a short affirmative answer against the immediately preceding Spotify
 // question, so "yes" actually resumes playback instead of becoming chat-only.
-const affirmative=/^(ja|ja bitte|genau|richtig|gerne|mach das|bitte|yes|yeah|okay|ok)([.!\\s]*)$/i.test((text||"").trim());
+const affirmative=/^(ja|ja bitte|genau|richtig|gerne|mach das|bitte|yes|yeah|okay|ok)([.!\s]*)$/i.test((text||"").trim());
 const lastAssistant=[...(history||[])].reverse().find(m=>m?.role==="assistant");
-if(affirmative&&lastAssistant&&/\\b(spotify|song|titel|musik|wiedergabe)\\b/i.test(lastAssistant.text||"")&&/\\b(wieder|erneut|fortsetzen|abspielen|starten|weiterlaufen)\\b/i.test(lastAssistant.text||"")){
+if(affirmative&&lastAssistant&&/\b(spotify|song|titel|musik|wiedergabe)\b/i.test(lastAssistant.text||"")&&/\b(wieder|erneut|fortsetzen|abspielen|starten|weiterlaufen)\b/i.test(lastAssistant.text||"")){
 if(!SpotifyBridge.isConnected())return{text:"Spotify ist nicht verbunden, Sir."};
 const resumed=await SpotifyBridge.play({clientId:settings.spotifyClientId});
 return resumed.ok?{text:`Die Spotify-Wiedergabe läuft jetzt auf ${resumed.deviceName}, Sir.`}:{text:resumed.message||"Ich konnte die Spotify-Wiedergabe nicht bestätigen, Sir."};
 }
-if(/timer.*?(\\d+)/i.test(text))return await processLocal(text);
-if(/\\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\\b/i.test(text)&&/\\b(zugriff|funktioniert|status|aktiv|kannst|hast|warum|geht)\\b/i.test(text))return await processLocal(text);
+if(/timer.*?(\d+)/i.test(text))return await processLocal(text);
+if(/\b(mikrofon|mikro|spracheingabe|hörst du mich|kannst du mich hören)\b/i.test(text)&&/\b(zugriff|funktioniert|status|aktiv|kannst|hast|warum|geht)\b/i.test(text))return await processLocal(text);
 
 const primary=settings.provider==="openai"?"openai":settings.provider==="gemini"?"gemini":"groq";
 const keys={
@@ -1603,13 +1603,13 @@ const provider=available[i];
 try{
 const r=await runProvider(provider);
 if(i===0)return r;
-return{text:`Der bevorzugte Anbieter ${providerNames[primary]} ist gerade nicht verfügbar. Ich habe automatisch auf ${providerNames[provider]} gewechselt.\\n\\n${r.text}`,actions:r.actions||null};
+return{text:`Der bevorzugte Anbieter ${providerNames[primary]} ist gerade nicht verfügbar. Ich habe automatisch auf ${providerNames[provider]} gewechselt.\n\n${r.text}`,actions:r.actions||null};
 }catch(e){
 failures.push(`${providerNames[provider]}: ${describeProviderFailure(e)}`);
 }
 }
 const local=await processLocal(text);
-return{text:`Keiner der konfigurierten KI-Anbieter konnte antworten (${failures.join("; ")}). Ich verwende den lokalen Basis-Modus.\\n\\n${local.text}`,actions:local.actions||null};
+return{text:`Keiner der konfigurierten KI-Anbieter konnte antworten (${failures.join("; ")}). Ich verwende den lokalen Basis-Modus.\n\n${local.text}`,actions:local.actions||null};
 }
 return{generateReply,setTimerCallback};
 })();
