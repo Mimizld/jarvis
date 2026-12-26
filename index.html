@@ -638,6 +638,46 @@ function getAvailableVoices(){if(!("speechSynthesis"in window))return{german:[],
 function findSelectedVoice(vid){const{german,all}=getAvailableVoices();if(vid){const ex=all.find(v=>getVoiceId(v)===vid||v.voiceURI===vid||v.name===vid);if(ex)return ex;}return german[0]||all[0]||null;}
 function findEnglishVoice(){const{other}=getAvailableVoices();return other.find(v=>/en[-_]GB/i.test(v.lang)&&/daniel|arthur|oliver|natural|enhanced/i.test(v.name))||other.find(v=>/en[-_]GB/i.test(v.lang))||other.find(v=>/^en/i.test(v.lang))||null;}
 async function loadPiperModule(){if(!vitsPromise)vitsPromise=import("https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web/+esm");return await vitsPromise;}
+let piperWorker=null,piperWorkerReady=null,piperWorkerSeq=0,piperWorkerPending=new Map();
+function resetPiperWorker(error){
+const worker=piperWorker;piperWorker=null;piperWorkerReady=null;
+if(worker)try{worker.terminate();}catch{}
+for(const pending of piperWorkerPending.values())pending.reject(error||new Error("Piper Worker beendet."));
+piperWorkerPending.clear();
+}
+function getPiperWorker(){
+if(piperWorkerReady)return piperWorkerReady;
+piperWorkerReady=new Promise((resolve,reject)=>{
+let settled=false;
+try{
+const worker=new Worker(new URL("piper-worker.js",document.baseURI),{type:"module"});piperWorker=worker;
+worker.onmessage=e=>{
+const data=e.data||{};
+if(data.type==="ready"){settled=true;resolve(worker);return;}
+const pending=piperWorkerPending.get(data.id);if(!pending)return;piperWorkerPending.delete(data.id);
+if(data.type==="result")pending.resolve(data.audio);
+else pending.reject(new Error(data.message||"Piper-Spracherzeugung fehlgeschlagen."));
+};
+worker.onerror=e=>{
+const error=new Error(e.message||"Piper Worker konnte nicht gestartet werden.");error.workerUnavailable=true;
+if(!settled){settled=true;reject(error);}resetPiperWorker(error);
+};
+worker.onmessageerror=()=>{
+const error=new Error("Piper Worker konnte die Audiodaten nicht übertragen.");error.workerUnavailable=true;
+if(!settled){settled=true;reject(error);}resetPiperWorker(error);
+};
+}catch(e){const error=e instanceof Error?e:new Error(String(e));error.workerUnavailable=true;settled=true;reject(error);resetPiperWorker(error);}
+});
+return piperWorkerReady;
+}
+async function predictPiperAudio(text,voiceId){
+const worker=await getPiperWorker(),id=++piperWorkerSeq;
+return await new Promise((resolve,reject)=>{
+piperWorkerPending.set(id,{resolve,reject});
+try{worker.postMessage({type:"predict",id,text,voiceId});}
+catch(e){piperWorkerPending.delete(id);reject(e);}
+});
+}
 async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{return await(await loadPiperModule()).stored();}catch{return[];}}
 async function downloadPiperVoice(vid,onP){if(!window.isSecureContext)throw new Error("HTTPS erforderlich");const v=await loadPiperModule();await v.download(vid,p=>{if(!onP)return;onP(p&&p.total>0?Math.min(100,Math.round((p.loaded*100)/p.total)):null,p);});}
 async function clearPiperCache(){if(!window.isSecureContext)return;await(await loadPiperModule()).flush();}
@@ -715,7 +755,16 @@ if(!st.includes(vid))throw new Error("Piper-Stimme konnte nicht gespeichert werd
 const vits=await loadPiperModule(),ctx=ensureAudioContext();if(!ctx)throw new Error("AudioContext fehlt");
 const englishPiper=vid.startsWith("en_"),sents=splitSentences(text,{fixGermanSir:!englishPiper,applyEnglishNames:!englishPiper});if(!sents.length){isSpeaking=false;onEnd?.();return;}
 onInfo?.(`Synthetisiere J.A.R.V.I.S. (${vid})...`);
-const sd=async s=>await ctx.decodeAudioData(await(await vits.predict({text:s,voiceId:vid})).arrayBuffer());
+const sd=async s=>{
+let audioBlob;
+try{audioBlob=await predictPiperAudio(s,vid);}
+catch(workerError){
+if(!workerError?.workerUnavailable)throw workerError;
+onInfo?.("Piper-Hintergrundprozess nicht verfügbar — verwende Kompatibilitätsmodus.");
+audioBlob=await vits.predict({text:s,voiceId:vid});
+}
+return await ctx.decodeAudioData(await audioBlob.arrayBuffer());
+};
 let np=sd(sents[0]),started=false;
 for(let i=0;i<sents.length;i++){
 if(myToken!==speechToken)return;const dec=await np;if(myToken!==speechToken)return;
