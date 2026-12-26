@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "J.A.R.V.I.S. — Persönlicher KI-Assistent",
+  "short_name": "J.A.R.V.I.S.",
+  "description": "Persönlicher KI-Assistent",
+  "lang": "de-CH",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020611",
+  "theme_color": "#020611",
+  "icons": [
+    {
+      "src": "./jarvis-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
