@@ -678,6 +678,20 @@ try{worker.postMessage({type:"predict",id,text,voiceId});}
 catch(e){piperWorkerPending.delete(id);reject(e);}
 });
 }
+let piperWarmupPromise=null,piperWarmupVoice="";
+function prepareSpeech(){
+if(settings.ttsEngine!=="piper"||!settings.ttsEnabled)return;
+const voiceId=settings.piperVoice||"de_DE-thorsten-medium";
+if(piperWarmupPromise&&piperWarmupVoice===voiceId)return;
+piperWarmupVoice=voiceId;
+piperWarmupPromise=(async()=>{
+try{
+const stored=await getStoredPiperVoices();
+if(!stored.includes(voiceId))return;
+await predictPiperAudio("Bereit.",voiceId);
+}catch{}
+})();
+}
 async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{return await(await loadPiperModule()).stored();}catch{return[];}}
 async function downloadPiperVoice(vid,onP){if(!window.isSecureContext)throw new Error("HTTPS erforderlich");const v=await loadPiperModule();await v.download(vid,p=>{if(!onP)return;onP(p&&p.total>0?Math.min(100,Math.round((p.loaded*100)/p.total)):null,p);});}
 async function clearPiperCache(){if(!window.isSecureContext)return;await(await loadPiperModule()).flush();}
@@ -822,7 +836,7 @@ startRecognitionNow(cb);
 }
 function stopListening(){cleanupRecognition(false);}
 function abortListening(){cleanupRecognition(true);}
-return{isIOS,isSTTSupported,hasGetUserMedia,refreshMicPermissionState,getMicDiagnostics,requestMicrophonePermission,applyGermanPronunciationFixes,normalizeSpeechText,getVoiceId,getAvailableVoices,getStoredPiperVoices,downloadPiperVoice,clearPiperCache,unlockAudioOnGesture,playSfx,speak,startListening,stopListening,abortListening,stopSpeaking,scheduleWakeRestart,clearWakeTimer,get listening(){return isListening;},get speaking(){return isSpeaking;},get wakeMode(){return wakeModeActive;},set wakeMode(v){wakeModeActive=v;}};
+return{isIOS,isSTTSupported,hasGetUserMedia,refreshMicPermissionState,getMicDiagnostics,requestMicrophonePermission,applyGermanPronunciationFixes,normalizeSpeechText,getVoiceId,getAvailableVoices,getStoredPiperVoices,downloadPiperVoice,clearPiperCache,unlockAudioOnGesture,playSfx,prepareSpeech,speak,startListening,stopListening,abortListening,stopSpeaking,scheduleWakeRestart,clearWakeTimer,get listening(){return isListening;},get speaking(){return isSpeaking;},get wakeMode(){return wakeModeActive;},set wakeMode(v){wakeModeActive=v;}};
 })();
 
 /* 5. SPOTIFY BRIDGE */
@@ -1767,6 +1781,7 @@ try{
 SpeechEngine.unlockAudioOnGesture();
 SpeechEngine.abortListening();
 SpeechEngine.playSfx("think",settings.hudSfx);
+SpeechEngine.prepareSpeech();
 addMessage("user",t);
 setStatus("THINKING","Analysiere Anfrage...");
 const r=await AIEngine.generateReply(t,history,settings);
