@@ -679,9 +679,9 @@ catch(e){piperWorkerPending.delete(id);reject(e);}
 });
 }
 let piperWarmupPromise=null,piperWarmupVoice="";
-function prepareSpeech(){
-if(settings.ttsEngine!=="piper"||!settings.ttsEnabled)return;
-const voiceId=settings.piperVoice||"de_DE-thorsten-medium";
+function prepareSpeech(s){
+if(!s||s.ttsEngine!=="piper"||!s.ttsEnabled)return;
+const voiceId=s.piperVoice||"de_DE-thorsten-medium";
 if(piperWarmupPromise&&piperWarmupVoice===voiceId)return;
 piperWarmupVoice=voiceId;
 piperWarmupPromise=(async()=>{
@@ -1781,7 +1781,7 @@ try{
 SpeechEngine.unlockAudioOnGesture();
 SpeechEngine.abortListening();
 SpeechEngine.playSfx("think",settings.hudSfx);
-SpeechEngine.prepareSpeech();
+SpeechEngine.prepareSpeech(settings);
 addMessage("user",t);
 setStatus("THINKING","Analysiere Anfrage...");
 const r=await AIEngine.generateReply(t,history,settings);
