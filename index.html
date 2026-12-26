@@ -633,7 +633,7 @@ async function loadPiperModule(){if(!vitsPromise)vitsPromise=import("https://cdn
 async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{return await(await loadPiperModule()).stored();}catch{return[];}}
 async function downloadPiperVoice(vid,onP){if(!window.isSecureContext)throw new Error("HTTPS erforderlich");const v=await loadPiperModule();await v.download(vid,p=>{if(!onP)return;onP(p&&p.total>0?Math.min(100,Math.round((p.loaded*100)/p.total)):null,p);});}
 async function clearPiperCache(){if(!window.isSecureContext)return;await(await loadPiperModule()).flush();}
-function splitSentences(t,opts={}){const c=normalizeSpeechText(t,opts);if(!c)return[];const p=c.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[c],m=[];for(const x of p){const tr=x.trim();if(!tr)continue;if(m.length&&m[m.length-1].length<28)m[m.length-1]+=" "+tr;else m.push(tr);}return m;}
+function splitSentences(t,opts={}){const c=normalizeSpeechText(t,opts);if(!c)return[];const p=c.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[c],m=[];let current="";for(const x of p){const tr=x.trim();if(!tr)continue;if(current&&current.length+1+tr.length<=180)current+=" "+tr;else{if(current)m.push(current);current=tr;}}if(current)m.push(current);return m;}
 function playAudioBuffer(dec,{rate=1.0,applyJarvisDsp=true,token}){
 return new Promise(res=>{
 if(token!==speechToken)return res();
