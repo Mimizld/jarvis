@@ -618,9 +618,9 @@ const names=[
 ];
 return names.reduce((v,[re,spoken])=>v.replace(re,spoken),t);
 }
-function normalizeSpeechText(t,{fixGermanSir=false}={}){
+function normalizeSpeechText(t,{fixGermanSir=false,applyEnglishNames=true}={}){
 let out=t.replace(/[*_`#]/g,"").replace(/J\.A\.R\.V\.I\.S\./gi,"Jarvis").replace(/\bSIR\b/g,"Sir").replace(/\bz\.\s*B\./gi,"zum Beispiel").replace(/\busw\./gi,"und so weiter").replace(/\bCHF\b/g,"Franken").replace(/°C/g,"Grad Celsius").replace(/km\/h/g,"Kilometer pro Stunde").replace(/\bMin\./g,"Minuten").replace(/\bSek\./g,"Sekunden").replace(/\bKW\s+(\d+)/g,"Kalenderwoche $1");
-out=applyEnglishNamePronunciation(out);
+if(applyEnglishNames)out=applyEnglishNamePronunciation(out);
 if(fixGermanSir)out=applyGermanPronunciationFixes(out);
 return out.replace(/\s+/g," ").trim();
 }
@@ -660,13 +660,13 @@ function stopSpeaking(){speechToken++;isSpeaking=false;if("speechSynthesis"in wi
 function looksEnglish(t){const e=(t.match(/\b(the|is|are|and|of|to|good|evening|system|online|playing|track|by)\b/gi)||[]).length,d=(t.match(/\b(der|die|das|und|ist|ein|eine|ich|sie|für|mit|auf|nicht|sir)\b/gi)||[]).length;return e>=2&&e>d;}
 function speakSystem(t,s,tok,onS,onE,onI){
 if(!("speechSynthesis"in window)){isSpeaking=false;onI?.("Keine Sprachausgabe unterstützt.");onE?.();return;}
-const sents=splitSentences(t,{fixGermanSir:false});if(!sents.length){isSpeaking=false;onE?.();return;}
+const sents=splitSentences(t,{fixGermanSir:false,applyEnglishNames:false});if(!sents.length){isSpeaking=false;onE?.();return;}
 const dv=findSelectedVoice(s.voiceId),ev=findEnglishVoice();let started=false;
 if(dv)onI?.(`Aktiv: System-Stimme „${dv.name}“ (${dv.lang})`);else onI?.("Aktiv: Standard-Systemstimme");
 const next=idx=>{
 if(tok!==speechToken)return;
 if(idx>=sents.length){isSpeaking=false;onE?.();return;}
-const ch=sents[idx],useEn=Boolean(ev&&looksEnglish(ch)),activeLang=useEn?(ev.lang||"en-GB"):(dv?.lang||"de-DE"),spoken=/^de/i.test(activeLang)?applyGermanPronunciationFixes(ch):ch,u=new SpeechSynthesisUtterance(spoken);
+const ch=sents[idx],useEn=Boolean(ev&&looksEnglish(ch)),activeLang=useEn?(ev.lang||"en-GB"):(dv?.lang||"de-DE"),spoken=/^de/i.test(activeLang)?applyGermanPronunciationFixes(applyEnglishNamePronunciation(ch)):ch,u=new SpeechSynthesisUtterance(spoken);
 if(useEn){u.voice=ev;u.lang=ev.lang||"en-GB";}
 else if(dv){u.voice=dv;u.lang=dv.lang||"de-DE";}
 else u.lang="de-DE";
@@ -699,7 +699,7 @@ try{
 const st=await getStoredPiperVoices();if(myToken!==speechToken)return;
 if(!st.includes(vid)){onInfo?.("⚠️ KI-Stimme noch nicht geladen (⚙️ System) — nutze System-Stimme.");speakSystem(text,settings,myToken,onStart,onEnd);return;}
 const vits=await loadPiperModule(),ctx=ensureAudioContext();if(!ctx)throw new Error("AudioContext fehlt");
-const sents=splitSentences(text,{fixGermanSir:!vid.startsWith("en_")});if(!sents.length){isSpeaking=false;onEnd?.();return;}
+const englishPiper=vid.startsWith("en_"),sents=splitSentences(text,{fixGermanSir:!englishPiper,applyEnglishNames:!englishPiper});if(!sents.length){isSpeaking=false;onEnd?.();return;}
 onInfo?.(`Synthetisiere J.A.R.V.I.S. (${vid})...`);
 const sd=async s=>await ctx.decodeAudioData(await(await vits.predict({text:s,voiceId:vid})).arrayBuffer());
 let np=sd(sents[0]),started=false;
