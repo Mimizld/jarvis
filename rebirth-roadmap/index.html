@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06101e">
+<title>J.A.R.V.I.S. — Rebirth Projektmappe</title>
+<style>
+:root{color-scheme:dark;--bg:#050b15;--panel:#0b1728;--panel2:#0e2035;--line:#17445a;--cyan:#36dff5;--blue:#4a9fff;--text:#eaf7ff;--muted:#9ab5c8;--gold:#e9bd66;--green:#65e6b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#12304b 0%,#071321 42%,var(--bg) 80%);color:var(--text);font:17px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1040px;margin:auto;padding:26px 18px 12px}.eyebrow{color:var(--cyan);font-size:.76rem;letter-spacing:.22em;font-weight:800}.brand{font-size:clamp(1.6rem,5vw,2.5rem);letter-spacing:.08em;margin:5px 0 2px}.subtitle{color:var(--muted);margin:0}.topbar{max-width:1040px;margin:10px auto 18px;padding:0 18px;display:grid;gap:12px}
+.progress-card,.phase{background:linear-gradient(145deg,rgba(14,32,53,.96),rgba(7,18,32,.96));border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 34px #0003}
+.progress-card{padding:16px}.progress-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.progress-num{font-size:1.5rem;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums}.bar{height:10px;border-radius:20px;background:#172c40;overflow:hidden;margin-top:12px}.bar>div{height:100%;width:0;background:linear-gradient(90deg,#168bc8,var(--cyan));transition:width .2s}
+.status{font-size:.85rem;color:var(--muted);display:flex;gap:8px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}.dot.ok{background:var(--green)}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.btn{min-height:48px;border-radius:12px;padding:10px 15px;border:1px solid #26728a;background:#0c2940;color:var(--text);font-weight:700;font-size:.95rem;cursor:pointer}.btn.primary{background:linear-gradient(120deg,#0c6686,#0e456c);border-color:var(--cyan)}.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1040px;margin:auto;padding:0 18px 48px;display:grid;gap:14px}
+.phase{overflow:hidden}.phase-head{padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;list-style:none}.phase-head::-webkit-details-marker{display:none}.phase-no{width:42px;height:42px;flex:0 0 42px;border:1px solid #26728a;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-weight:800}.phase-title{flex:1;min-width:0}.phase-title h2{font-size:1.08rem;margin:0}.phase-title p{font-size:.88rem;color:var(--muted);margin:3px 0 0}.phase-count{font-size:.85rem;color:var(--cyan);white-space:nowrap}.chevron{color:var(--muted);font-size:1.2rem}
+.phase-body{border-top:1px solid #17354a;padding:12px 16px 16px}.task{display:flex;gap:12px;align-items:flex-start;padding:11px 8px;border-bottom:1px solid #173047;min-height:52px}.task:last-of-type{border-bottom:0}.task input{width:25px;height:25px;flex:0 0 25px;margin:1px 0 0;accent-color:var(--cyan)}.task label{flex:1;cursor:pointer}.task.done label{color:#8eacbd;text-decoration:line-through;text-decoration-color:#5c899b}.note-label{display:block;color:var(--cyan);font-size:.84rem;font-weight:800;margin:15px 0 7px}.note{width:100%;min-height:88px;resize:vertical;border:1px solid #20516a;border-radius:12px;background:#061321;color:var(--text);padding:12px;font:inherit}
+.footer{max-width:1040px;margin:auto;padding:0 18px 32px;color:var(--muted);font-size:.82rem}
+@media(min-width:760px){.topbar{grid-template-columns:1fr auto;align-items:stretch}.actions{align-content:center;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">PERSONAL SYSTEM DEVELOPMENT</div><h1 class="brand">J.A.R.V.I.S. REBIRTH</h1><p class="subtitle">Projektmappe · Roadmap, Fortschritt und Notizen</p></header>
+<section class="topbar">
+  <div class="progress-card">
+    <div class="progress-head"><div><strong>Gesamtfortschritt</strong><div class="status"><span class="dot" id="syncDot"></span><span id="syncText">Verbinde mit sicherem Speicher …</span></div></div><div class="progress-num" id="progressText">0 %</div></div>
+    <div class="bar"><div id="progressFill"></div></div>
+    <div class="status" style="margin-top:9px"><span id="taskCount">0 von 0 Aufgaben erledigt</span><span>·</span><span id="lastSaved">Noch nicht synchronisiert</span></div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="openAll">Alle Phasen öffnen</button>
+    <button class="btn" id="closeAll">Alle schliessen</button>
+    <button class="btn" id="exportBtn">Backup exportieren</button>
+    <button class="btn" id="printBtn">Drucken / PDF</button>
+  </div>
+</section>
+<main id="phases"></main>
+<footer class="footer">Automatisches Speichern ist aktiviert. Deine Projektmappe wird privat auf Vercel gespeichert und zwischen deinen angemeldeten Geräten synchronisiert. Der Browser hält zusätzlich eine lokale Sicherung bereit. API-Schlüssel oder Passwörter gehören nicht in die Notizen.</footer>
+<script>
+const phases = [
+{title:"Fundament, Stabilität und Performance",desc:"Die bestehende Basis zuverlässig machen, ohne Funktionen oder Daten zu verlieren.",tasks:[
+["Gemini-KI-Verbindung erfolgreich eingerichtet",true],["Ursprüngliche Piper-Stimme wiederhergestellt",true],["Aussprache englischer Namen verbessert",true],["Erste Optimierung der Sprachübergänge umgesetzt",true],["Startzeit und Ladeverhalten spürbar verbessern",false],["Reaktionszeiten verkürzen und Hänger beseitigen",false],["Hintergrundprozesse und Speicherverbrauch optimieren",false],["Bestehende Einstellungen, Verlauf und Funktionen erhalten",false],["Offline- und Fehler-Fallbacks zuverlässig testen",false]]},
+{title:"Design C — Cinematic Iron-Man HUD",desc:"Futuristische Optik mit klarer Bedienung und grossen, gut erreichbaren Steuerelementen.",tasks:[
+["Designrichtung C ausgewählt",true],["Hochwertigen Arc Reactor gestalten",false],["Reaktor-Zustände: Standby, Zuhören, Denken, Sprechen und Fehler",false],["Dunkles Navy, Cyan und Eisblau als Designsystem umsetzen",false],["Dezente holografische Details und HUD-Elemente ergänzen",false],["Mission-Control-Übersicht und klare Navigation erstellen",false],["Einstellungen nach Kategorien ordnen",false],["iPhone- und Windows-Ansicht sauber anpassen",false],["Grosse Bedienelemente und reduzierte Animationen sicherstellen",false]]},
+{title:"KI-System — drei Leistungsstufen",desc:"Automatisch die passende KI wählen und bei Ausfällen zuverlässig wechseln.",tasks:[
+["Schnelle KI für Alltag und kurze Fragen",false],["Erweiterte KI für komplexe Aufgaben",false],["Deep Research für umfangreiche Recherchen",false],["Automatische Auswahl der passenden KI-Stufe",false],["Automatischer Anbieter-Fallback bei Fehlern oder Limits",false],["Lokaler Grundmodus für Offline-Situationen",false],["Langzeitgedächtnis und Wissenssystem weiterentwickeln",false],["Kosten und mögliche Gebühren transparent anzeigen",false]]},
+{title:"Stimme und Sprachsteuerung",desc:"Eine natürlichere, hochwertige männliche Stimme mit flüssigem Sprachfluss.",tasks:[
+["Hochwertigere und natürlichere deutsche Stimme evaluieren",false],["Natürliche Betonung, Pausen und flüssige Übergänge",false],["Deutsche und englische Aussprache zuverlässig unterstützen",false],["Aktuelle Piper-Stimme als funktionierenden Fallback behalten",false],["Sprachsteuerung robuster und zuverlässiger machen",false],["Keine verpflichtenden Abonnements voraussetzen",false]]},
+{title:"Multi-Device und J.A.R.V.I.S. Network",desc:"iPhone, Windows-Laptop und weitere Geräte zentral verbinden.",tasks:[
+["iPhone als mobile Kommandozentrale",false],["Windows-Laptop im Device Center einbinden",false],["AirPods-Status und Audiofunktionen prüfen, soweit iOS sie erlaubt",false],["LG-TV später integrieren",false],["Nintendo Switch und PlayStation auf sinnvolle Statusfunktionen prüfen",false],["Gerätestatus, Verbindungen und verfügbare Aktionen anzeigen",false],["Dateiübertragung zwischen iPhone und Windows ermöglichen",false],["Wake-on-LAN und Fernstart des Laptops untersuchen",false],["Geräte hinzufügen und entfernen können",false]]},
+{title:"Computer Control und Vision Mode",desc:"Unterstützte Computeraufgaben über einen sicheren Windows-Begleiter ausführen.",tasks:[
+["Windows-Companion-Agent konzipieren",false],["Programme öffnen und unterstützte Aktionen ausführen",false],["Dateien suchen und verwalten",false],["Aufgaben vom iPhone an Windows übergeben",false],["Fortschritt und Rückmeldungen anzeigen",false],["Neustart und Herunterfahren nur mit Bestätigung",false],["Vision Mode für Bilder und freigegebene Bildschirmansichten",false],["Berechtigungen und Datenschutz klar steuern",false]]},
+{title:"Smart Home und Entertainment",desc:"Unterhaltung und einfache Smart-Home-Steuerung verbinden.",tasks:[
+["Günstige RGB-Lampe im Zielbudget von ungefähr CHF 15 prüfen",false],["Lichtsteuerung über unterstützte Befehle",false],["LG-TV-Steuerung untersuchen",false],["Spotify-Funktionen stabilisieren, sofern technisch möglich",false],["Medienstatus und Wiedergabeinformationen anzeigen",false],["Optionen ohne laufende Abos bevorzugen",false]]},
+{title:"Mission Control, Holo Deck und Release",desc:"Aufgaben, Diagnosen und Visualisierungen bündeln und die Rebirth-Version sauber testen.",tasks:[
+["Mission Control mit Aufgaben und Erinnerungen",false],["Morning Briefing und Tagesplan erhalten und verbessern",false],["Holo Deck mit System-, Netzwerk- und KI-Visualisierungen",false],["Selbstdiagnose für KI, Geräte und wichtige Funktionen",false],["Fehlerprotokoll und verständliche Statusmeldungen",false],["SBB-Reiseassistent und SwissPass-Kurzbefehl erhalten",false],["Wetter, Gedächtnis, Verlauf und bestehende Funktionen prüfen",false],["Barrierefreiheit auf iPhone und Windows testen",false],["Gesamttest, Stabilitätsprüfung und sichere Veröffentlichung",false]]}
+];
+const $=id=>document.getElementById(id);
+const defaultState=()=>{const checked={};phases.forEach((p,pi)=>p.tasks.forEach((t,ti)=>{if(t[1])checked[pi+"-"+ti]=true;}));return{checked,notes:{},updatedAt:0};};
+let state=defaultState(), pending=false, saving=false, applyingRemote=false, lastLocalEdit=0;
+const STORE_KEY="jarvis_rebirth_roadmap_cloud_v1";
+function localSave(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch{}}
+function localLoad(){try{const v=JSON.parse(localStorage.getItem(STORE_KEY)||"null");if(v&&v.checked&&v.notes)state={...defaultState(),...v,checked:{...defaultState().checked,...v.checked}};}catch{}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const root=$("phases");root.innerHTML="";
+ phases.forEach((p,pi)=>{
+  const details=document.createElement("details");details.className="phase";if(pi===0)details.open=true;
+  const done=p.tasks.filter((t,ti)=>!!state.checked[pi+"-"+ti]).length;
+  const summary=document.createElement("summary");summary.className="phase-head";
+  summary.innerHTML='<span class="phase-no">'+String(pi+1).padStart(2,"0")+'</span><span class="phase-title"><h2>'+escapeHtml(p.title)+'</h2><p>'+escapeHtml(p.desc)+'</p></span><span class="phase-count">'+done+'/'+p.tasks.length+'</span><span class="chevron">⌄</span>';
+  details.appendChild(summary);
+  const body=document.createElement("div");body.className="phase-body";
+  p.tasks.forEach((t,ti)=>{
+   const id=pi+"-"+ti, row=document.createElement("div");row.className="task"+(state.checked[id]?" done":"");
+   const cb=document.createElement("input");cb.type="checkbox";cb.id="task-"+id;cb.checked=!!state.checked[id];cb.setAttribute("aria-label",t[0]);
+   cb.addEventListener("change",()=>{state.checked[id]=cb.checked;row.classList.toggle("done",cb.checked);lastLocalEdit=Date.now();queueSave();updateProgress();const count=body.querySelector(".phase-count");});
+   const label=document.createElement("label");label.htmlFor=cb.id;label.textContent=t[0];row.append(cb,label);body.appendChild(row);
+  });
+  const noteLabel=document.createElement("label");noteLabel.className="note-label";noteLabel.htmlFor="note-"+pi;noteLabel.textContent="NOTIZEN ZU PHASE "+(pi+1);
+  const note=document.createElement("textarea");note.className="note";note.id="note-"+pi;note.placeholder="Ideen, Entscheidungen, offene Fragen oder Testergebnisse …";note.value=state.notes[pi]||"";note.addEventListener("input",()=>{state.notes[pi]=note.value;lastLocalEdit=Date.now();queueSave();});
+  body.append(noteLabel,note);details.appendChild(body);root.appendChild(details);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ let total=0,done=0;phases.forEach((p,pi)=>p.tasks.forEach((t,ti)=>{total++;if(state.checked[pi+"-"+ti])done++;}));
+ const pct=total?Math.round(done/total*100):0;$("progressText").textContent=pct+" %";$("progressFill").style.width=pct+"%";$("taskCount").textContent=done+" von "+total+" Aufgaben erledigt";
+ const details=[...document.querySelectorAll(".phase")];details.forEach((d,pi)=>{const el=d.querySelector(".phase-count");if(el){const n=phases[pi].tasks.filter((t,ti)=>state.checked[pi+"-"+ti]).length;el.textContent=n+"/"+phases[pi].tasks.length;}});
+}
+function setSync(text,ok=false){$("syncText").textContent=text;$("syncDot").classList.toggle("ok",ok);}
+function queueSave(){if(applyingRemote)return;pending=true;localSave();setSync("Änderungen werden gespeichert …");clearTimeout(window.saveTimer);window.saveTimer=setTimeout(saveCloud,650);}
+async function saveCloud(){
+ if(saving||!pending)return;saving=true;pending=false;state.updatedAt=Date.now();localSave();
+ try{const r=await fetch("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(state),credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);const result=await r.json();setSync("Synchronisiert · alle Geräte",true);$("lastSaved").textContent="Zuletzt gespeichert: "+new Date(result.updatedAt||state.updatedAt).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"});}
+ catch(e){pending=true;setSync("Cloud-Speicher nicht erreichbar · lokale Sicherung aktiv");}
+ finally{saving=false;if(pending&&!window.retryTimer)window.retryTimer=setTimeout(()=>{window.retryTimer=null;saveCloud();},5000);}
+}
+async function loadCloud(){
+ localLoad();render();setSync("Verbinde mit sicherem Speicher …");
+ try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.json();
+  if(data.state){state={...defaultState(),...data.state,checked:{...defaultState().checked,...data.state.checked}};}
+  else{state.updatedAt=Date.now();}
+  localSave();render();setSync("Synchronisiert · alle Geräte",true);
+  if(!data.state){pending=true;saveCloud();}
+ }catch(e){setSync("Offline oder Anmeldung nötig · lokale Sicherung aktiv");}
+}
+async function pollCloud(){
+ if(pending||saving||Date.now()-lastLocalEdit<2500)return;
+ try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(!r.ok)return;const data=await r.json();if(data.state&&data.state.updatedAt>(state.updatedAt||0)){
+  applyingRemote=true;state={...defaultState(),...data.state,checked:{...defaultState().checked,...data.state.checked}};localSave();render();applyingRemote=false;setSync("Aktueller Stand von anderem Gerät geladen",true);$("lastSaved").textContent="Synchronisiert: "+new Date(state.updatedAt).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"});
+ }}catch{}
+}
+$("openAll").addEventListener("click",()=>document.querySelectorAll(".phase").forEach(x=>x.open=true));
+$("closeAll").addEventListener("click",()=>document.querySelectorAll(".phase").forEach(x=>x.open=false));
+$("printBtn").addEventListener("click",()=>window.print());
+$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({project:"J.A.R.V.I.S. Rebirth",exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="JARVIS-Rebirth-Backup.json";a.click();URL.revokeObjectURL(a.href);});
+window.addEventListener("online",()=>{if(pending)saveCloud();else loadCloud();});
+loadCloud();setInterval(pollCloud,10000);
+</script>
+</body>
+</html>
