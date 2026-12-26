@@ -696,8 +696,14 @@ const myToken=speechToken;
 if(settings.ttsEngine==="piper"){
 const vid=settings.piperVoice||"de_DE-thorsten-medium";
 try{
-const st=await getStoredPiperVoices();if(myToken!==speechToken)return;
-if(!st.includes(vid)){onInfo?.("⚠️ KI-Stimme noch nicht geladen (⚙️ System) — nutze System-Stimme.");speakSystem(text,settings,myToken,onStart,onEnd);return;}
+let st=await getStoredPiperVoices();if(myToken!==speechToken)return;
+if(!st.includes(vid)){
+onInfo?.(`J.A.R.V.I.S.-Stimme „${vid}“ wird einmalig geladen...`);
+await downloadPiperVoice(vid);
+if(myToken!==speechToken)return;
+st=await getStoredPiperVoices();
+if(!st.includes(vid))throw new Error("Piper-Stimme konnte nicht gespeichert werden");
+}
 const vits=await loadPiperModule(),ctx=ensureAudioContext();if(!ctx)throw new Error("AudioContext fehlt");
 const englishPiper=vid.startsWith("en_"),sents=splitSentences(text,{fixGermanSir:!englishPiper,applyEnglishNames:!englishPiper});if(!sents.length){isSpeaking=false;onEnd?.();return;}
 onInfo?.(`Synthetisiere J.A.R.V.I.S. (${vid})...`);
