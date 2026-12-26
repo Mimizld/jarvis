@@ -696,10 +696,12 @@ async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{re
 async function downloadPiperVoice(vid,onP){if(!window.isSecureContext)throw new Error("HTTPS erforderlich");const v=await loadPiperModule();await v.download(vid,p=>{if(!onP)return;onP(p&&p.total>0?Math.min(100,Math.round((p.loaded*100)/p.total)):null,p);});}
 async function clearPiperCache(){if(!window.isSecureContext)return;await(await loadPiperModule()).flush();}
 function splitSentences(t,opts={}){const c=normalizeSpeechText(t,opts);if(!c)return[];const p=c.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[c],m=[];let current="";for(const x of p){const tr=x.trim();if(!tr)continue;if(current&&current.length+1+tr.length<=180)current+=" "+tr;else{if(current)m.push(current);current=tr;}}if(current)m.push(current);return m;}
-function playAudioBuffer(dec,{rate=1.0,applyJarvisDsp=true,token}){
-return new Promise(res=>{
-if(token!==speechToken)return res();
-const ctx=ensureAudioContext();if(!ctx)return res();
+async function playAudioBuffer(dec,{rate=1.0,applyJarvisDsp=true,token}){
+if(token!==speechToken)return;
+const ctx=ensureAudioContext();if(!ctx)return;
+if(ctx.state==="suspended")await ctx.resume();
+if(token!==speechToken||ctx.state!=="running")return;
+return await new Promise(res=>{
 const src=ctx.createBufferSource();src.buffer=dec;
 const br=Math.min(1.5,Math.max(0.7,Number(rate)||1.0));src.playbackRate.value=applyJarvisDsp?br*0.99:br;
 const dn=analyser||ctx.destination;
