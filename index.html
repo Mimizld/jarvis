@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S." />
 <meta name="theme-color" content="#020611" />
+<meta name="application-name" content="J.A.R.V.I.S." />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>J.A.R.V.I.S. — Persönlicher KI-Assistent</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23020611'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%2300f0ff' stroke-width='5' stroke-dasharray='18 8'/%3E%3Ccircle cx='50' cy='50' r='22' fill='none' stroke='%230088ff' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%2300f0ff'/%3E%3C/svg%3E" />
 <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
@@ -17,7 +19,7 @@
 <style>
 :root{--bg-black:#020611;--bg-navy:#071329;--cyan:#00f0ff;--blue:#0088ff;--cyan-soft:rgba(0,240,255,0.16);--cyan-border:rgba(0,240,255,0.38);--text-primary:#f0f9ff;--text-secondary:#9bd6f0;--amber:#ffb800;--emerald:#00ffa6;--danger:#ff4d6d;--glass:rgba(6,18,38,0.82);--reactor-size:158px;--font-scale:1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 38%,#0a1d3d 0%,var(--bg-navy) 42%,var(--bg-black) 100%);color:var(--text-primary);font-family:'Rajdhani',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:calc(16px * var(--font-scale));user-select:none}
+html,body{margin:0;padding:0;width:100%;min-height:100%;height:100dvh;overflow:hidden;background-color:#020611;background:radial-gradient(circle at 50% 38%,#0a1d3d 0%,var(--bg-navy) 42%,var(--bg-black) 100%);color-scheme:dark;color:var(--text-primary);font-family:'Rajdhani',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:calc(16px * var(--font-scale));user-select:none}
 body.a11y-large{--font-scale:1.15}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.045) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(circle at 50% 45%,black 30%,transparent 90%);z-index:0}
 .app-shell{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:980px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));gap:7px}
@@ -495,15 +497,20 @@ return{sessionContext,loadFacts,addFact,removeFact,forgetByKeyword,clearFacts,fi
 /* 3. WAVE VISUALIZER */
 const WaveVisualizer=(()=>{
 const canvas=document.getElementById("waveCanvas"),ctx=canvas.getContext("2d");
-let status="ONLINE",tick=0,analyserNode=null,freqData=null;
-function resize(){const d=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);}
-function setStatus(n){status=n;}
-function attachAnalyser(n){analyserNode=n;if(n)freqData=new Uint8Array(n.frequencyBinCount);}
-function render(){
+let status="ONLINE",tick=0,analyserNode=null,freqData=null,rafId=null,lastFrame=0;
+function resize(){const d=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);schedule();}
+function schedule(){if(rafId===null&&!document.hidden)rafId=requestAnimationFrame(render);}
+function setStatus(n){status=n;schedule();}
+function attachAnalyser(n){analyserNode=n;if(n)freqData=new Uint8Array(n.frequencyBinCount);schedule();}
+function render(now){
+rafId=null;if(document.hidden)return;
+const interval=status==="ONLINE"?100:40;
+if(now-lastFrame<interval){schedule();return;}
+lastFrame=now;
 const w=canvas.clientWidth,h=canvas.clientHeight;
-if(!w||!h){requestAnimationFrame(render);return;}
+if(!w||!h)return;
 const cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);
-const br=Math.min(cx,cy)-24,bars=64;
+const br=Math.min(cx,cy)-24,bars=status==="ONLINE"?36:48;
 let amp=3,spd=0.04,col="rgba(0,240,255,0.55)";
 if(status==="LISTENING"){amp=15;spd=0.14;col="rgba(0,255,166,0.88)";}
 else if(status==="THINKING"){amp=9;spd=0.18;col="rgba(255,184,0,0.85)";}
@@ -514,15 +521,15 @@ let live=false;
 if(status==="SPEAKING"&&analyserNode&&freqData){analyserNode.getByteFrequencyData(freqData);for(let k=0;k<16;k++)if(freqData[k]>4){live=true;break;}}
 tick+=spd;ctx.strokeStyle=col;ctx.lineWidth=2;
 for(let i=0;i<bars;i++){
-const a=(i/bars)*Math.PI*2;
-let len=2;
+const a=(i/bars)*Math.PI*2;let len=2;
 if(live){const b=Math.floor((i/bars)*(freqData.length*0.5));len=Math.max(3,(freqData[b]/255)*24);}
 else{const wv=Math.sin(i*0.45+tick*2.1)*0.55+Math.cos(i*0.25-tick*1.4)*0.45;len=Math.max(2,Math.abs(wv)*amp);}
 ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(br+2),cy+Math.sin(a)*(br+2));ctx.lineTo(cx+Math.cos(a)*(br+2+len),cy+Math.sin(a)*(br+2+len));ctx.stroke();
 }
-requestAnimationFrame(render);
+schedule();
 }
-window.addEventListener("resize",resize);resize();requestAnimationFrame(render);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(rafId!==null)cancelAnimationFrame(rafId);rafId=null;}else{lastFrame=0;schedule();}});
+window.addEventListener("resize",resize);resize();schedule();
 return{setStatus,attachAnalyser};
 })();
 
