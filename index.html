@@ -1773,18 +1773,28 @@ const last=history[history.length-1],nt=new Date().toLocaleTimeString("de-DE",{h
 if(role==="user"&&last&&last.role==="user"&&last.text===text&&last.time===nt&&requestInFlight)return;
 history.push({role,text,actions,time:nt});ConfigStore.saveHistory(history);renderChat();
 }
-function speakResponse(text,onDone){
+function speakResponse(text,onDone,timing=null){
+const speechRequestedAt=performance.now();
+let speechStartedAt=0;
 SpeechEngine.speak(
 text,
 settings,
-()=>{setStatus("SPEAKING",text);updateTelemetryStrip();},
-()=>{setStatus("ONLINE","Bereit für Ihren nächsten Befehl.");updateTelemetryStrip();onDone?.();},
+()=>{speechStartedAt=performance.now();setStatus("SPEAKING",text);updateTelemetryStrip();},
+()=>{setStatus("ONLINE","Bereit für Ihren nächsten Befehl.");updateTelemetryStrip();
+if(timing&&speechStartedAt){
+const aiSeconds=((timing.aiReadyAt-timing.requestStarted)/1000).toFixed(1).replace(".",",");
+const synthSeconds=((speechStartedAt-speechRequestedAt)/1000).toFixed(1).replace(".",",");
+els.liveCaption.textContent=`Messung: KI ${aiSeconds} s · bis Sprachstart ${synthSeconds} s`;
+}
+onDone?.();},
 i=>{if(i)els.liveCaption.textContent=i;}
 );
 }
 async function handleUserInput(rt){
 const t=(rt||"").trim();if(!t||requestInFlight)return;
 requestInFlight=true;
+const requestStarted=performance.now();
+let aiReadyAt=0;
 try{
 SpeechEngine.unlockAudioOnGesture();
 SpeechEngine.abortListening();
@@ -1793,10 +1803,11 @@ SpeechEngine.prepareSpeech(settings);
 addMessage("user",t);
 setStatus("THINKING","Analysiere Anfrage...");
 const r=await AIEngine.generateReply(t,history,settings);
+aiReadyAt=performance.now();
 setStatus("ANSWERING","Antwort bereit...");
 addMessage("assistant",r.text,r.actions||null);
 if(settings.ttsEnabled){
-speakResponse(r.text,()=>{if(SpeechEngine.wakeMode&&!document.hidden)SpeechEngine.scheduleWakeRestart(startWakeLoop,500);});
+speakResponse(r.text,()=>{if(SpeechEngine.wakeMode&&!document.hidden)SpeechEngine.scheduleWakeRestart(startWakeLoop,500);},{requestStarted,aiReadyAt});
 }else{
 SpeechEngine.playSfx("confirm",settings.hudSfx);
 setStatus("ONLINE",r.text);
