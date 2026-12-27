@@ -655,7 +655,7 @@ worker.onmessage=e=>{
 const data=e.data||{};
 if(data.type==="ready"){settled=true;resolve(worker);return;}
 const pending=piperWorkerPending.get(data.id);if(!pending)return;piperWorkerPending.delete(data.id);
-if(data.type==="result")pending.resolve(data.audio);
+if(data.type==="result")pending.resolve(data);
 else pending.reject(new Error(data.message||"Piper-Spracherzeugung fehlgeschlagen."));
 };
 worker.onerror=e=>{
