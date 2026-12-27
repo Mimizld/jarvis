@@ -770,7 +770,11 @@ st=await getStoredPiperVoices();
 if(!st.includes(vid))throw new Error("Piper-Stimme konnte nicht gespeichert werden");
 }
 const vits=await loadPiperModule(),ctx=ensureAudioContext();if(!ctx)throw new Error("AudioContext fehlt");
-const englishPiper=vid.startsWith("en_"),sents=splitSentences(text,{fixGermanSir:!englishPiper,applyEnglishNames:!englishPiper});if(!sents.length){isSpeaking=false;onEnd?.();return;}
+const englishPiper=vid.startsWith("en_");
+// The short background warm-up runs while the AI prepares its answer. Wait for it
+// to finish before queuing real speech, because the worker processes jobs in order.
+if(piperWarmupPromise&&piperWarmupVoice===vid){try{await piperWarmupPromise;}catch{}}
+const sents=splitSentences(text,{fixGermanSir:!englishPiper,applyEnglishNames:!englishPiper});if(!sents.length){isSpeaking=false;onEnd?.();return;}
 onInfo?.(`Synthetisiere J.A.R.V.I.S. (${vid})...`);
 const sd=async s=>{
 let audioBlob;
@@ -1482,9 +1486,10 @@ const f=sb.stationboard[0];
 parts.push(`SBB ab ${sb.station?.name}: Nächste Abfahrt ${f.category} ${f.number} nach ${f.to} um ${MobilityModule.formatTime(f.stop?.departure)} Uhr.`);
 }
 
-const newsSummary=await summarizeNewsGermanIfPossible(newsItems,settings);
-if(newsSummary){
-parts.push(`Ihre Themen-Highlights (Tech, Gaming, Marvel, Wissenschaft & Schweiz):\n${newsSummary}`);
+if(newsItems.length){
+// Headlines are already filtered and sourced. Avoid a second serial AI request
+// merely to paraphrase them; this was adding another network/model round trip.
+parts.push(`Ihre Themen-Highlights (Tech, Gaming, Marvel, Wissenschaft & Schweiz):\n${newsItems.map(n=>`• ${n.cat}: ${n.text}`).join("\n")}`);
 }else{
 parts.push("Nachrichten: Aktuell sind keine überprüfbaren Live-Meldungen abrufbar.");
 }
