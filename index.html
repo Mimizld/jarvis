@@ -32,7 +32,19 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background-im
 .startup-hud-lines::after{bottom:-1px;right:-1px;border-left:none;border-top:none;border-radius:0 0 20px 0}
 .startup-scanline{position:absolute;left:16px;right:16px;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 18px var(--cyan);opacity:0;animation:scanSweep 1.8s ease-in-out 0.3s infinite;pointer-events:none}
 .startup-reactor{width:166px;height:166px;position:relative;display:flex;align-items:center;justify-content:center;transform:scale(0.75);opacity:0;animation:reactorAssemble 0.7s cubic-bezier(0.22,1,0.36,1) 0.15s forwards}
-.startup-reactor svg{width:100%;height:100%;filter:drop-shadow(0 0 24px rgba(0,240,255,0.75))}
+.startup-reactor svg{width:100%;height:100%;filter:drop-shadow(0 0 28px rgba(0,205,240,0.82))}
+.startup-helmet{position:absolute;width:min(68vw,310px);height:min(62vw,285px);display:flex;align-items:center;justify-content:center;opacity:0;filter:drop-shadow(0 0 22px rgba(0,160,205,0.34));animation:helmetArrive 0.7s cubic-bezier(.2,.8,.2,1) .12s forwards}
+.startup-helmet svg{width:100%;height:100%;overflow:visible}
+.helmet-eye{opacity:0;filter:drop-shadow(0 0 8px #5eeeff);animation:helmetEyes 0.35s ease .62s forwards}
+.startup-reactor{z-index:2;width:176px;height:176px;transform:scale(.22);opacity:0;animation:reactorDiveIn .8s cubic-bezier(.16,.82,.22,1) 1.25s forwards}
+.startup-title{position:relative;z-index:3;margin-top:190px;color:#b9f7ff;text-shadow:0 0 18px rgba(0,195,235,.65)}
+.startup-checks{position:relative;z-index:3;margin-top:10px;padding:10px 12px;border:1px solid rgba(83,205,235,.24);border-radius:14px;background:rgba(3,13,27,.46);backdrop-filter:blur(18px);box-shadow:inset 0 1px rgba(255,255,255,.05),0 12px 36px rgba(0,0,0,.28)}
+.startup-check-item{background:rgba(9,34,54,.42);border-color:rgba(83,205,235,.16)}
+.startup-skip-btn{z-index:4;background:rgba(4,13,25,.78);backdrop-filter:blur(16px);border-color:rgba(95,220,245,.38)}
+@keyframes helmetArrive{0%{opacity:0;transform:translateY(18px) scale(.86)}55%{opacity:1;transform:translateY(0) scale(1.02)}100%{opacity:1;transform:scale(1)}}
+@keyframes helmetEyes{to{opacity:1}}
+@keyframes reactorDiveIn{0%{opacity:0;transform:scale(.22);filter:blur(8px)}55%{opacity:1;transform:scale(1.12);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.startup-helmet,.startup-reactor,.helmet-eye{animation:none!important;opacity:1!important;transform:none!important}}
 .startup-title{margin-top:16px;font-family:'Orbitron',sans-serif;font-size:clamp(0.95rem,3.6vw,1.32rem);font-weight:800;letter-spacing:3px;color:var(--cyan);text-align:center;text-shadow:0 0 14px rgba(0,240,255,0.7);min-height:28px}
 .startup-checks{margin-top:12px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px;font-family:'Orbitron',sans-serif;font-size:0.72rem;letter-spacing:1px}
 .startup-check-item{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;border:1px solid rgba(0,240,255,0.2);background:rgba(0,240,255,0.05);color:var(--text-secondary);opacity:0;transform:translateY(6px);transition:opacity 0.25s ease,transform 0.25s ease,border-color 0.25s ease}
@@ -156,13 +168,29 @@ body.reduced-motion .ring-cw,body.reduced-motion .ring-ccw,body.reduced-motion .
 <div class="startup-overlay" id="startupOverlay" aria-hidden="true">
 <div class="startup-hud-lines"></div>
 <div class="startup-scanline"></div>
+<div class="startup-helmet" aria-hidden="true">
+<svg viewBox="0 0 240 220">
+<defs>
+<linearGradient id="helmetMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#153b55"/><stop offset=".48" stop-color="#071421"/><stop offset="1" stop-color="#020711"/></linearGradient>
+<linearGradient id="helmetEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7beeff"/><stop offset=".5" stop-color="#00a9d8"/><stop offset="1" stop-color="#164c70"/></linearGradient>
+</defs>
+<path d="M120 17 C73 17 39 48 32 91 L23 151 L56 190 L92 204 L120 177 L148 204 L184 190 L217 151 L208 91 C201 48 167 17 120 17Z" fill="url(#helmetMetal)" stroke="url(#helmetEdge)" stroke-width="4"/>
+<path d="M48 91 L88 78 L111 96 L91 119 L54 112Z" fill="#061c2b" stroke="#1e91b8" stroke-width="3"/>
+<path d="M192 91 L152 78 L129 96 L149 119 L186 112Z" fill="#061c2b" stroke="#1e91b8" stroke-width="3"/>
+<path class="helmet-eye" d="M52 94 L88 84 L105 98 L89 108 L56 105Z" fill="#a9f8ff"/>
+<path class="helmet-eye" d="M188 94 L152 84 L135 98 L151 108 L184 105Z" fill="#a9f8ff"/>
+<path d="M111 98 L120 88 L129 98 L125 148 L120 160 L115 148Z" fill="#0a2638" stroke="#3fc9e9" stroke-width="2"/>
+<path d="M93 151 L120 164 L147 151 L140 187 L120 198 L100 187Z" fill="#06111f" stroke="#277b9e" stroke-width="3"/>
+<path d="M32 112 L18 145 L47 174 L56 155Z M208 112 L222 145 L193 174 L184 155Z" fill="#102d42" stroke="#2485a8" stroke-width="2"/>
+</svg>
+</div>
 <div class="startup-reactor">
 <svg viewBox="0 0 200 200">
-<defs><radialGradient id="bootGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" /><stop offset="45%" stop-color="#00f0ff" stop-opacity="0.85" /><stop offset="100%" stop-color="#0088ff" stop-opacity="0" /></radialGradient></defs>
-<circle class="ring-cw" cx="100" cy="100" r="85" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-dasharray="28 14 8 14" />
-<circle class="ring-ccw" cx="100" cy="100" r="68" fill="none" stroke="#0088ff" stroke-width="4" stroke-dasharray="42 22" />
-<circle class="ring-fast" cx="100" cy="100" r="52" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="6 10" />
-<circle cx="100" cy="100" r="32" fill="url(#bootGlow)" />
+<defs><radialGradient id="bootGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" /><stop offset="38%" stop-color="#a9f8ff" stop-opacity="0.9" /><stop offset="72%" stop-color="#00c8ed" stop-opacity="0.55" /><stop offset="100%" stop-color="#0088ff" stop-opacity="0" /></radialGradient></defs>
+<circle class="ring-cw" cx="100" cy="100" r="88" fill="none" stroke="#00d9f5" stroke-width="2.5" stroke-dasharray="28 14 8 14" />
+<circle class="ring-ccw" cx="100" cy="100" r="72" fill="none" stroke="#087eb8" stroke-width="5" stroke-dasharray="42 22" />
+<circle class="ring-fast" cx="100" cy="100" r="54" fill="none" stroke="#79edff" stroke-width="2" stroke-dasharray="6 10" />
+<circle cx="100" cy="100" r="38" fill="url(#bootGlow)" />
 </svg>
 </div>
 <div class="startup-title" id="startupTitle">J.A.R.V.I.S. SYSTEM INITIALIZING</div>
@@ -1968,12 +1996,14 @@ let closed=false;
 const finish=()=>{if(closed)return;closed=true;els.startupOverlay.classList.add("fade-out");setTimeout(()=>els.startupOverlay.classList.remove("active","fade-out"),red?80:500);};
 els.skipStartupBtn.onclick=()=>{SpeechEngine.unlockAudioOnGesture();finish();};
 if(red){[els.bootCheckAI,els.bootCheckVoice,els.bootCheckMob,els.bootCheckSpot].forEach(x=>x.classList.add("visible"));els.startupTitle.textContent="J.A.R.V.I.S. SYSTEM ONLINE";setTimeout(finish,300);return;}
-setTimeout(()=>els.bootCheckAI.classList.add("visible"),150);
-setTimeout(()=>els.bootCheckVoice.classList.add("visible"),300);
-setTimeout(()=>els.bootCheckMob.classList.add("visible"),450);
-setTimeout(()=>els.bootCheckSpot.classList.add("visible"),600);
-setTimeout(()=>{els.startupTitle.textContent="J.A.R.V.I.S. SYSTEM ONLINE";},700);
-setTimeout(finish,1200);
+setTimeout(()=>{els.startupTitle.textContent="ARMORED INTERFACE DETECTED";},350);
+setTimeout(()=>{els.startupTitle.textContent="ARC REACTOR ONLINE";},1250);
+setTimeout(()=>els.bootCheckAI.classList.add("visible"),1550);
+setTimeout(()=>els.bootCheckVoice.classList.add("visible"),1700);
+setTimeout(()=>els.bootCheckMob.classList.add("visible"),1850);
+setTimeout(()=>els.bootCheckSpot.classList.add("visible"),2000);
+setTimeout(()=>{els.startupTitle.textContent="J.A.R.V.I.S. SYSTEM ONLINE";},2150);
+setTimeout(finish,2850);
 }
 async function refreshPiperStatus(){
 const vid=els.piperVoiceSelect.value;if(!window.isSecureContext){els.piperStatusBox.textContent="⚠️ HTTPS benötigt.";els.downloadPiperBtn.disabled=true;return;}
