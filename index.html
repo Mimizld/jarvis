@@ -60,7 +60,62 @@ body[data-status="LISTENING"] .reactor-svg{filter:drop-shadow(0 0 28px #00ffa688
 @media(max-width:390px){.brand-insignia{display:none}.brand-title{font-size:.9rem}.brand-kicker{font-size:.36rem}.topbar-status .status-pill{font-size:.53rem;padding:4px 6px}.tele-pill{padding:4px 5px}.rail-action{font-size:.49rem}.core-readout{display:none}.hero-footer{align-items:flex-start}.hero-live{font-size:.42rem}.send-btn{min-width:65px;padding-inline:8px}}
 @media(max-height:760px) and (min-width:761px){.app-shell.rebirth-shell{padding-block:8px;gap:8px}.command-layout{gap:8px}.hero-stage{padding-block:12px}.reactor-wrapper{width:clamp(145px,14vw,195px)!important;height:clamp(145px,14vw,195px)!important}.voice-console{padding-block:7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
+
+/* REBIRTH HUB — Arc Reactor first, tools opened only when requested */
+.command-layout{grid-template-columns:86px minmax(0,1fr);gap:14px}
+.command-main{grid-template-columns:minmax(0,1fr);min-width:0}
+.command-rail{gap:5px;padding:12px 7px;overflow-y:auto}
+.rail-action{min-height:58px;gap:4px;font-size:.62rem}
+.rail-icon{font-size:1.28rem}.rail-label{font-size:.5rem}
+.whatsapp-rail{border-color:#55d99b35;color:#b8f4d5}.whatsapp-rail .rail-icon{color:#75e7a8}
+.hub-stage{align-items:stretch;justify-content:space-between;padding:22px clamp(18px,3vw,42px) 16px}
+.hub-heading{text-align:center;position:relative;z-index:1;padding-top:4px}
+.hub-heading h2{margin:8px 0 2px;font:700 clamp(1.25rem,2.2vw,1.8rem) 'Orbitron',sans-serif;letter-spacing:.16em;color:#e8faff}
+.hub-heading p{margin:0;color:#91b5c1;font-size:.86rem;letter-spacing:.04em}
+.hub-core-display{flex:1;min-height:220px}
+.hub-core-display .reactor-wrapper{width:clamp(190px,25vw,290px)!important;height:clamp(190px,25vw,290px)!important}
+.hub-core-display .core-readout{font-size:.52rem}
+.hub-footer{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 8px;border-top:1px solid #81c5d622}
+.hub-footer .live-caption{max-width:72%;font-size:.78rem}
+.hub-hint{display:flex;justify-content:space-between;gap:12px;padding-top:8px;color:#668b99;font:500 .48rem 'Orbitron',sans-serif;letter-spacing:.14em}
+.workspace-source{display:none!important}
+.workspace-card{width:min(1040px,100%);height:min(86dvh,900px);display:flex;flex-direction:column;overflow:hidden}
+.workspace-card .modal-header{flex:0 0 auto}
+.workspace-mount{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.workspace-mount>.conversation-zone,.workspace-mount>.aside-module{display:flex;position:relative;width:100%;height:100%;min-height:0;max-height:100%;overflow:hidden;border-radius:9px;background:linear-gradient(150deg,#102638f5,#06121ff7)}
+.workspace-mount>.conversation-zone{flex:1;padding:16px}
+.workspace-mount>.conversation-zone .chat-panel{min-height:220px}
+.workspace-mount>.system-module{padding:20px;gap:8px}
+.workspace-mount>.system-module .system-metric{font-size:.68rem;padding:10px 4px}
+.workspace-mount>.command-module{flex:1;padding:18px;min-height:0}
+.workspace-mount>.command-module .quick-strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;overflow:auto}
+.workspace-mount>.command-module .chip-btn{min-height:66px!important}
+.workspace-mount>.command-module .chip-btn b{font-size:.85rem}
+.workspace-mount>.command-module .chip-btn small{font-size:.68rem}
+.wake-control{min-width:92px;white-space:nowrap}
+.wake-control.wake-on{border-color:#68e6b8;background:#123b34;color:#d7ffec;box-shadow:0 0 13px #68e633}
+#teleAiPill,#teleMicPill,#teleSpotPill{display:none!important}.telemetry-strip{gap:0}
+@media(max-width:1050px){
+.command-layout{grid-template-columns:72px minmax(0,1fr);gap:9px}.rail-action{min-height:54px}
+.hub-core-display .reactor-wrapper{width:clamp(180px,29vw,250px)!important;height:clamp(180px,29vw,250px)!important}
+.voice-console{grid-template-columns:150px auto minmax(190px,1fr);gap:9px}.mic-row{gap:6px}.mic-sub-btn{min-width:58px;padding-inline:7px}
+}
+@media(max-width:760px){
+body{height:auto;min-height:100dvh;overflow:auto}
+.app-shell.rebirth-shell{height:auto;min-height:100dvh;grid-template-rows:60px minmax(520px,1fr) auto;padding:8px 9px calc(10px + env(safe-area-inset-bottom));gap:8px;overflow:visible}
+.command-topbar{grid-template-columns:minmax(0,1fr) auto;padding:8px 11px;gap:8px}.topbar-center{display:none}.topbar-status{gap:0}.status-pill{padding:6px 8px}
+.command-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(440px,1fr);gap:8px}
+.command-rail{order:2;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-flow:row;gap:4px;padding:6px;overflow:visible}
+.rail-label,.rail-spacer,.rail-version{display:none}
+.rail-action{min-width:0;min-height:58px;padding:5px 2px;font-size:.53rem;gap:4px}.rail-icon{font-size:1.12rem}
+.rail-action span:nth-child(2){line-height:1.05}.rail-action i{left:5px;right:5px;top:auto;bottom:-6px;width:auto;height:2px}
+.command-main{order:1}.hub-stage{padding:18px 13px 12px}.hub-heading h2{font-size:1.2rem}
+.hub-core-display{min-height:230px}.hub-core-display .reactor-wrapper{width:clamp(175px,48vw,230px)!important;height:clamp(175px,48vw,230px)!important}
+.hub-core-display .core-readout{font-size:.43rem}.hub-core-display .readout-left{left:-2px}.hub-core-display .readout-right{right:-2px}
+.hub-footer .live-caption{max-width:75%;font-size:.7rem}.hub-hint{font-size:.42rem}
+.voice-console{grid-template-columns:1fr;gap:9px;padding:10px}.console-identity{display:none}.mic-row{justify-content:center;flex-wrap:wrap}.input-row{width:100%}
+.workspace-card{height:min(88dvh,900px);padding:14px}.workspace-mount>.command-module .quick-strip{grid-template-columns:1fr}.workspace-mount>.system-module{padding:14px}
+}</style>
 </head>
 <body data-status="ONLINE">
 <div class="startup-overlay" id="startupOverlay" aria-hidden="true">
@@ -69,19 +124,19 @@ body[data-status="LISTENING"] .reactor-svg{filter:drop-shadow(0 0 28px #00ffa688
 <div class="startup-helmet" aria-hidden="true">
 <svg viewBox="0 0 240 220">
 <defs>
-<linearGradient id="helmetMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#153b55"/><stop offset=".48" stop-color="#071421"/><stop offset="1" stop-color="#020711"/></linearGradient>
-<linearGradient id="helmetEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7beeff"/><stop offset=".5" stop-color="#00a9d8"/><stop offset="1" stop-color="#164c70"/></linearGradient>
+<linearGradient id="helmetRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6658"/><stop offset=".28" stop-color="#b51f24"/><stop offset=".68" stop-color="#6d111a"/><stop offset="1" stop-color="#2b0a12"/></linearGradient>
+<linearGradient id="helmetGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a3"/><stop offset=".35" stop-color="#e9b94c"/><stop offset=".72" stop-color="#a96b1e"/><stop offset="1" stop-color="#f4d477"/></linearGradient>
+<linearGradient id="helmetEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#c68b38"/><stop offset="1" stop-color="#6e3d1b"/></linearGradient>
 </defs>
-<path d="M120 17 C73 17 39 48 32 91 L23 151 L56 190 L92 204 L120 177 L148 204 L184 190 L217 151 L208 91 C201 48 167 17 120 17Z" fill="url(#helmetMetal)" stroke="url(#helmetEdge)" stroke-width="4"/>
-<path d="M48 91 L88 78 L111 96 L91 119 L54 112Z" fill="#061c2b" stroke="#1e91b8" stroke-width="3"/>
-<path d="M192 91 L152 78 L129 96 L149 119 L186 112Z" fill="#061c2b" stroke="#1e91b8" stroke-width="3"/>
-<path class="helmet-eye" d="M52 94 L88 84 L105 98 L89 108 L56 105Z" fill="#a9f8ff"/>
-<path class="helmet-eye" d="M188 94 L152 84 L135 98 L151 108 L184 105Z" fill="#a9f8ff"/>
-<path d="M111 98 L120 88 L129 98 L125 148 L120 160 L115 148Z" fill="#0a2638" stroke="#3fc9e9" stroke-width="2"/>
-<path d="M93 151 L120 164 L147 151 L140 187 L120 198 L100 187Z" fill="#06111f" stroke="#277b9e" stroke-width="3"/>
-<path d="M32 112 L18 145 L47 174 L56 155Z M208 112 L222 145 L193 174 L184 155Z" fill="#102d42" stroke="#2485a8" stroke-width="2"/>
-</svg>
-</div>
+<path d="M120 12 C72 12 35 44 28 91 L20 147 Q18 160 34 174 L55 194 L92 205 L120 181 L148 205 L185 194 L206 174 Q222 160 220 147 L212 91 C205 44 168 12 120 12Z" fill="url(#helmetRed)" stroke="url(#helmetEdge)" stroke-width="4"/>
+<path d="M44 77 Q60 43 91 34 L120 30 L149 34 Q180 43 196 77 L184 103 L156 113 L120 103 L84 113 L56 103Z" fill="url(#helmetRed)" stroke="#e5b75c" stroke-width="2.5"/>
+<path d="M45 91 L84 76 L109 91 L91 116 L53 111Z M195 91 L156 76 L131 91 L149 116 L187 111Z" fill="url(#helmetGold)" stroke="#f8d985" stroke-width="2"/>
+<path class="helmet-eye" d="M51 94 L85 82 L103 94 L88 105 L57 104Z" fill="#d9fbff"/><path class="helmet-eye" d="M189 94 L155 82 L137 94 L152 105 L183 104Z" fill="#d9fbff"/>
+<path d="M109 91 L120 82 L131 91 L127 145 L120 157 L113 145Z" fill="url(#helmetGold)" stroke="#f8d985" stroke-width="2"/>
+<path d="M88 148 L120 160 L152 148 L145 185 L120 198 L95 185Z" fill="url(#helmetGold)" stroke="#f8d985" stroke-width="2.5"/>
+<path d="M33 111 L25 145 L51 171 L59 151Z M207 111 L215 145 L189 171 L181 151Z" fill="url(#helmetRed)" stroke="#d59b4b" stroke-width="2"/>
+<path d="M68 48 L91 29 M172 48 L149 29" stroke="#ffd982" stroke-width="2" opacity=".65"/>
+</svg></div>
 <div class="startup-reactor">
 <svg viewBox="0 0 200 200">
 <defs><radialGradient id="bootGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" /><stop offset="38%" stop-color="#a9f8ff" stop-opacity="0.9" /><stop offset="72%" stop-color="#00c8ed" stop-opacity="0.55" /><stop offset="100%" stop-color="#0088ff" stop-opacity="0" /></radialGradient></defs>
@@ -124,82 +179,78 @@ body[data-status="LISTENING"] .reactor-svg{filter:drop-shadow(0 0 28px #00ffa688
   </header>
 
   <div class="command-layout">
-    <aside class="command-rail" aria-label="Systemnavigation">
-      <div class="rail-label">NAVIGATION</div>
-      <button class="rail-action active" id="openMissionBtn" aria-label="Mission Control Dashboard öffnen"><span class="rail-icon">⌘</span><span>Mission</span><i></i></button>
-      <button class="rail-action" id="wakeModeBtn" title="Dauer-Zuhörmodus für Jarvis" aria-label="Jarvis Wake-Word-Modus umschalten"><span class="rail-icon">◉</span><span>Jarvis-Wort</span><i></i></button>
-      <button class="rail-action" id="openModulesBtn" aria-label="Module und App-Starter"><span class="rail-icon">⌬</span><span>Module</span><i></i></button>
-      <button class="rail-action" id="openHistoryBtn" aria-label="Gesprächsverlauf"><span class="rail-icon">◷</span><span>Verlauf</span><i></i></button>
-      <div class="rail-spacer"></div>
-      <div class="rail-divider"></div>
-      <button class="rail-action rail-system" id="openSettingsBtn" aria-label="Einstellungen öffnen"><span class="rail-icon">⚙</span><span>System</span><i></i></button>
-      <div class="rail-version">REBIRTH<br><b>02 / 07</b></div>
-    </aside>
-
-    <main class="command-main">
-      <section class="hero-stage" aria-label="J.A.R.V.I.S. Kernsystem">
-        <div class="hero-grid" aria-hidden="true"></div>
-        <div class="hero-heading">
-          <div><span class="eyebrow">CENTRAL INTELLIGENCE</span><h2>Guten Tag.</h2><p>Alle Systeme sind bereit. Was kann ich für dich tun?</p></div>
-          <span class="hero-coordinate">MK · 07<br><b>ACTIVE</b></span>
+  <aside class="command-rail" aria-label="Hauptmenü">
+    <div class="rail-label">J.A.R.V.I.S.</div>
+    <button class="rail-action active" id="openMissionBtn" aria-label="Mission Control öffnen"><span class="rail-icon">⌘</span><span>Mission</span><i></i></button>
+    <button class="rail-action" id="hubChatBtn" aria-label="Chat öffnen"><span class="rail-icon">◌</span><span>Chat</span><i></i></button>
+    <button class="rail-action" id="hubCommandsBtn" aria-label="Command Deck öffnen"><span class="rail-icon">⌁</span><span>Command<br>Deck</span><i></i></button>
+    <button class="rail-action" id="hubSystemBtn" aria-label="System Overview öffnen"><span class="rail-icon">▤</span><span>System</span><i></i></button>
+    <button class="rail-action" id="openModulesBtn" aria-label="Module und Apps öffnen"><span class="rail-icon">⌬</span><span>Module</span><i></i></button>
+    <button class="rail-action" id="openHistoryBtn" aria-label="Gesprächsverlauf öffnen"><span class="rail-icon">◷</span><span>Verlauf</span><i></i></button>
+    <div class="rail-spacer"></div>
+    <button class="rail-action rail-system" id="openSettingsBtn" aria-label="Einstellungen öffnen"><span class="rail-icon">⚙</span><span>Settings</span><i></i></button>
+    <button class="rail-action whatsapp-rail" id="hubWhatsAppBtn" aria-label="WhatsApp öffnen"><span class="rail-icon">✆</span><span>WhatsApp</span><i></i></button>
+    <div class="rail-version">STARK TECH<br><b>CORE / 01</b></div>
+  </aside>
+  <main class="command-main">
+    <section class="hero-stage hub-stage" aria-label="J.A.R.V.I.S. Arc Reactor Hauptzentrale">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hub-heading"><span class="eyebrow">STARK TECHNOLOGY · PERSONAL AI</span><h2>J.A.R.V.I.S.</h2><p>Alle Systeme laufen nominal. Ich bin bereit.</p></div>
+      <div class="core-display hub-core-display">
+        <div class="core-orbit orbit-one"></div><div class="core-orbit orbit-two"></div><div class="core-orbit orbit-three"></div>
+        <div class="core-crosshair crosshair-a"></div><div class="core-crosshair crosshair-b"></div>
+        <div class="reactor-wrapper" id="reactorTapTarget" title="Antippen zum Sprechen oder Stoppen" role="button" tabindex="0" aria-label="J.A.R.V.I.S. Sprachsteuerung">
+          <canvas id="waveCanvas"></canvas>
+          <svg class="reactor-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><radialGradient id="coreGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" /><stop offset="38%" stop-color="#8ffaff" stop-opacity="0.9" /><stop offset="100%" stop-color="#0088ff" stop-opacity="0" /></radialGradient></defs>
+            <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(130,235,255,.22)" stroke-width="1.2"/>
+            <circle class="ring-cw" cx="100" cy="100" r="85" fill="none" stroke="#a4f5ff" stroke-width="2" stroke-dasharray="30 10 5 10"/>
+            <circle class="ring-ccw" cx="100" cy="100" r="70" fill="none" stroke="#3ba8d4" stroke-width="3" stroke-dasharray="44 20" opacity=".9"/>
+            <circle class="ring-fast" cx="100" cy="100" r="56" fill="none" stroke="#d6fcff" stroke-width="1.5" stroke-dasharray="3 9"/>
+            <circle cx="100" cy="100" r="43" fill="rgba(0,24,54,.78)" stroke="rgba(142,239,255,.7)" stroke-width="1.6"/>
+            <circle class="core-orb" cx="100" cy="100" r="33" fill="url(#coreGlow)"/>
+          </svg>
+          <div class="reactor-center-badge"><span class="reactor-state-text" id="reactorStateLabel">ONLINE</span></div>
         </div>
-        <div class="core-display">
-          <div class="core-orbit orbit-one"></div><div class="core-orbit orbit-two"></div><div class="core-orbit orbit-three"></div>
-          <div class="core-crosshair crosshair-a"></div><div class="core-crosshair crosshair-b"></div>
-          <div class="reactor-wrapper" id="reactorTapTarget" title="Antippen zum Sprechen oder Stoppen">
-            <canvas id="waveCanvas"></canvas>
-            <svg class="reactor-svg" viewBox="0 0 200 200" aria-hidden="true">
-              <defs><radialGradient id="coreGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" /><stop offset="38%" stop-color="#8ffaff" stop-opacity="0.9" /><stop offset="100%" stop-color="#0088ff" stop-opacity="0" /></radialGradient></defs>
-              <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(130,235,255,.22)" stroke-width="1.2"/>
-              <circle class="ring-cw" cx="100" cy="100" r="85" fill="none" stroke="#a4f5ff" stroke-width="2" stroke-dasharray="30 10 5 10"/>
-              <circle class="ring-ccw" cx="100" cy="100" r="70" fill="none" stroke="#3ba8d4" stroke-width="3" stroke-dasharray="44 20" opacity=".9"/>
-              <circle class="ring-fast" cx="100" cy="100" r="56" fill="none" stroke="#d6fcff" stroke-width="1.5" stroke-dasharray="3 9"/>
-              <circle cx="100" cy="100" r="43" fill="rgba(0,24,54,.78)" stroke="rgba(142,239,255,.7)" stroke-width="1.6"/>
-              <circle class="core-orb" cx="100" cy="100" r="33" fill="url(#coreGlow)"/>
-            </svg>
-            <div class="reactor-center-badge"><span class="reactor-state-text" id="reactorStateLabel">ONLINE</span></div>
-          </div>
-          <div class="core-readout readout-left"><span>CORE TEMP</span><b>OPTIMAL</b><i></i></div>
-          <div class="core-readout readout-right"><span>NEURAL LINK</span><b>CONNECTED</b><i></i></div>
-          <div class="core-bottom-mark"><span>ARC REACTOR INTERFACE</span><span>01 — 05</span></div>
-        </div>
-        <div class="hero-footer"><span class="live-caption" id="liveCaption">System bereit. Tippen Sie auf das Mikrofon oder stellen Sie eine Frage.</span><span class="hero-live"><i></i> LIVE SYSTEM</span></div>
-      </section>
-
-      <section class="conversation-zone" aria-label="J.A.R.V.I.S. Kommunikation">
-        <div class="section-heading"><div><span class="eyebrow">NEURAL INTERFACE / 01</span><h2>Kommunikation</h2></div><span class="live-indicator"><i></i> LIVE</span></div>
-        <main class="chat-panel" id="chatPanel" aria-label="Gesprächsverlauf"></main>
-      </section>
-    </main>
-
-    <aside class="command-aside">
-      <section class="aside-module system-module">
-        <div class="module-heading"><span class="eyebrow">SYSTEM OVERVIEW</span><span class="module-index">SYS / 01</span></div>
-        <div class="system-status-line"><span class="system-pulse"></span><strong>J.A.R.V.I.S. ONLINE</strong></div>
-        <p>Persönlicher Assistenz-Kern</p>
-        <div class="system-divider"></div>
-        <div class="system-metric"><span>KI ENGINE</span><b>READY</b></div>
-        <div class="system-metric"><span>VOICE LINK</span><b>STANDBY</b></div>
-        <div class="system-metric"><span>COMMANDS</span><b>07 ACTIVE</b></div>
-      </section>
-      <section class="aside-module command-module" aria-label="Direct Commands">
-        <div class="module-heading"><div><span class="eyebrow">COMMAND DECK</span><h2>Direct Commands</h2></div><span class="command-count">07</span></div>
-        <nav class="quick-strip" aria-label="Schnellbefehle">
-          <button class="chip-btn" data-command="Gib mir mein Morning Briefing"><span class="command-symbol">☼</span><span><b>Morning Briefing</b><small>Tagesübersicht starten</small></span><i>↗</i></button>
-          <button class="chip-btn" data-command="Was läuft gerade auf Spotify?"><span class="command-symbol">♫</span><span><b>Spotify Status</b><small>Musik und Wiedergabe</small></span><i>↗</i></button>
-          <button class="chip-btn" data-command="Wann fährt der nächste Zug am Bahnhof St. Gallen?"><span class="command-symbol">⇄</span><span><b>SBB St. Gallen</b><small>Nächste Verbindungen</small></span><i>↗</i></button>
-          <button class="chip-btn" data-command="Öffne meinen SwissPass"><span class="command-symbol">▣</span><span><b>SwissPass</b><small>Karte und Zugang</small></span><i>↗</i></button>
-          <button class="chip-btn" data-command="Wie wird das Wetter in Zürich?"><span class="command-symbol">◌</span><span><b>Wetter</b><small>Aktuelle Vorhersage</small></span><i>↗</i></button>
-          <button class="chip-btn" data-command="Was steht heute an?"><span class="command-symbol">▦</span><span><b>Tagesplan</b><small>Termine und Aufgaben</small></span><i>↗</i></button>
-          <button class="chip-btn" data-command="Wer bist du?"><span class="command-symbol">◇</span><span><b>Systemidentität</b><small>J.A.R.V.I.S. vorstellen</small></span><i>↗</i></button>
-        </nav>
-      </section>
-    </aside>
-  </div>
-
-  <footer class="voice-console">
+        <div class="core-readout readout-left"><span>CORE TEMP</span><b>OPTIMAL</b><i></i></div>
+        <div class="core-readout readout-right"><span>NEURAL LINK</span><b>CONNECTED</b><i></i></div>
+        <div class="core-bottom-mark"><span>ARC REACTOR · CENTRAL CORE</span><span>01 / 07</span></div>
+      </div>
+      <div class="hub-footer"><span class="live-caption" id="liveCaption">Tippe auf den Arc Reactor oder nutze das Mikrofon, um mit J.A.R.V.I.S. zu sprechen.</span><span class="hero-live"><i></i> LIVE SYSTEM</span></div>
+      <div class="hub-hint"><span>VOICE INTERFACE</span><span>MENÜ LINKS · SPRACHE UNTEN</span></div>
+    </section>
+  </main>
+</div>
+<div class="workspace-source" id="workspaceSource" aria-hidden="true">
+  <section class="conversation-zone" aria-label="J.A.R.V.I.S. Kommunikation">
+    <div class="section-heading"><div><span class="eyebrow">NEURAL INTERFACE / 01</span><h2>Chat</h2></div><span class="live-indicator"><i></i> LIVE</span></div>
+    <main class="chat-panel" id="chatPanel" aria-label="Gesprächsverlauf"></main>
+  </section>
+  <section class="aside-module system-module">
+    <div class="module-heading"><span class="eyebrow">SYSTEM OVERVIEW</span><span class="module-index">SYS / 01</span></div>
+    <div class="system-status-line"><span class="system-pulse"></span><strong>J.A.R.V.I.S. ONLINE</strong></div>
+    <p>Persönlicher Assistenz-Kern</p><div class="system-divider"></div>
+    <div class="system-metric"><span>KI ENGINE</span><b>READY</b></div><div class="system-metric"><span>VOICE LINK</span><b>STANDBY</b></div><div class="system-metric"><span>COMMANDS</span><b>07 ACTIVE</b></div>
+  </section>
+  <section class="aside-module command-module" aria-label="Command Deck">
+    <div class="module-heading"><div><span class="eyebrow">COMMAND DECK</span><h2>Direct Commands</h2></div><span class="command-count">07</span></div>
+    <nav class="quick-strip" aria-label="Schnellbefehle">
+      <button class="chip-btn" data-command="Gib mir mein Morning Briefing"><span class="command-symbol">☼</span><span><b>Morning Briefing</b><small>Tagesübersicht starten</small></span><i>↗</i></button>
+      <button class="chip-btn" data-command="Was läuft gerade auf Spotify?"><span class="command-symbol">♫</span><span><b>Spotify Status</b><small>Musik und Wiedergabe</small></span><i>↗</i></button>
+      <button class="chip-btn" data-command="Wann fährt der nächste Zug am Bahnhof St. Gallen?"><span class="command-symbol">⇄</span><span><b>SBB St. Gallen</b><small>Nächste Verbindungen</small></span><i>↗</i></button>
+      <button class="chip-btn" data-command="Öffne meinen SwissPass"><span class="command-symbol">▣</span><span><b>SwissPass</b><small>Karte und Zugang</small></span><i>↗</i></button>
+      <button class="chip-btn" data-command="Wie wird das Wetter in Zürich?"><span class="command-symbol">◌</span><span><b>Wetter</b><small>Aktuelle Vorhersage</small></span><i>↗</i></button>
+      <button class="chip-btn" data-command="Was steht heute an?"><span class="command-symbol">▦</span><span><b>Tagesplan</b><small>Termine und Aufgaben</small></span><i>↗</i></button>
+      <button class="chip-btn" data-command="Wer bist du?"><span class="command-symbol">◇</span><span><b>Systemidentität</b><small>J.A.R.V.I.S. vorstellen</small></span><i>↗</i></button>
+    </nav>
+  </section>
+</div>
+<div class="modal-backdrop workspace-backdrop" id="workspaceModal" role="dialog" aria-modal="true" aria-labelledby="workspaceTitle">
+  <div class="modal-card workspace-card"><div class="modal-header"><h2 class="modal-title" id="workspaceTitle">J.A.R.V.I.S. WORKSPACE</h2><button class="close-btn" id="workspaceCloseBtn" aria-label="Schliessen">✕</button></div><div class="workspace-mount" id="workspaceMount"></div></div>
+</div>
+<footer class="voice-console">
     <div class="console-identity"><span class="console-led"></span><div><b>VOICE CONSOLE</b><small>SPRACH- UND TEXTEINGABE</small></div></div>
-    <div class="mic-row">
+    <div class="mic-row">\n      <button class="mic-sub-btn wake-control" id="wakeModeBtn" title="Dauerhören: J.A.R.V.I.S. hört auf Sprachbefehle, solange es aktiv ist." aria-label="Dauerhören umschalten"><span>◉</span><span>Dauerhören</span></button>
       <button class="mic-sub-btn" id="ttsToggleBtn" aria-label="Sprachausgabe umschalten"><span id="ttsIcon">🔊</span><span id="ttsLabel">Stimme AN</span></button>
       <button class="mic-btn" id="micBtn" aria-label="Spracheingabe starten oder stoppen">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -2043,9 +2094,20 @@ els.clearPiperBtn.addEventListener("click",async()=>{try{await SpeechEngine.clea
 els.testVoiceBtn.addEventListener("click",()=>{SpeechEngine.unlockAudioOnGesture();const d=collectDraftSettings(),tp=(d.ttsEngine==="piper"&&d.piperVoice.startsWith("en_"))?"Good evening, Sir. All systems are online.":"Guten Abend, Sir. Systemtest aktiv. Alle Systeme laufen nominal, Sir.";els.voiceTestStatus.textContent="Starte Stimmtest...";SpeechEngine.speak(tp,d,()=>setStatus("SPEAKING","Stimmtest läuft..."),()=>setStatus("ONLINE","Stimmtest abgeschlossen."),i=>{els.voiceTestStatus.textContent=i;});});
 g("openModulesBtn").addEventListener("click",()=>{renderModulesModal();els.modulesModal.classList.add("open");});
 g("openHistoryBtn").addEventListener("click",()=>{renderHistoryModal();els.historyModal.classList.add("open");});
+const workspaceMount=g("workspaceMount"),workspaceModal=g("workspaceModal"),workspaceTitle=g("workspaceTitle");
+const workspaceNodes={chat:document.querySelector(".conversation-zone"),commands:document.querySelector(".command-module"),system:document.querySelector(".system-module")};
+const workspaceOrigins={};Object.entries(workspaceNodes).forEach(([key,node])=>{if(node)workspaceOrigins[key]={parent:node.parentNode,next:node.nextSibling};});
+let activeWorkspace=null;
+const closeWorkspace=()=>{if(activeWorkspace){const node=workspaceNodes[activeWorkspace],origin=workspaceOrigins[activeWorkspace];if(node&&origin?.parent){const anchor=origin.next&&origin.next.parentNode===origin.parent?origin.next:null;origin.parent.insertBefore(node,anchor);}}activeWorkspace=null;workspaceModal.classList.remove("open");};
+const openWorkspace=(key,title)=>{const node=workspaceNodes[key];if(!node)return;if(activeWorkspace)closeWorkspace();workspaceTitle.textContent=title.toUpperCase();workspaceMount.appendChild(node);activeWorkspace=key;workspaceModal.classList.add("open");};
+g("hubChatBtn").addEventListener("click",()=>openWorkspace("chat","J.A.R.V.I.S. Chat"));
+g("hubCommandsBtn").addEventListener("click",()=>openWorkspace("commands","Command Deck"));
+g("hubSystemBtn").addEventListener("click",()=>openWorkspace("system","System Overview"));
+g("hubWhatsAppBtn").addEventListener("click",()=>{window.open("https://web.whatsapp.com","_blank","noopener,noreferrer");});
+g("workspaceCloseBtn").addEventListener("click",closeWorkspace);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>g(b.dataset.close).classList.remove("open")));
-document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"));});
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m){if(m.id==="workspaceModal")closeWorkspace();else m.classList.remove("open");}}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(workspaceModal.classList.contains("open"))closeWorkspace();document.querySelectorAll(".modal-backdrop.open").forEach(m=>{if(m.id!=="workspaceModal")m.classList.remove("open");});}});
 els.rateRange.addEventListener("input",()=>{els.rateValue.textContent=els.rateRange.value;});
 els.pitchRange.addEventListener("input",()=>{els.pitchValue.textContent=els.pitchRange.value;});
 els.aiProviderSelect.addEventListener("change",()=>{const current=els.aiProviderSelect.value;if(current==="groq")els.modelInput.value=settings.groqModel||"openai/gpt-oss-120b";else if(current==="gemini")els.modelInput.value=settings.geminiModel||"gemini-3.5-flash-lite";else if(current==="openai")els.modelInput.value="gpt-4o-mini";syncSettingsVisibility();});
