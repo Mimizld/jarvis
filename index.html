@@ -756,6 +756,40 @@ body::before{opacity:.24;background-size:72px 72px!important}
  .rebirth-controls{padding:7px 12px}
 }
 
+
+/* ALIGNMENT FIX — explicit grid tracks for every breakpoint */
+@media(min-width:651px){
+ .app-shell.rebirth-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+ .rebirth-topbar{
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr) auto!important;
+   grid-template-rows:auto auto!important;
+   grid-template-areas:"brand status" "telemetry telemetry"!important;
+   align-items:center!important;
+ }
+ .rebirth-topbar .brand-center{grid-area:brand!important;justify-self:start!important;text-align:left!important;min-width:0}
+ .rebirth-topbar .status-pill{grid-area:status!important;justify-self:end!important;align-self:center!important}
+ .rebirth-topbar .telemetry-strip{grid-area:telemetry!important;justify-self:stretch!important;width:100%;display:flex!important;flex-wrap:wrap;align-items:center}
+ .rebirth-navigation{grid-area:auto!important;display:flex!important;flex-direction:row!important;align-items:stretch!important}
+ .rebirth-navigation .hud-icon-btn{flex:1 1 0!important}
+ .workspace-grid{grid-template-columns:minmax(220px,.72fr) minmax(360px,1.55fr) minmax(205px,.72fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important}
+ .reactor-stage,.conversation-zone,.commands-zone{grid-column:auto!important;grid-row:auto!important;min-width:0!important;min-height:0!important}
+ .commands-zone{overflow:hidden}
+ .quick-strip{min-height:0;max-height:100%}
+ .rebirth-controls{grid-template-columns:155px minmax(0,1fr)!important;align-items:center!important}
+}
+@media(max-width:650px){
+ .rebirth-topbar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand status" "telemetry telemetry"!important}
+ .rebirth-topbar .brand-center{grid-area:brand!important;text-align:left!important}
+ .rebirth-topbar .status-pill{grid-area:status!important;justify-self:end!important}
+ .rebirth-topbar .telemetry-strip{grid-area:telemetry!important;width:100%!important;justify-content:flex-start!important}
+ .rebirth-navigation{width:100%;align-items:stretch}
+ .rebirth-navigation .hud-icon-btn{min-width:0!important}
+ .workspace-grid{width:100%;align-items:stretch}
+ .reactor-stage,.conversation-zone,.commands-zone{width:100%;min-width:0}
+ .rebirth-controls{width:100%}
+}
+
 </style>
 </head>
 <body data-status="ONLINE">
