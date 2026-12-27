@@ -683,11 +683,15 @@ function prepareSpeech(s){
 if(!s||s.ttsEngine!=="piper"||!s.ttsEnabled)return;
 const voiceId=s.piperVoice||"de_DE-thorsten-medium";
 if(piperWarmupPromise&&piperWarmupVoice===voiceId)return;
-// Only preload the Piper module and check local voice availability.
-// Do not synthesize a dummy word: that queues extra audio work before the real answer.
+// Warm the actual speech worker after the interface has rendered, not when
+// the user is already waiting for an answer. The short result is discarded.
 piperWarmupVoice=voiceId;
 piperWarmupPromise=(async()=>{
-try{await getStoredPiperVoices();}catch{}
+try{
+const stored=await getStoredPiperVoices();
+if(!stored.includes(voiceId))return;
+await predictPiperAudio("Bereit.",voiceId);
+}catch{}
 })();
 }
 async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{return await(await loadPiperModule()).stored();}catch{return[];}}
@@ -2061,6 +2065,9 @@ async function init(){
 applyAccessibility();updateTTSButton();bindEvents();
 // Render the usable interface immediately; optional device checks must not block startup.
 runStartupSequence();
+// Pre-initialize Piper in the background after first paint, so its model/worker
+// startup is not charged to the first spoken answer. Do not delay the boot UI.
+setTimeout(()=>SpeechEngine.prepareSpeech(settings),1200);
 if(!history.length){
 addMessage("assistant","Willkommen zurück, Sir. J.A.R.V.I.S. ist online. Alle Systeme stehen bereit.",[{type:"greet",label:"🔊 Sprachbegrüssung starten",text:"Willkommen zurück, Sir. Alle Systeme von Jarvis sind online und einsatzbereit."}]);
 }else renderChat();
