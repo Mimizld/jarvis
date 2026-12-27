@@ -499,13 +499,13 @@ const WaveVisualizer=(()=>{
 const canvas=document.getElementById("waveCanvas"),ctx=canvas.getContext("2d");
 let status="ONLINE",tick=0,analyserNode=null,freqData=null,rafId=null,lastFrame=0;
 function resize(){const d=Math.min(window.devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=r.width*d;canvas.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);schedule();}
+function isAnimating(){return status!=="ONLINE"&&status!=="ERROR";}
 function schedule(){if(rafId===null&&!document.hidden)rafId=requestAnimationFrame(render);}
-function setStatus(n){status=n;schedule();}
+function setStatus(n){status=n;lastFrame=0;schedule();}
 function attachAnalyser(n){analyserNode=n;if(n)freqData=new Uint8Array(n.frequencyBinCount);schedule();}
 function render(now){
 rafId=null;if(document.hidden)return;
-const interval=status==="ONLINE"?100:40;
-if(now-lastFrame<interval){schedule();return;}
+if(isAnimating()&&now-lastFrame<40){schedule();return;}
 lastFrame=now;
 const w=canvas.clientWidth,h=canvas.clientHeight;
 if(!w||!h)return;
@@ -526,7 +526,7 @@ if(live){const b=Math.floor((i/bars)*(freqData.length*0.5));len=Math.max(3,(freq
 else{const wv=Math.sin(i*0.45+tick*2.1)*0.55+Math.cos(i*0.25-tick*1.4)*0.45;len=Math.max(2,Math.abs(wv)*amp);}
 ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(br+2),cy+Math.sin(a)*(br+2));ctx.lineTo(cx+Math.cos(a)*(br+2+len),cy+Math.sin(a)*(br+2+len));ctx.stroke();
 }
-schedule();
+if(isAnimating())schedule();
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(rafId!==null)cancelAnimationFrame(rafId);rafId=null;}else{lastFrame=0;schedule();}});
 window.addEventListener("resize",resize);resize();schedule();
