@@ -762,8 +762,10 @@ isSpeaking=true;
 const myToken=speechToken;
 if(settings.ttsEngine==="piper"){
 const vid=settings.piperVoice||"de_DE-thorsten-medium";
+const diagStart=performance.now(),diag={store:0,module:0,warmup:0,synthesis:0,decode:0};
 try{
-let st=await getStoredPiperVoices();if(myToken!==speechToken)return;
+let phaseStart=performance.now();
+let st=await getStoredPiperVoices();diag.store=performance.now()-phaseStart;if(myToken!==speechToken)return;
 if(!st.includes(vid)){
 onInfo?.(`J.A.R.V.I.S.-Stimme „${vid}“ wird einmalig geladen...`);
 await downloadPiperVoice(vid);
@@ -771,28 +773,36 @@ if(myToken!==speechToken)return;
 st=await getStoredPiperVoices();
 if(!st.includes(vid))throw new Error("Piper-Stimme konnte nicht gespeichert werden");
 }
-const vits=await loadPiperModule(),ctx=ensureAudioContext();if(!ctx)throw new Error("AudioContext fehlt");
+phaseStart=performance.now();
+const vits=await loadPiperModule(),ctx=ensureAudioContext();diag.module=performance.now()-phaseStart;if(!ctx)throw new Error("AudioContext fehlt");
 const englishPiper=vid.startsWith("en_");
 // The short background warm-up runs while the AI prepares its answer. Wait for it
 // to finish before queuing real speech, because the worker processes jobs in order.
-if(piperWarmupPromise&&piperWarmupVoice===vid){try{await piperWarmupPromise;}catch{}}
+if(piperWarmupPromise&&piperWarmupVoice===vid){phaseStart=performance.now();try{await piperWarmupPromise;}catch{}diag.warmup=performance.now()-phaseStart;}
 const sents=splitSentences(text,{fixGermanSir:!englishPiper,applyEnglishNames:!englishPiper});if(!sents.length){isSpeaking=false;onEnd?.();return;}
 onInfo?.(`Synthetisiere J.A.R.V.I.S. (${vid})...`);
+let firstSentence=true;
 const sd=async s=>{
-let audioBlob;
+let audioBlob;const synthStart=performance.now();
 try{audioBlob=await predictPiperAudio(s,vid);}
 catch(workerError){
 if(!workerError?.workerUnavailable)throw workerError;
 onInfo?.("Piper-Hintergrundprozess nicht verfügbar — verwende Kompatibilitätsmodus.");
 audioBlob=await vits.predict({text:s,voiceId:vid});
 }
-return await ctx.decodeAudioData(await audioBlob.arrayBuffer());
+if(firstSentence){diag.synthesis=performance.now()-synthStart;firstSentence=false;}
+const decodeStart=performance.now(),audioData=await audioBlob.arrayBuffer(),decoded=await ctx.decodeAudioData(audioData);
+if(diag.decode===0)diag.decode=performance.now()-decodeStart;
+return decoded;
 };
 let np=sd(sents[0]),started=false;
 for(let i=0;i<sents.length;i++){
 if(myToken!==speechToken)return;const dec=await np;if(myToken!==speechToken)return;
 if(i+1<sents.length)np=sd(sents[i+1]);
-if(!started){started=true;onInfo?.(`Aktiv: Piper KI-Stimme „${vid}“${settings.jarvisDsp?" + Studio-Filter":""}`);onStart?.();}
+if(!started){started=true;
+const ms=v=>Math.max(0,v/1000).toFixed(2).replace(".",",")+"s";
+onInfo?.(`DIAG: Stimme ${vid} | Speicher ${ms(diag.store)} | Modul ${ms(diag.module)} | Warmup ${ms(diag.warmup)} | Synthese ${ms(diag.synthesis)} | Audio-Decodierung ${ms(diag.decode)} | Gesamt ${ms(performance.now()-diagStart)}`);
+onInfo?.(`Aktiv: Piper KI-Stimme „${vid}“${settings.jarvisDsp?" + Studio-Filter":""}`);onStart?.();}
 await playAudioBuffer(dec,{rate:settings.speechRate,applyJarvisDsp:settings.jarvisDsp,token:myToken});
 }
 if(myToken===speechToken){isSpeaking=false;onEnd?.();}return;
@@ -1777,7 +1787,7 @@ history.push({role,text,actions,time:nt});ConfigStore.saveHistory(history);rende
 }
 function speakResponse(text,onDone,timing=null){
 const speechRequestedAt=performance.now();
-let speechStartedAt=0;
+let speechStartedAt=0,speechDiagnostic="";
 SpeechEngine.speak(
 text,
 settings,
@@ -1786,10 +1796,10 @@ settings,
 if(timing&&speechStartedAt){
 const aiSeconds=((timing.aiReadyAt-timing.requestStarted)/1000).toFixed(1).replace(".",",");
 const synthSeconds=((speechStartedAt-speechRequestedAt)/1000).toFixed(1).replace(".",",");
-els.liveCaption.textContent=`Messung: KI ${aiSeconds} s · bis Sprachstart ${synthSeconds} s`;
+els.liveCaption.textContent=`Messung: KI ${aiSeconds} s · bis Sprachstart ${synthSeconds} s${speechDiagnostic?" · "+speechDiagnostic:""}`;
 }
 onDone?.();},
-i=>{if(i)setStatus("ANSWERING",i);}
+i=>{if(i){if(i.startsWith("DIAG:"))speechDiagnostic=i.slice(5).trim();else setStatus("ANSWERING",i);}}
 );
 }
 async function handleUserInput(rt){
