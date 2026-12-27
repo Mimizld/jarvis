@@ -683,13 +683,11 @@ function prepareSpeech(s){
 if(!s||s.ttsEngine!=="piper"||!s.ttsEnabled)return;
 const voiceId=s.piperVoice||"de_DE-thorsten-medium";
 if(piperWarmupPromise&&piperWarmupVoice===voiceId)return;
+// Only preload the Piper module and check local voice availability.
+// Do not synthesize a dummy word: that queues extra audio work before the real answer.
 piperWarmupVoice=voiceId;
 piperWarmupPromise=(async()=>{
-try{
-const stored=await getStoredPiperVoices();
-if(!stored.includes(voiceId))return;
-await predictPiperAudio("Bereit.",voiceId);
-}catch{}
+try{await getStoredPiperVoices();}catch{}
 })();
 }
 async function getStoredPiperVoices(){if(!window.isSecureContext)return[];try{return await(await loadPiperModule()).stored();}catch{return[];}}
@@ -1787,7 +1785,7 @@ const synthSeconds=((speechStartedAt-speechRequestedAt)/1000).toFixed(1).replace
 els.liveCaption.textContent=`Messung: KI ${aiSeconds} s · bis Sprachstart ${synthSeconds} s`;
 }
 onDone?.();},
-i=>{if(i)els.liveCaption.textContent=i;}
+i=>{if(i)setStatus("ANSWERING",i);}
 );
 }
 async function handleUserInput(rt){
