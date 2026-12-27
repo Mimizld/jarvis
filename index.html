@@ -625,6 +625,137 @@ body::before{
   .controls-deck{order:5}
 }
 
+
+/* J.A.R.V.I.S. REBIRTH — new information architecture */
+:root{--rb-bg:#050b12;--rb-panel:rgba(10,22,33,.88);--rb-line:rgba(128,190,205,.17);--rb-cyan:#7ce4ed;--rb-muted:#87a7b3}
+html,body{background:radial-gradient(ellipse at 50% -10%,#142d3a 0%,#07111b 42%,#03070d 100%)!important}
+body::before{opacity:.24;background-size:72px 72px!important}
+.app-shell.rebirth-shell{
+  width:100%;max-width:1560px;height:100dvh;min-height:0;margin:0 auto;padding:18px 24px calc(16px + env(safe-area-inset-bottom));
+  display:grid!important;grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;
+}
+.rebirth-topbar{
+  grid-area:auto;position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand status" "telemetry telemetry";
+  align-items:center;gap:8px 20px;padding:13px 20px;border:1px solid var(--rb-line);border-radius:14px 24px 14px 24px;
+  background:linear-gradient(110deg,rgba(13,31,44,.96),rgba(5,14,23,.97) 58%,rgba(11,28,39,.95));
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.24);
+}
+.rebirth-topbar .brand-center{grid-area:brand;text-align:left}
+.brand-kicker,.eyebrow,.nav-caption{display:block;font:600 .57rem 'Orbitron',sans-serif;letter-spacing:.19em;color:#6e9ba9}
+.rebirth-topbar .brand-title{font-size:clamp(1.2rem,2vw,1.65rem);letter-spacing:.24em;line-height:1.2;color:#e3f4f6;text-shadow:0 0 20px rgba(88,202,218,.22)}
+.rebirth-topbar .brand-sub{font-size:.52rem;letter-spacing:.18em;color:#7899a6;margin-top:4px}
+.rebirth-topbar .status-pill{grid-area:status;justify-self:end;border-radius:5px;padding:8px 12px;background:rgba(39,124,132,.12);border-color:rgba(124,228,237,.24)}
+.rebirth-topbar .telemetry-strip{grid-area:telemetry;display:flex;justify-content:flex-end;gap:7px;padding:0}
+.rebirth-topbar .tele-pill{min-height:30px;padding:5px 11px;border-radius:5px 10px 5px 10px;font-size:.73rem;background:rgba(4,15,24,.7);border-color:rgba(128,190,205,.16)}
+.rebirth-navigation{
+  grid-area:auto;display:flex;align-items:center;gap:7px;padding:0 2px;background:transparent;border:0;box-shadow:none;
+}
+.rebirth-navigation .nav-caption{padding:0 12px 0 4px}
+.rebirth-navigation .hud-icon-btn{
+  flex:1;min-width:0;min-height:43px;display:flex;flex-direction:row;justify-content:center;gap:9px;padding:8px 12px;
+  border:1px solid var(--rb-line);border-radius:7px 13px 7px 13px;background:linear-gradient(180deg,rgba(17,43,57,.72),rgba(7,20,31,.92));
+  color:#d4e8ed;font-size:.9rem;letter-spacing:.02em;box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.rebirth-navigation .hud-icon-btn>span:first-child{font-size:1rem}
+.rebirth-navigation .btn-label-desktop{font-size:.76rem;letter-spacing:.04em}
+.rebirth-navigation .hud-icon-btn:hover,.rebirth-navigation .hud-icon-btn:focus-visible{border-color:rgba(124,228,237,.5);background:rgba(25,76,89,.58);box-shadow:0 0 16px rgba(62,183,202,.1)}
+.workspace-grid{min-height:0;display:grid;grid-template-columns:minmax(225px,.72fr) minmax(360px,1.55fr) minmax(205px,.72fr);gap:13px}
+.reactor-stage{
+  grid-area:auto;min-width:0;min-height:0;align-self:stretch;justify-content:center;gap:15px;padding:24px 14px;
+  border:1px solid var(--rb-line);border-radius:10px 22px 10px 22px;
+  background:radial-gradient(ellipse at 50% 44%,rgba(25,91,112,.20),transparent 52%),linear-gradient(150deg,rgba(13,34,48,.86),rgba(4,13,22,.96));
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 14px 32px rgba(0,0,0,.2);
+}
+.reactor-stage::after{top:17px;left:20px;font-size:.52rem;letter-spacing:.17em;color:#7399a7}
+.reactor-wrapper{width:clamp(170px,16vw,245px);height:clamp(170px,16vw,245px)}
+.reactor-wrapper::before{opacity:.72}
+.live-caption{max-width:90%;font-size:.83rem;color:#9bb9c2}
+.conversation-zone,.commands-zone{min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid var(--rb-line);border-radius:10px 22px 10px 22px;background:linear-gradient(150deg,rgba(10,26,39,.9),rgba(4,13,22,.96));box-shadow:inset 0 1px rgba(255,255,255,.045),0 14px 32px rgba(0,0,0,.2)}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 3px 10px;border-bottom:1px solid rgba(128,190,205,.12)}
+.section-heading h2{margin:4px 0 0;font:600 .91rem 'Orbitron',sans-serif;letter-spacing:.04em;color:#d9edf0}
+.live-indicator{display:flex;align-items:center;gap:6px;font:600 .52rem 'Orbitron',sans-serif;letter-spacing:.12em;color:#83b3bd;white-space:nowrap}
+.live-indicator i{width:6px;height:6px;border-radius:50%;background:#6ce0b2;box-shadow:0 0 9px #6ce0b2}
+.chat-panel{grid-area:auto;flex:1;min-height:0;height:auto;padding:14px;border:0;border-radius:4px;background:rgba(2,9,16,.32);box-shadow:none}
+.chat-panel::before{font-size:.52rem;letter-spacing:.13em;background:linear-gradient(180deg,rgba(8,24,39,.98),rgba(8,24,39,.72))}
+.msg{font-size:.96rem;padding:10px 13px}
+.command-count{font:600 .65rem 'Orbitron',sans-serif;color:#84b8c4;border:1px solid var(--rb-line);padding:5px 7px;border-radius:5px}
+.quick-strip{
+  grid-area:auto;display:flex;flex:1;min-height:0;flex-direction:column;align-items:stretch;gap:6px;
+  overflow-y:auto;overflow-x:hidden;padding:5px 3px 3px;background:transparent;border:0;border-radius:0;box-shadow:none;
+  scrollbar-width:thin;scrollbar-color:rgba(112,191,207,.38) transparent;
+}
+.quick-strip::before{display:none}
+.quick-strip::-webkit-scrollbar{width:5px}
+.quick-strip::-webkit-scrollbar-thumb{background:rgba(112,191,207,.38);border-radius:8px}
+.chip-btn{
+  flex:0 0 auto;width:100%;min-height:42px;justify-content:flex-start;text-align:left;white-space:normal;
+  padding:9px 11px;border-radius:6px 12px 6px 12px;border:1px solid rgba(128,190,205,.14);
+  background:linear-gradient(100deg,rgba(15,43,58,.78),rgba(6,19,30,.94));box-shadow:inset 0 1px rgba(255,255,255,.035);
+  font-size:.85rem;line-height:1.2;
+}
+.chip-btn:hover,.chip-btn:focus-visible{border-color:rgba(124,228,237,.42);background:rgba(20,66,82,.75)}
+.rebirth-controls{
+  grid-area:auto;display:grid;grid-template-columns:155px minmax(0,1fr);align-items:center;gap:15px;
+  padding:10px 15px;border:1px solid var(--rb-line);border-radius:9px 18px 9px 18px;
+  background:linear-gradient(100deg,rgba(10,29,42,.96),rgba(4,13,22,.98));box-shadow:inset 0 1px rgba(255,255,255,.05),0 10px 26px rgba(0,0,0,.2);
+}
+.voice-status{display:flex;flex-direction:column;gap:3px;padding-left:4px}
+.voice-status strong{font:600 .75rem 'Orbitron',sans-serif;color:#d8ecef}
+.voice-sub{font-size:.73rem;color:#829faa}
+.rebirth-controls .mic-row{justify-content:flex-start;gap:9px}
+.rebirth-controls .mic-btn{width:58px;height:58px}
+.rebirth-controls .mic-sub-btn{min-width:76px;min-height:44px;border-radius:6px 11px 6px 11px;font-size:.78rem}
+.rebirth-controls .input-row{min-width:0}
+.rebirth-controls .hud-input,.rebirth-controls .send-btn{min-height:47px;border-radius:6px 11px 6px 11px}
+.rebirth-controls .hud-input{font-size:.94rem}
+.rebirth-controls .send-btn{min-width:86px;font-size:.68rem}
+@media(max-width:980px){
+ .app-shell.rebirth-shell{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:9px}
+ .workspace-grid{grid-template-columns:minmax(175px,.62fr) minmax(300px,1.38fr);grid-template-rows:minmax(210px,.75fr) minmax(190px,1fr)}
+ .reactor-stage{grid-column:1;grid-row:1}
+ .conversation-zone{grid-column:2;grid-row:1 / span 2}
+ .commands-zone{grid-column:1;grid-row:2}
+ .rebirth-controls{grid-template-columns:130px minmax(0,1fr)}
+ .rebirth-navigation .nav-caption{display:none}
+}
+@media(max-width:650px){
+ html,body{height:auto;min-height:100%;overflow:auto}
+ .app-shell.rebirth-shell{height:auto;min-height:100dvh;display:flex!important;flex-direction:column;overflow:visible;padding:calc(8px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom));}
+ .rebirth-topbar{grid-template-columns:1fr auto;padding:11px 12px;gap:8px}
+ .rebirth-topbar .brand-title{font-size:1.15rem;letter-spacing:.16em}
+ .rebirth-topbar .brand-sub{font-size:.43rem;letter-spacing:.1em}
+ .rebirth-topbar .telemetry-strip{justify-content:flex-start;overflow-x:auto}
+ .rebirth-topbar .tele-pill{font-size:.68rem}
+ .rebirth-navigation{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .rebirth-navigation .hud-icon-btn{min-height:54px;flex-direction:column;gap:2px;padding:5px 2px}
+ .rebirth-navigation .hud-icon-btn>span:first-child{font-size:.95rem}
+ .rebirth-navigation .btn-label-desktop{font-size:.59rem;white-space:normal;text-align:center}
+ .workspace-grid{display:flex;flex-direction:column;gap:9px;min-height:0}
+ .reactor-stage{min-height:190px;padding:20px 12px 12px}
+ .reactor-wrapper{width:155px;height:155px}
+ .conversation-zone{min-height:260px;height:42vh}
+ .commands-zone{min-height:190px;max-height:270px}
+ .quick-strip{overflow-y:auto;min-height:0}
+ .rebirth-controls{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:9px}
+ .voice-status{display:none}
+ .rebirth-controls .mic-row{justify-content:center}
+ .rebirth-controls .mic-btn{width:56px;height:56px}
+ .rebirth-controls .mic-sub-btn{min-width:72px;min-height:43px}
+ .rebirth-controls .input-row{width:100%}
+}
+@media(max-width:380px){
+ .rebirth-topbar .brand-sub{display:none}
+ .rebirth-navigation .btn-label-desktop{font-size:.54rem}
+ .rebirth-topbar .tele-pill{padding:5px 8px}
+}
+@media(max-height:760px) and (min-width:981px){
+ .app-shell.rebirth-shell{padding-top:10px;padding-bottom:10px;gap:8px}
+ .workspace-grid{gap:9px}
+ .reactor-wrapper{width:clamp(155px,14vw,205px);height:clamp(155px,14vw,205px)}
+ .reactor-stage{padding:16px 10px}
+ .rebirth-controls{padding:7px 12px}
+}
+
 </style>
 </head>
 <body data-status="ONLINE">
@@ -666,27 +797,29 @@ body::before{
 <button type="button" class="startup-skip-btn" id="skipStartupBtn" aria-label="Startanimation überspringen">ÜBERSPRINGEN ⏭</button>
 </div>
 
-<div class="app-shell">
-<header class="hud-header">
-<div class="status-pill" aria-live="polite"><span class="status-dot"></span><span id="statusText">ONLINE</span></div>
-<div class="brand-center"><h1 class="brand-title">J.A.R.V.I.S.</h1><span class="brand-sub">Just A Rather Very Intelligent System</span></div>
-<div class="header-actions">
-<button class="hud-icon-btn" id="openMissionBtn" aria-label="Mission Control Dashboard öffnen"><span>🎛️</span><span class="btn-label-desktop">Mission</span></button>
-<button class="hud-icon-btn" id="wakeModeBtn" title="Dauer-Zuhörmodus für ‚Jarvis‘" aria-label="Jarvis Wake-Word-Modus umschalten"><span>👂</span><span class="btn-label-desktop">Jarvis-Wort</span></button>
-<button class="hud-icon-btn" id="openModulesBtn" aria-label="Module und App-Starter"><span>⚡</span><span class="btn-label-desktop">Module</span></button>
-<button class="hud-icon-btn" id="openHistoryBtn" aria-label="Gesprächsverlauf"><span>🕘</span><span class="btn-label-desktop">Verlauf</span></button>
-<button class="hud-icon-btn" id="openSettingsBtn" aria-label="Einstellungen öffnen"><span>⚙️</span><span class="btn-label-desktop">System</span></button>
-</div>
-</header>
-
-<div class="telemetry-strip" aria-label="Systemstatus">
+<div class="app-shell rebirth-shell">
+  <header class="hud-header rebirth-topbar">
+    <div class="brand-center"><span class="brand-kicker">STARK INDUSTRIES · PERSONAL SYSTEM</span><h1 class="brand-title">J.A.R.V.I.S.</h1><span class="brand-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</span></div>
+    <div class="status-pill" aria-live="polite"><span class="status-dot"></span><span id="statusText">ONLINE</span></div>
+    <div class="telemetry-strip" aria-label="Systemstatus">
 <button type="button" class="tele-pill" id="teleAiPill">🧠 KI</button>
 <button type="button" class="tele-pill" id="teleMicPill">🎙️ Mic</button>
 <button type="button" class="tele-pill" id="teleSpotPill">🎵 Spotify</button>
 <button type="button" class="tele-pill" id="teleClockPill">🕒 --:--</button>
 </div>
+  </header>
+  <nav class="header-actions rebirth-navigation" aria-label="Hauptnavigation">
+    <span class="nav-caption">CONTROL</span>
+    
+<button class="hud-icon-btn" id="openMissionBtn" aria-label="Mission Control Dashboard öffnen"><span>🎛️</span><span class="btn-label-desktop">Mission</span></button>
+<button class="hud-icon-btn" id="wakeModeBtn" title="Dauer-Zuhörmodus für ‚Jarvis‘" aria-label="Jarvis Wake-Word-Modus umschalten"><span>👂</span><span class="btn-label-desktop">Jarvis-Wort</span></button>
+<button class="hud-icon-btn" id="openModulesBtn" aria-label="Module und App-Starter"><span>⚡</span><span class="btn-label-desktop">Module</span></button>
+<button class="hud-icon-btn" id="openHistoryBtn" aria-label="Gesprächsverlauf"><span>🕘</span><span class="btn-label-desktop">Verlauf</span></button>
+<button class="hud-icon-btn" id="openSettingsBtn" aria-label="Einstellungen öffnen"><span>⚙️</span><span class="btn-label-desktop">System</span></button>
 
-<section class="reactor-stage" aria-label="Holografischer Assistenz-Kern">
+  </nav>
+  <div class="workspace-grid">
+    <section class="reactor-stage" aria-label="Holografischer Assistenz-Kern">
 <div class="reactor-wrapper" id="reactorTapTarget" title="Antippen zum Sprechen oder Stoppen">
 <canvas id="waveCanvas"></canvas>
 <svg class="reactor-svg" viewBox="0 0 200 200" aria-hidden="true">
@@ -702,10 +835,13 @@ body::before{
 </div>
 <div class="live-caption" id="liveCaption">System bereit. Tippen Sie auf das Mikrofon oder stellen Sie eine Frage.</div>
 </section>
-
-<main class="chat-panel" id="chatPanel" aria-label="Gesprächsverlauf"></main>
-
-<nav class="quick-strip" aria-label="Schnellbefehle">
+    <section class="conversation-zone" aria-label="J.A.R.V.I.S. Kommunikation">
+      <div class="section-heading"><div><span class="eyebrow">LIVE INTERFACE</span><h2>Kommunikation</h2></div><span class="live-indicator"><i></i> LIVE CHANNEL</span></div>
+      <main class="chat-panel" id="chatPanel" aria-label="Gesprächsverlauf"></main>
+    </section>
+    <aside class="commands-zone" aria-label="Direct Commands">
+      <div class="section-heading command-heading"><div><span class="eyebrow">QUICK ACCESS</span><h2>Direct Commands</h2></div><span class="command-count">07</span></div>
+      <nav class="quick-strip" aria-label="Schnellbefehle">
 <button class="chip-btn" data-command="Gib mir mein Morning Briefing">☀️ Morning Briefing</button>
 <button class="chip-btn" data-command="Was läuft gerade auf Spotify?">🎵 Spotify Status</button>
 <button class="chip-btn" data-command="Wann fährt der nächste Zug am Bahnhof St. Gallen?">🚆 SBB St. Gallen</button>
@@ -714,9 +850,11 @@ body::before{
 <button class="chip-btn" data-command="Was steht heute an?">📅 Tagesplan</button>
 <button class="chip-btn" data-command="Wer bist du?">🤖 Wer bist du?</button>
 </nav>
-
-<footer class="controls-deck">
-<div class="mic-row">
+    </aside>
+  </div>
+  <footer class="controls-deck rebirth-controls">
+    <div class="voice-status"><span class="eyebrow">VOICE INTERFACE</span><strong>Bereit für Eingabe</strong><span class="voice-sub">Sprache oder Text</span></div>
+    <div class="mic-row">
 <button class="mic-sub-btn" id="ttsToggleBtn" aria-label="Sprachausgabe umschalten"><span id="ttsIcon">🔊</span><span id="ttsLabel">Stimme AN</span></button>
 <button class="mic-btn" id="micBtn" aria-label="Spracheingabe starten oder stoppen">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -728,7 +866,8 @@ body::before{
 <input type="text" id="textInput" class="hud-input" placeholder="Frag mich etwas (z. B. ‚Spiele Musik‘, ‚Zug St. Gallen nach Zürich‘)..." autocomplete="off" aria-label="Textnachricht an J.A.R.V.I.S." />
 <button type="submit" class="send-btn" aria-label="Nachricht senden">SENDEN</button>
 </form>
-</footer>
+
+  </footer>
 </div>
 
 <div class="modal-backdrop" id="missionModal" role="dialog" aria-modal="true" aria-labelledby="missionTitle">
