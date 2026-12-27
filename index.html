@@ -931,44 +931,6 @@ body::before{opacity:.13!important;background-size:46px 46px!important}
 }
 
 
-/* REBIRTH ALIGNMENT REPAIR — predictable grid sizing across desktop and tablet */
-.rebirth-shell,.rebirth-shell *{min-width:0}
-.rebirth-shell{width:100%;box-sizing:border-box}
-.command-topbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-.command-layout{width:100%;min-width:0;grid-template-columns:88px minmax(0,1fr) minmax(245px,300px);align-items:stretch}
-.command-main{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);min-width:0}
-.command-aside{min-width:0}
-.hero-stage,.conversation-zone,.aside-module,.voice-console{min-width:0}
-.topbar-status,.telemetry-strip,.topbar-brand{min-width:0}
-.telemetry-strip{flex-wrap:wrap}
-@media(min-width:1181px){
- .rebirth-shell{grid-template-columns:minmax(0,1fr)!important}
- .command-layout{grid-template-columns:88px minmax(0,1fr) minmax(245px,300px)}
-}
-@media(min-width:761px) and (max-width:1180px){
- html,body{height:auto!important;min-height:100%!important;overflow:auto!important}
- .app-shell.rebirth-shell{height:auto!important;min-height:100dvh!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;overflow:visible!important;padding:12px!important}
- .command-topbar{min-height:72px;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px}
- .topbar-center{display:none}
- .topbar-status{align-items:flex-end}
- .telemetry-strip{max-width:min(52vw,420px);justify-content:flex-end}
- .command-layout{grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;gap:10px;align-items:stretch}
- .command-rail{grid-column:1;grid-row:1 / span 2}
- .command-main{grid-column:2;grid-row:1;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);min-height:540px}
- .command-aside{grid-column:2;grid-row:2;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:minmax(190px,auto);gap:10px}
- .command-module{max-height:320px}
- .quick-strip{max-height:250px}
- .voice-console{grid-template-columns:145px auto minmax(0,1fr);gap:10px}
-}
-@media(max-width:760px){
- .command-topbar{grid-template-columns:minmax(0,1fr) auto}
- .command-layout{grid-template-columns:minmax(0,1fr)}
- .command-main{grid-template-columns:minmax(0,1fr)}
- .command-aside{grid-template-columns:minmax(0,1fr)}
- .voice-console,.input-row{min-width:0}
- .input-row .hud-input{width:100%}
-}
-
 </style>
 </head>
 <body data-status="ONLINE">
