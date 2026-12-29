@@ -245,6 +245,58 @@ body::before{opacity:.1;background-size:64px 64px}
 @media(max-width:950px){.dashboard-layout.cockpit-layout{grid-template-columns:minmax(170px,23%) minmax(260px,1fr) minmax(180px,23%)}.cockpit-left{grid-template-rows:1fr .8fr 1fr}.cockpit-right{grid-template-rows:1fr 1.1fr .7fr}.target-radar{width:min(70%,min(46vh,390px))}.center-bottom-readout{font-size:.38rem}.cockpit-panel{padding:8px}.cockpit-action{min-height:30px}.status-row{font-size:.52rem}}
 @media(max-width:720px){.app-shell.rebirth-shell{height:100dvh;grid-template-rows:50px minmax(0,1fr) auto;padding:6px;gap:6px}.command-topbar{grid-template-columns:1fr auto}.topbar-center{display:none}.topbar-status{grid-column:2}.telemetry-strip .tele-pill:not(#teleClockPill){display:none}.dashboard-layout.cockpit-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px!important;overflow:hidden}.cockpit-center{grid-column:1/-1;grid-row:1;min-height:280px}.cockpit-left{grid-column:1;grid-row:2;grid-template-rows:auto auto}.cockpit-right{grid-column:2;grid-row:2;grid-template-rows:auto auto}.environment-panel,.suit-panel{display:none}.contact-panel{min-height:118px}.location-panel{min-height:130px}.mission-panel{min-height:165px}.target-radar{width:min(55%,230px);margin-top:22px}.cockpit-core-display .reactor-wrapper{width:clamp(118px,30vw,155px)!important;height:clamp(118px,30vw,155px)!important}.target-label{font-size:.38rem}.target-left{left:3%;top:34%}.target-right{right:3%;top:34%}.center-core-caption b{font-size:1rem}.center-bottom-readout{width:94%;font-size:.35rem}.cockpit-dock{gap:5px}.dock-action{min-width:44px;min-height:39px;padding:2px 4px}.dock-action small{font-size:.37rem}.voice-console{grid-template-columns:1fr!important;gap:6px;padding:7px!important}.console-identity{display:none}.mic-row{grid-row:1;grid-column:1;justify-content:center;flex-wrap:wrap}.input-row{grid-row:2;grid-column:1;min-width:0}}
 @media(max-height:650px) and (min-width:721px){.app-shell.rebirth-shell{grid-template-rows:46px minmax(0,1fr) 58px;padding-block:5px;gap:5px}.cockpit-panel{padding:6px}.cockpit-left,.cockpit-right{gap:5px}.cockpit-panel-title{padding-bottom:5px}.status-row{padding:3px 1px;font-size:.48rem}.telemetry-bars{gap:5px;padding-top:6px}.cockpit-action{min-height:26px;margin-top:3px}.mission-focus{padding:7px 2px}.mission-lines{gap:4px;padding:4px 2px}.location-visual{min-height:55px}.target-radar{width:min(52%,min(42vh,340px))}.center-core-caption{margin-top:-8px}.cockpit-dock{padding:3px}.dock-action{min-height:34px}}
+
+/* Final cockpit composition: centered radar, no dead vertical space */
+.app-shell.rebirth-shell{grid-template-rows:clamp(54px,7vh,76px) minmax(0,1fr) clamp(62px,8vh,82px);gap:clamp(6px,.8vh,10px);padding:clamp(7px,1.2vh,13px) clamp(9px,1.4vw,20px) calc(clamp(7px,1.2vh,13px) + env(safe-area-inset-bottom))}
+.cockpit-layout{height:100%;min-height:0;max-height:100%;align-items:stretch;grid-template-columns:minmax(190px,21%) minmax(0,1fr) minmax(205px,23%);gap:clamp(6px,.75vw,11px)!important}
+.cockpit-center{display:grid;grid-template-rows:24px minmax(0,1fr) auto auto 48px;align-items:center;justify-items:center;justify-content:stretch;padding:8px 12px 5px}
+.center-top-readout{position:static;grid-row:1;width:100%;align-self:start}
+.target-label{z-index:2}
+.target-top{top:12%}
+.target-left,.target-right{top:31%}
+.target-radar{grid-row:2;align-self:center;justify-self:center;flex:initial;width:min(100%,min(48vh,430px));height:100%;max-height:min(48vh,430px);aspect-ratio:1;margin:0;min-width:0;min-height:0}
+.cockpit-core-display{inset:0}
+.cockpit-core-display .reactor-wrapper{width:clamp(135px,15vw,205px)!important;height:clamp(135px,15vw,205px)!important}
+.center-core-caption{grid-row:3;align-self:center;margin:2px 0 0}
+.center-bottom-readout{grid-row:4;align-self:center;margin:5px 0 4px}
+.cockpit-dock{grid-row:5;align-self:stretch;min-height:0;align-items:center}
+.cockpit-left,.cockpit-right{min-height:0}
+.cockpit-panel{padding:clamp(7px,.75vw,11px)}
+@media(max-height:760px) and (min-width:721px){
+ .app-shell.rebirth-shell{grid-template-rows:52px minmax(0,1fr) 62px;gap:6px;padding-block:6px}
+ .cockpit-center{grid-template-rows:19px minmax(0,1fr) auto auto 38px;padding:5px 9px 3px}
+ .target-radar{width:min(100%,min(44vh,370px));max-height:min(44vh,370px)}
+ .cockpit-core-display .reactor-wrapper{width:clamp(120px,14vw,180px)!important;height:clamp(120px,14vw,180px)!important}
+ .center-core-caption{margin-top:0}
+ .center-bottom-readout{margin:3px 0}
+ .cockpit-dock{padding:2px 8px}
+}
+@media(max-width:720px){
+ .app-shell.rebirth-shell{grid-template-rows:50px minmax(0,1fr) auto!important;height:100dvh;min-height:0;padding:6px;gap:6px;overflow:hidden}
+ .dashboard-layout.cockpit-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px!important;overflow:hidden}
+ .cockpit-center{grid-column:1/-1;grid-row:1;min-height:0;padding:6px 8px 4px;grid-template-rows:18px minmax(0,1fr) auto auto 38px}
+ .target-radar{width:min(100%,min(34vh,230px));height:100%;max-height:min(34vh,230px);margin:0;align-self:center}
+ .cockpit-core-display .reactor-wrapper{width:clamp(112px,25vw,150px)!important;height:clamp(112px,25vw,150px)!important}
+ .target-top{top:10%}.target-left,.target-right{top:32%}
+ .center-core-caption{margin:0}.center-bottom-readout{margin:3px 0;width:94%}
+ .cockpit-dock{min-height:36px;padding:1px 5px;gap:5px}
+ .cockpit-left{grid-column:1;grid-row:2;grid-template-rows:auto auto}
+ .cockpit-right{grid-column:2;grid-row:2;grid-template-rows:auto auto}
+ .environment-panel,.suit-panel{display:none}
+ .contact-panel{min-height:118px}.location-panel{min-height:130px}.mission-panel{min-height:165px}
+ .voice-console{grid-template-columns:1fr!important;gap:6px;padding:7px!important}
+ .console-identity{display:none}.mic-row{grid-row:1;grid-column:1;justify-content:center;flex-wrap:wrap}.input-row{grid-row:2;grid-column:1;min-width:0}
+}
+@media(max-width:460px){
+ .app-shell.rebirth-shell{grid-template-rows:46px minmax(0,1fr) auto!important}
+ .cockpit-center{grid-template-rows:16px minmax(0,1fr) auto auto 34px}
+ .target-radar{width:min(100%,min(30vh,195px));max-height:min(30vh,195px)}
+ .cockpit-core-display .reactor-wrapper{width:clamp(105px,28vw,132px)!important;height:clamp(105px,28vw,132px)!important}
+ .target-label{font-size:.34rem}.center-core-caption b{font-size:.9rem}
+ .center-core-caption span{font-size:.39rem}.center-core-caption small{font-size:.58rem}
+ .center-bottom-readout{font-size:.31rem}
+ .dock-action{min-width:39px;min-height:32px}.dock-action small{font-size:.32rem}
+}
 </style>
 </head>
 <body data-status="ONLINE">
