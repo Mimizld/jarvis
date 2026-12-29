@@ -202,6 +202,49 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .voice-console{grid-template-columns:minmax(0,1fr)!important;gap:7px;padding:8px!important}
  .mic-row{grid-column:1;grid-row:1}.input-row{grid-column:1;grid-row:2}
 }
+
+/* REBIRTH COCKPIT — immersive command bridge, aligned to viewport */
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#020914}
+body::before{opacity:.1;background-size:64px 64px}
+.app-shell.rebirth-shell{width:100%;max-width:1920px;height:100dvh;min-height:0;margin:0 auto;padding:clamp(7px,1vw,15px) clamp(8px,1.2vw,18px) calc(7px + env(safe-area-inset-bottom));grid-template-rows:clamp(48px,6.5vh,68px) minmax(0,1fr) clamp(64px,9vh,82px);gap:clamp(6px,.8vw,11px);overflow:hidden}
+.command-topbar{min-height:0;padding:6px clamp(10px,1.5vw,22px);border-radius:5px 14px 5px 14px;background:linear-gradient(90deg,#071725ed,#04101cf2 48%,#071725ed);box-shadow:inset 0 1px #ffffff0c,0 8px 25px #0007}
+.brand-insignia{width:30px;height:30px}.brand-insignia span{width:14px;height:14px}.brand-title{font-size:clamp(.85rem,1.3vw,1.15rem);letter-spacing:.17em}.brand-kicker,.topbar-overline{font-size:.45rem}.topbar-center{padding:0 18px}.topbar-center strong{font-size:.56rem}.topbar-status{gap:3px}.status-pill{padding:4px 8px;font-size:.52rem}.tele-pill{min-height:21px;padding:2px 6px;font-size:.56rem}
+.dashboard-layout.cockpit-layout{position:relative;display:grid!important;grid-template-columns:minmax(205px,22%) minmax(300px,1fr) minmax(220px,25%);gap:clamp(7px,.9vw,13px)!important;width:100%;height:100%;min-height:0;max-height:100%;padding:0!important;overflow:hidden;background:linear-gradient(180deg,#07172533,#02091455)}
+.cockpit-left,.cockpit-right{display:grid;gap:clamp(6px,.75vw,10px);min-width:0;min-height:0;z-index:2}
+.cockpit-left{grid-template-rows:minmax(130px,.9fr) minmax(105px,.7fr) minmax(125px,.9fr)}
+.cockpit-right{grid-template-rows:minmax(150px,1fr) minmax(165px,1.1fr) minmax(100px,.7fr)}
+.cockpit-panel{position:relative;min-width:0;min-height:0;overflow:hidden;padding:clamp(8px,.9vw,13px);border:1px solid #5cb6d34d;border-radius:5px 13px 5px 13px;background:linear-gradient(145deg,#081b2be8,#04101de8 72%);box-shadow:inset 0 1px #d2f9ff0c,0 8px 25px #0007}
+.cockpit-panel:after{content:"";position:absolute;inset:4px;border:1px solid #72cfe00b;pointer-events:none}
+.cockpit-panel-title{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #6ec8dc29;font:600 clamp(.48rem,.58vw,.62rem) 'Orbitron',sans-serif;letter-spacing:.1em;color:#b9e6ee}
+.panel-code{color:#6498a9;font-size:.46rem}.hud-live-dot{width:6px;height:6px;border-radius:50%;background:#5ef0c2;box-shadow:0 0 9px #5ef0c2}
+.status-row{display:flex;justify-content:space-between;gap:6px;padding:clamp(4px,.55vh,7px) 1px;border-bottom:1px solid #79b9c51a;font:500 clamp(.55rem,.65vw,.7rem) 'Orbitron',sans-serif;color:#83aab7}.status-row b{font-size:.58rem;color:#a9d7df}.status-row b.good{color:#68e6b8}
+.telemetry-bars{display:grid;gap:9px;padding-top:11px}.telemetry-bars>div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font:500 .5rem 'Orbitron',sans-serif;color:#8caeba}.telemetry-bars b{font-size:.48rem;color:#a9dce5}.telemetry-bars i{grid-column:1/-1;height:4px;background:#163545;border-radius:4px;overflow:hidden}.telemetry-bars em{display:block;height:100%;background:linear-gradient(90deg,#167fa5,#8af0ff);box-shadow:0 0 9px #4dd4f5}
+.cockpit-action{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;margin-top:6px;padding:5px 7px;border:1px solid #5db9d32b;border-radius:4px 8px 4px 8px;background:#0b2637a8;text-align:left;color:#d7f2f6}.cockpit-action span{display:grid;place-items:center;width:24px;height:24px;border:1px solid #7ad8ec44;border-radius:4px;color:#9befff;font-size:1rem}.cockpit-action b{flex:1;font-size:.68rem}.cockpit-action i{font-style:normal;color:#75bbca}
+.cockpit-center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;border:1px solid #64c5df3a;border-radius:5px 15px 5px 15px;background:radial-gradient(ellipse at 50% 49%,#0b527d55 0%,#06223b66 35%,#030e1aee 78%),linear-gradient(180deg,#061a2be8,#020b16f7);box-shadow:inset 0 0 70px #0c6d9833,0 10px 30px #0008}
+.cockpit-center:before{content:"";position:absolute;inset:0;opacity:.28;background:linear-gradient(180deg,transparent 0%,#06192b22 40%,#010812b8 100%),repeating-linear-gradient(0deg,#78d6f30a 0 1px,transparent 1px 4px);pointer-events:none}
+.cockpit-skyline{position:absolute;inset:0;opacity:.44;pointer-events:none;background:linear-gradient(180deg,transparent 0 45%,#071d2b 46% 100%),linear-gradient(90deg,transparent 0 2%,#0a2639 2% 5%,transparent 5% 8%,#0b2d42 8% 12%,transparent 12% 16%,#09273b 16% 21%,transparent 21% 26%,#0d3045 26% 30%,transparent 30% 35%,#09273b 35% 40%,transparent 40% 45%,#0d3045 45% 50%,transparent 50% 54%,#09273b 54% 59%,transparent 59% 64%,#0d3045 64% 69%,transparent 69% 74%,#09273b 74% 80%,transparent 80% 84%,#0d3045 84% 90%,transparent 90% 94%,#09273b 94% 98%,transparent 98%);mask-image:linear-gradient(to top,black,transparent 80%)}
+.cockpit-skyline:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:repeating-linear-gradient(90deg,transparent 0 17px,#55c9e522 18px 19px,transparent 20px 31px),repeating-linear-gradient(0deg,transparent 0 13px,#58d7f31a 14px 15px);mask-image:linear-gradient(to top,black,transparent)}
+.center-top-readout{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;gap:8px;font:500 .49rem 'Orbitron',sans-serif;letter-spacing:.1em;color:#75a8b8}.center-top-readout b{color:#a7e9f0}
+.target-radar{position:relative;z-index:1;display:grid;place-items:center;width:min(62%,min(52vh,450px));aspect-ratio:1;margin:auto 0 0}
+.radar-orbit,.radar-tick-ring{position:absolute;inset:0;border:1px solid #63c9e94c;border-radius:50%;box-shadow:0 0 20px #1c9bc322,inset 0 0 20px #1c9bc311}.radar-orbit-a{inset:7%;border-style:dashed;animation:radarSpin 38s linear infinite}.radar-orbit-b{inset:17%;border-color:#8beaff77;transform:rotateX(68deg) rotateZ(-25deg)}.radar-orbit-c{inset:25%;border-style:dotted;animation:radarSpin 26s linear infinite reverse}.radar-tick-ring{inset:-3%;border:2px dashed #78d5ec55;mask-image:conic-gradient(#000 0 2deg,transparent 2deg 7deg,#000 7deg 9deg,transparent 9deg 15deg)}
+.radar-cross{position:absolute;background:linear-gradient(90deg,transparent,#79d8f244,transparent)}.radar-cross-h{width:125%;height:1px}.radar-cross-v{width:1px;height:125%;background:linear-gradient(transparent,#79d8f244,transparent)}
+.cockpit-core-display{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;min-height:0}.cockpit-core-display .reactor-wrapper{width:clamp(125px,17vw,215px)!important;height:clamp(125px,17vw,215px)!important;filter:drop-shadow(0 0 25px #47d8ff99)}
+.radar-coord{position:absolute;font:500 .43rem 'Orbitron',sans-serif;color:#77b9c9;letter-spacing:.08em}.radar-coord-a{left:3%;top:52%}.radar-coord-b{right:3%;top:52%}
+.target-label{position:absolute;z-index:2;font:500 .46rem 'Orbitron',sans-serif;letter-spacing:.1em;color:#83bdcb}.target-label b{display:block;margin-top:4px;color:#b4eaf1}.target-label i{display:block;width:34px;height:1px;margin-top:5px;background:#7adbf1}.target-top{top:16%;left:50%;transform:translateX(-50%);text-align:center}.target-left{left:8%;top:31%}.target-right{right:8%;top:31%;text-align:right}
+.center-core-caption{z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-4px;text-shadow:0 0 14px #42cfff66}.center-core-caption b{font:700 clamp(1rem,1.8vw,1.55rem) 'Orbitron',sans-serif;letter-spacing:.3em;color:#bdf8ff}.center-core-caption span{font:500 .48rem 'Orbitron',sans-serif;letter-spacing:.22em;color:#72b9cc}.center-core-caption small{margin-top:4px;color:#94bac7;font-size:.69rem}
+.center-bottom-readout{z-index:2;display:flex;justify-content:space-between;gap:10px;width:90%;margin:8px 0 7px;padding-top:7px;border-top:1px solid #73d3e52a;font:500 .43rem 'Orbitron',sans-serif;letter-spacing:.08em;color:#709dab}.center-bottom-readout b{color:#a8e8ee}
+.cockpit-dock{z-index:2;display:flex;justify-content:center;gap:clamp(8px,1.7vw,24px);width:100%;padding:6px 10px 4px;border-top:1px solid #5abbd12c;background:linear-gradient(90deg,transparent,#0b263a99,transparent)}
+.dock-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:52px;min-height:43px;padding:3px 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:#80aebc}.dock-action span{font-size:1.15rem;color:#a9eefa}.dock-action small{font:500 .42rem 'Orbitron',sans-serif;letter-spacing:.07em}.dock-action.active,.dock-action:hover{border-color:#67cde94c;background:#0b3b50a8;color:#e3fbff;box-shadow:0 0 15px #1f9fc422}
+.location-visual{position:relative;height:calc(100% - 48px);min-height:85px;margin-top:8px;overflow:hidden;border:1px solid #58bad044;background:radial-gradient(ellipse at 50% 50%,#0b6090a6,#06233c 70%,#031321);}.city-grid{position:absolute;inset:0;opacity:.8;background:repeating-linear-gradient(0deg,transparent 0 13px,#63c9e91c 14px 15px),repeating-linear-gradient(90deg,transparent 0 19px,#63c9e91c 20px 21px),radial-gradient(ellipse at 55% 45%,#3badd855,transparent 60%)}.location-pin{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:2.3rem;color:#9af3ff;text-shadow:0 0 20px #54caff}.location-coords{position:absolute;left:10px;bottom:8px;font:500 .44rem 'Orbitron',sans-serif;line-height:1.7;color:#8bc1d0}.location-coords b{color:#d4faff;font-size:.65rem;letter-spacing:.1em}.location-footer{display:flex;justify-content:space-between;padding-top:7px;font:500 .43rem 'Orbitron',sans-serif;color:#769dab}.location-footer b{color:#6fe0bc}
+.mission-focus{display:flex;align-items:center;gap:10px;padding:13px 2px 10px}.mission-pulse{width:9px;height:9px;border-radius:50%;background:#5de5bd;box-shadow:0 0 12px #5de5bd}.mission-focus div{display:flex;flex-direction:column;gap:3px}.mission-focus b{font:600 .52rem 'Orbitron',sans-serif;color:#c9f0f5}.mission-focus small{font-size:.68rem;color:#88aebb}.mission-lines{display:grid;gap:7px;padding:7px 2px;border-top:1px solid #6bb9cd24}.mission-lines span{display:flex;justify-content:space-between;gap:8px;font-size:.68rem;color:#8daeb9}.mission-lines b{font:500 .46rem 'Orbitron',sans-serif;color:#75dfbd}.panel-open{border:0;background:transparent;color:#8dd9e8;font:500 .47rem 'Orbitron',sans-serif}.mission-open-wide{display:flex;justify-content:space-between;width:100%;min-height:30px;padding:6px 8px;border:1px solid #66c5dd3b;border-radius:4px;background:#0b2a3a;color:#b9eaf1;font:500 .48rem 'Orbitron',sans-serif}.mission-open-wide i{font-style:normal}
+.core-status-visual{display:flex;align-items:center;gap:12px;padding:9px 2px}.mini-reactor{display:grid;place-items:center;width:56px;height:56px;flex:0 0 auto;border:1px solid #76d8ec77;border-radius:50%;box-shadow:0 0 17px #35c4e944,inset 0 0 15px #35c4e933;color:#baf7ff;font-size:1.65rem}.core-status-visual>div:last-child{display:flex;flex-direction:column;gap:3px}.core-status-visual b{font:700 1.15rem 'Orbitron',sans-serif;color:#d8fbff}.core-status-visual small{font:500 .46rem 'Orbitron',sans-serif;color:#8cb8c5}.core-status-visual em{font:500 .42rem 'Orbitron',sans-serif;color:#62e2b9;font-style:normal}
+.voice-console{grid-template-columns:minmax(125px,190px) auto minmax(180px,1fr);gap:clamp(7px,1vw,16px);min-width:0;padding:7px clamp(8px,1.2vw,17px);border-radius:5px 13px 5px 13px;background:linear-gradient(90deg,#071725f5,#030d18f7 50%,#071725f5)}
+.console-identity b{font-size:.53rem}.console-identity small{font-size:.5rem}.mic-sub-btn{min-height:36px;padding:5px 8px;font-size:.64rem}.mic-btn{width:46px!important;height:46px!important}.hud-input{min-width:0;font-size:.83rem}.send-btn{min-width:72px;padding:6px 10px;font-size:.61rem}
+@keyframes radarSpin{to{transform:rotate(360deg)}}
+@media(max-width:950px){.dashboard-layout.cockpit-layout{grid-template-columns:minmax(170px,23%) minmax(260px,1fr) minmax(180px,23%)}.cockpit-left{grid-template-rows:1fr .8fr 1fr}.cockpit-right{grid-template-rows:1fr 1.1fr .7fr}.target-radar{width:min(70%,min(46vh,390px))}.center-bottom-readout{font-size:.38rem}.cockpit-panel{padding:8px}.cockpit-action{min-height:30px}.status-row{font-size:.52rem}}
+@media(max-width:720px){.app-shell.rebirth-shell{height:100dvh;grid-template-rows:50px minmax(0,1fr) auto;padding:6px;gap:6px}.command-topbar{grid-template-columns:1fr auto}.topbar-center{display:none}.topbar-status{grid-column:2}.telemetry-strip .tele-pill:not(#teleClockPill){display:none}.dashboard-layout.cockpit-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px!important;overflow:hidden}.cockpit-center{grid-column:1/-1;grid-row:1;min-height:280px}.cockpit-left{grid-column:1;grid-row:2;grid-template-rows:auto auto}.cockpit-right{grid-column:2;grid-row:2;grid-template-rows:auto auto}.environment-panel,.suit-panel{display:none}.contact-panel{min-height:118px}.location-panel{min-height:130px}.mission-panel{min-height:165px}.target-radar{width:min(55%,230px);margin-top:22px}.cockpit-core-display .reactor-wrapper{width:clamp(118px,30vw,155px)!important;height:clamp(118px,30vw,155px)!important}.target-label{font-size:.38rem}.target-left{left:3%;top:34%}.target-right{right:3%;top:34%}.center-core-caption b{font-size:1rem}.center-bottom-readout{width:94%;font-size:.35rem}.cockpit-dock{gap:5px}.dock-action{min-width:44px;min-height:39px;padding:2px 4px}.dock-action small{font-size:.37rem}.voice-console{grid-template-columns:1fr!important;gap:6px;padding:7px!important}.console-identity{display:none}.mic-row{grid-row:1;grid-column:1;justify-content:center;flex-wrap:wrap}.input-row{grid-row:2;grid-column:1;min-width:0}}
+@media(max-height:650px) and (min-width:721px){.app-shell.rebirth-shell{grid-template-rows:46px minmax(0,1fr) 58px;padding-block:5px;gap:5px}.cockpit-panel{padding:6px}.cockpit-left,.cockpit-right{gap:5px}.cockpit-panel-title{padding-bottom:5px}.status-row{padding:3px 1px;font-size:.48rem}.telemetry-bars{gap:5px;padding-top:6px}.cockpit-action{min-height:26px;margin-top:3px}.mission-focus{padding:7px 2px}.mission-lines{gap:4px;padding:4px 2px}.location-visual{min-height:55px}.target-radar{width:min(52%,min(42vh,340px))}.center-core-caption{margin-top:-8px}.cockpit-dock{padding:3px}.dock-action{min-height:34px}}
 </style>
 </head>
 <body data-status="ONLINE">
@@ -265,56 +308,72 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     </div>
   </header>
 
-  <div class="command-layout reactor-command-layout dashboard-layout">
-  <aside class="dashboard-rail">
-    <div class="rail-brand"><span class="rail-brand-core">◈</span><div><b>J.A.R.V.I.S.</b><small>COMMAND CENTER</small></div></div>
-    <div class="rail-section-label">NAVIGATION</div>
-    <button class="dash-nav active" id="dashHomeBtn"><span>⌂</span> Command Center</button>
-    <button class="dash-nav" id="openMissionBtn"><span>◈</span> Mission Control</button>
-    <button class="dash-nav" id="openModulesBtn"><span>⌬</span> Agents &amp; Module</button>
-    <button class="dash-nav" id="hubCommandsBtn"><span>⌁</span> Direct Commands</button>
-    <button class="dash-nav" id="hubChatBtn"><span>◌</span> Conversations</button>
-    <button class="dash-nav" id="openHistoryBtn"><span>▤</span> Memory &amp; Verlauf</button>
-    <button class="dash-nav" id="openSettingsBtn"><span>⚙</span> Einstellungen</button>
-    <div class="rail-spacer"></div>
-    <div class="rail-voice-card"><span class="rail-voice-led"></span><b>VOICE STATUS</b><small id="railVoiceState">READY · STANDBY</small><button id="railMicBtn" type="button">◉ Sprache starten</button></div>
-    <div class="rail-foot">STARK TECH INTERFACE <b>v2.0</b></div>
-  </aside>
-  <main class="dashboard-main">
-    <section class="dashboard-center-column">
-      <section class="dashboard-panel core-panel">
-        <div class="dash-panel-head"><div><small>AI CORE OVERVIEW</small><h2>J.A.R.V.I.S. CORE</h2></div><span class="dash-live"><i></i> ONLINE</span></div>
-        <div class="core-dashboard-stage">
-          <div class="core-coordinate coord-left">NEURAL LINK <b>ACTIVE</b><i></i></div>
-          <div class="core-coordinate coord-right">CORE TEMP <b>NOMINAL</b><i></i></div>
-          <div class="core-dashboard-orbit"></div>
-          <div class="core-display hub-core-display"><div class="core-orbit orbit-one"></div><div class="core-orbit orbit-two"></div><div class="core-orbit orbit-three"></div>
-            <div class="reactor-wrapper" id="reactorTapTarget" role="button" tabindex="0" aria-label="J.A.R.V.I.S. Sprachsteuerung"><canvas id="waveCanvas"></canvas>
-              <svg class="reactor-svg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="coreGlow"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#8ffaff"/><stop offset="100%" stop-color="#0088ff" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="none" stroke="#7ddfff55" stroke-width="1.5"/><circle class="ring-cw" cx="100" cy="100" r="85" fill="none" stroke="#a4f5ff" stroke-width="2" stroke-dasharray="30 10 5 10"/><circle class="ring-ccw" cx="100" cy="100" r="70" fill="none" stroke="#3ba8d4" stroke-width="3" stroke-dasharray="44 20"/><circle class="ring-fast" cx="100" cy="100" r="56" fill="none" stroke="#d6fcff" stroke-width="1.5" stroke-dasharray="3 9"/><circle cx="100" cy="100" r="43" fill="#001832" stroke="#8eefff" stroke-width="1.6"/><circle class="core-orb" cx="100" cy="100" r="33" fill="url(#coreGlow)"/></svg>
-              <div class="reactor-center-badge"><span class="reactor-state-text" id="reactorStateLabel">ONLINE</span></div>
-            </div>
-          </div>
-          <div class="core-coordinate coord-bottom">ARC REACTOR <b>POWER 100%</b></div>
-        </div>
-        <div class="core-status-footer"><div><small>CORE STATUS</small><b id="statusText">SYSTEM ONLINE</b></div><div><small>ASSISTANT RESPONSE</small><span id="liveCaption">Der zentrale Kern von J.A.R.V.I.S.</span></div><div class="core-power"><small>POWER</small><b>100%</b></div></div>
-      </section>
-      <div class="dashboard-lower-grid">
-        <section class="dashboard-panel agents-panel">
-          <div class="dash-panel-head"><div><small>ACTIVE AGENTS</small><h3>Aktive Module</h3></div><button class="panel-link" id="agentsOpenBtn">Alle anzeigen ↗</button></div>
-          <div class="agent-tiles"><button class="agent-tile" id="agentAiBtn"><span>◈</span><b>Core AI</b><small>Online</small></button><button class="agent-tile" id="agentVoiceBtn"><span>♫</span><b>Voice Agent</b><small>Standby</small></button><button class="agent-tile" id="agentMemoryBtn"><span>▤</span><b>Memory</b><small>Ready</small></button><button class="agent-tile" id="agentSystemBtn"><span>⌘</span><b>System Agent</b><small>Active</small></button></div>
-        </section>
-        <section class="dashboard-panel timeline-panel">
-          <div class="dash-panel-head"><div><small>MISSION TIMELINE</small><h3>Aktuelle Missionen</h3></div><button class="panel-link" id="timelineOpenBtn">Öffnen ↗</button></div>
-          <div class="timeline-list"><div><i></i><span><b>System initialisiert</b><small>Core und Dienste bereit</small></span><em>DONE</em></div><div><i></i><span><b>Voice Interface</b><small>Sprachsteuerung verfügbar</small></span><em>READY</em></div><div><i></i><span><b>Rebirth Interface</b><small>Command Center aktiv</small></span><em>LIVE</em></div></div>
-        </section>
-      </div>
+  <div class="command-layout reactor-command-layout dashboard-layout cockpit-layout">
+  <aside class="cockpit-left">
+    <section class="cockpit-panel status-panel">
+      <div class="cockpit-panel-title"><span>SYSTEM STATUS</span><i class="hud-live-dot"></i></div>
+      <div class="status-row"><span>CORE LINK</span><b class="good">ONLINE</b></div>
+      <div class="status-row"><span>KI ENGINE</span><b id="cockpitAiStatus">READY</b></div>
+      <div class="status-row"><span>MEMORY</span><b>ACTIVE</b></div>
+      <div class="status-row"><span>VOICE LINK</span><b id="railVoiceState">STANDBY</b></div>
+      <div class="status-row"><span>NETWORK</span><b class="good">CONNECTED</b></div>
     </section>
-    <aside class="dashboard-right-column">
-      <section class="dashboard-panel intelligence-panel"><div class="dash-panel-head"><div><small>LIVE INTELLIGENCE FEED</small><h3>Systemmeldungen</h3></div><span class="dash-live"><i></i> LIVE</span></div><div class="intel-items"><div><span>◈</span><p><b>J.A.R.V.I.S. ist einsatzbereit</b><small>Alle Kernfunktionen verfügbar</small></p><em>NOW</em></div><div><span>⌁</span><p><b>Sprachschnittstelle</b><small>Warte auf Eingabe</small></p><em>READY</em></div><div><span>▤</span><p><b>Memory-System</b><small>Lokaler Verlauf verfügbar</small></p><em>SYNC</em></div></div><button class="panel-wide-link" id="hubSystemBtn">Systemübersicht öffnen ↗</button></section>
-      <section class="dashboard-panel quick-panel"><div class="dash-panel-head"><div><small>QUICK COMMANDS</small><h3>Schnellbefehle</h3></div><span class="command-count">06</span></div><div class="dashboard-quick-list"><button class="chip-btn" data-command="Gib mir mein Morning Briefing"><span class="command-symbol">☀</span><span><b>Morning Briefing</b><small>Aktuelle Übersicht</small></span><i>↗</i></button><button class="chip-btn" data-command="Was läuft gerade auf Spotify?"><span class="command-symbol">♫</span><span><b>Spotify Status</b><small>Musik und Wiedergabe</small></span><i>↗</i></button><button class="chip-btn" data-command="Wann fährt der nächste Zug am Bahnhof St. Gallen?"><span class="command-symbol">⌁</span><span><b>SBB St. Gallen</b><small>Nächste Verbindungen</small></span><i>↗</i></button><button class="chip-btn" data-command="Öffne meinen SwissPass"><span class="command-symbol">▣</span><span><b>SwissPass</b><small>Verknüpfung öffnen</small></span><i>↗</i></button><button class="chip-btn" data-command="Wie wird das Wetter in Zürich?"><span class="command-symbol">☼</span><span><b>Wetter</b><small>Wetterübersicht</small></span><i>↗</i></button><button class="chip-btn" data-command="Was steht heute an?"><span class="command-symbol">◷</span><span><b>Tagesplan</b><small>Deine Planung</small></span><i>↗</i></button></div></section>
-      <section class="dashboard-panel monitor-panel"><div class="dash-panel-head"><div><small>SYSTEM MONITOR</small><h3>Core Telemetrie</h3></div></div><div class="monitor-gauges"><div><b>100%</b><span>CORE</span></div><div><b>READY</b><span>AI LINK</span></div><div><b>ON</b><span>VOICE</span></div></div></section>
-    </aside>
+    <section class="cockpit-panel environment-panel">
+      <div class="cockpit-panel-title"><span>CORE TELEMETRY</span><span class="panel-code">01 / 04</span></div>
+      <div class="telemetry-bars"><div><span>PROCESSING</span><b>ACTIVE</b><i><em style="width:82%"></em></i></div><div><span>NEURAL LINK</span><b>STABLE</b><i><em style="width:94%"></em></i></div><div><span>VOICE SYSTEM</span><b>READY</b><i><em style="width:68%"></em></i></div></div>
+    </section>
+    <section class="cockpit-panel contact-panel">
+      <div class="cockpit-panel-title"><span>QUICK ACCESS</span><span class="panel-code">02 / 04</span></div>
+      <button class="cockpit-action" id="openModulesBtn"><span>⌬</span><b>Agents &amp; Module</b><i>↗</i></button>
+      <button class="cockpit-action" id="hubCommandsBtn"><span>⌁</span><b>Direct Commands</b><i>↗</i></button>
+      <button class="cockpit-action" id="openHistoryBtn"><span>▤</span><b>Memory &amp; Verlauf</b><i>↗</i></button>
+    </section>
+  </aside>
+  <main class="cockpit-center">
+    <div class="cockpit-skyline" aria-hidden="true"></div>
+    <div class="center-top-readout"><span>J.A.R.V.I.S. / NEURAL INTERFACE</span><b id="statusText">SYSTEM ONLINE</b></div>
+    <div class="target-label target-top">TARGET ANALYSIS <i></i></div>
+    <div class="target-label target-left">SCANNING <b>ACTIVE</b></div>
+    <div class="target-label target-right">CORE DETECTED <b>100%</b></div>
+    <div class="target-radar">
+      <div class="radar-orbit radar-orbit-a"></div><div class="radar-orbit radar-orbit-b"></div><div class="radar-orbit radar-orbit-c"></div>
+      <div class="radar-cross radar-cross-h"></div><div class="radar-cross radar-cross-v"></div>
+      <div class="radar-tick-ring"></div>
+      <div class="core-display cockpit-core-display"><div class="core-orbit orbit-one"></div><div class="core-orbit orbit-two"></div><div class="core-orbit orbit-three"></div>
+        <div class="reactor-wrapper" id="reactorTapTarget" role="button" tabindex="0" aria-label="J.A.R.V.I.S. Sprachsteuerung"><canvas id="waveCanvas"></canvas>
+          <svg class="reactor-svg" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="coreGlow"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#8ffaff"/><stop offset="100%" stop-color="#0088ff" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="none" stroke="#7ddfff55" stroke-width="1.5"/><circle class="ring-cw" cx="100" cy="100" r="85" fill="none" stroke="#a4f5ff" stroke-width="2" stroke-dasharray="30 10 5 10"/><circle class="ring-ccw" cx="100" cy="100" r="70" fill="none" stroke="#3ba8d4" stroke-width="3" stroke-dasharray="44 20"/><circle class="ring-fast" cx="100" cy="100" r="56" fill="none" stroke="#d6fcff" stroke-width="1.5" stroke-dasharray="3 9"/><circle cx="100" cy="100" r="43" fill="#001832" stroke="#8eefff" stroke-width="1.6"/><circle class="core-orb" cx="100" cy="100" r="33" fill="url(#coreGlow)"/></svg>
+          <div class="reactor-center-badge"><span class="reactor-state-text" id="reactorStateLabel">ONLINE</span></div>
+        </div>
+      </div>
+      <span class="radar-coord radar-coord-a">X: 048.5</span><span class="radar-coord radar-coord-b">Y: 009.4</span>
+    </div>
+    <div class="center-core-caption"><b>J.A.R.V.I.S.</b><span>PERSONAL AI SYSTEM</span><small id="liveCaption">Awaiting your command.</small></div>
+    <div class="center-bottom-readout"><span>ARC REACTOR <b>ACTIVE</b></span><span>NEURAL NETWORK <b>CONNECTED</b></span></div>
+    <nav class="cockpit-dock" aria-label="J.A.R.V.I.S. Navigation">
+      <button id="dashHomeBtn" class="dock-action active"><span>⌂</span><small>COMMAND</small></button>
+      <button id="openMissionBtn" class="dock-action"><span>◈</span><small>MISSION</small></button>
+      <button id="hubChatBtn" class="dock-action"><span>◌</span><small>CHAT</small></button>
+      <button id="hubSystemBtn" class="dock-action"><span>⌘</span><small>SYSTEM</small></button>
+      <button id="openSettingsBtn" class="dock-action"><span>⚙</span><small>SETTINGS</small></button>
+    </nav>
   </main>
+  <aside class="cockpit-right">
+    <section class="cockpit-panel location-panel">
+      <div class="cockpit-panel-title"><span>LOCATION / NETWORK</span><span class="panel-code">LIVE</span></div>
+      <div class="location-visual"><div class="city-grid"></div><div class="location-pin">⌖</div><div class="location-coords">SWITZERLAND<br><b>ST. GALLEN</b></div></div>
+      <div class="location-footer"><span>LOCAL INTERFACE</span><b>CONNECTED</b></div>
+    </section>
+    <section class="cockpit-panel mission-panel">
+      <div class="cockpit-panel-title"><span>MISSION CONTROL</span><button class="panel-open" id="timelineOpenBtn">OPEN ↗</button></div>
+      <div class="mission-focus"><span class="mission-pulse"></span><div><b>PRIMARY OBJECTIVE</b><small>J.A.R.V.I.S. is standing by.</small></div></div>
+      <div class="mission-lines"><span>Core systems <b>READY</b></span><span>Voice interface <b>STANDBY</b></span><span>Command channel <b>OPEN</b></span></div>
+      <button class="mission-open-wide" id="hubSystemBtn">SYSTEM OVERVIEW <i>↗</i></button>
+    </section>
+    <section class="cockpit-panel suit-panel">
+      <div class="cockpit-panel-title"><span>CORE STATUS</span><span class="panel-code">03 / 04</span></div>
+      <div class="core-status-visual"><div class="mini-reactor"><span>◈</span></div><div><b>100%</b><small>CORE ONLINE</small><em>ALL SYSTEMS READY</em></div></div>
+    </section>
+  </aside>
 </div>
 <div class="workspace-source" id="workspaceSource" aria-hidden="true"><section class="conversation-zone"><div class="section-heading"><h2>Chat</h2></div><main class="chat-panel" id="chatPanel"></main></section><section class="aside-module system-module"><div class="module-heading">SYSTEM OVERVIEW</div><div class="system-status-line"><strong>J.A.R.V.I.S. ONLINE</strong></div><div class="system-metric"><span>KI ENGINE</span><b>READY</b></div><div class="system-metric"><span>VOICE LINK</span><b>STANDBY</b></div></section><section class="aside-module command-module"><div class="module-heading"><h2>Direct Commands</h2></div><nav class="quick-strip"><button class="chip-btn" data-command="Gib mir mein Morning Briefing">Morning Briefing</button><button class="chip-btn" data-command="Was läuft gerade auf Spotify?">Spotify Status</button><button class="chip-btn" data-command="Wann fährt der nächste Zug am Bahnhof St. Gallen?">SBB St. Gallen</button><button class="chip-btn" data-command="Öffne meinen SwissPass">SwissPass</button><button class="chip-btn" data-command="Wie wird das Wetter in Zürich?">Wetter</button><button class="chip-btn" data-command="Was steht heute an?">Tagesplan</button></nav></section></div>
 <div class="modal-backdrop workspace-backdrop" id="workspaceModal" role="dialog" aria-modal="true" aria-labelledby="workspaceTitle"><div class="modal-card workspace-card"><div class="modal-header"><h2 class="modal-title" id="workspaceTitle">J.A.R.V.I.S.</h2><button class="close-btn" id="workspaceCloseBtn">✕</button></div><div class="workspace-mount" id="workspaceMount"></div></div></div><footer class="voice-console">
